@@ -14,7 +14,13 @@ abstract interface class BurstSubmissionJournal {
 /// A pre-broadcast marker survives app restarts; unknown submission outcomes are
 /// deliberately not retried automatically because the transaction may exist.
 class BurstPreferencesJournal implements BurstSubmissionJournal {
-  String _key(String reference) => 'burst_submission_v1_$reference';
+  BurstPreferencesJournal({bool production = false})
+    : _keyPrefix = production
+          ? 'burst_production_submission_v1'
+          : 'burst_submission_v1';
+
+  final String _keyPrefix;
+  String _key(String reference) => '${_keyPrefix}_$reference';
   @override
   Future<void> clear(String reference) async {
     final removed = await (await SharedPreferences.getInstance()).remove(

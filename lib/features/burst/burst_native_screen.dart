@@ -30,7 +30,13 @@ import 'burst_transaction_executor.dart';
 
 /// Native Burst entry point. Account credentials and signing stay in Owllet.
 class BurstNativeScreen extends StatefulWidget {
-  const BurstNativeScreen({super.key, this.networksLoader});
+  const BurstNativeScreen({
+    super.key,
+    this.production = false,
+    this.networksLoader,
+  });
+
+  final bool production;
 
   /// Optional network discovery source, useful for embedding and testing.
   final Future<Map<String, dynamic>> Function()? networksLoader;
@@ -41,7 +47,10 @@ class BurstNativeScreen extends StatefulWidget {
 
 class _BurstNativeScreenState extends State<BurstNativeScreen> {
   final _wallet = WalletService();
-  final _drafts = BurstDraftStore();
+  late final _drafts = BurstDraftStore(production: widget.production);
+  late final _journal = BurstPreferencesJournal(production: widget.production);
+  Uri Function(String) get _apiUri =>
+      widget.production ? AppEnvironment.productionApi : AppEnvironment.api;
   BurstNativeSession? _session;
   BurstApiClient? _api;
   List<dynamic> _campaigns = const [];
@@ -99,7 +108,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
         final blockchain = context.read<BlockchainService>();
         final currentNetwork = blockchain.activeNetworkKey;
         final publicApi = BurstApiClient(
-          api: AppEnvironment.api,
+          api: _apiUri,
           client: HttpClientService().client,
           authorize: (_) => throw StateError('Authentication is not needed.'),
         );
@@ -177,7 +186,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
       if (chainId == null) throw StateError('Select a supported network.');
       final session = BurstNativeSession(
         client: HttpClientService().client,
-        api: AppEnvironment.api,
+        api: _apiUri,
         readAccountToken: () async => null,
         readIdentity: _identity,
         confirm: _confirm,
@@ -298,7 +307,9 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
     }
     final authenticated = await SensitiveAccessGuard.verify(
       context,
-      reason: 'Approve this Burst transaction',
+      reason: widget.production
+          ? 'Approve this Production Burst transaction'
+          : 'Approve this Burst transaction',
     );
     if (authenticated) {
       _authenticatedCampaignId = plan.campaignId;
@@ -358,7 +369,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
     final chain = blockchain.activeChain;
     return BurstTransactionExecutor(
       api: api,
-      journal: BurstPreferencesJournal(),
+      journal: _journal,
       wallet: identity.address,
       chainId: chain.chainId,
       allowNewTransactions: !_recoveryOnly,
@@ -397,7 +408,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
     if (api == null) return false;
     final transactions = prepared['transactions'];
     if (transactions is! List || transactions.isEmpty) return false;
-    final journal = BurstPreferencesJournal();
+    final journal = _journal;
     for (final transaction in transactions) {
       if (transaction is! Map ||
           transaction['reference'] is! String ||
@@ -848,7 +859,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const Text('Burst'),
+        title: Text(widget.production ? 'Production Burst' : 'Burst'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),

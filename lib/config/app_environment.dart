@@ -218,6 +218,9 @@ class AppEnvironment {
     return _buildUri('/api$path', queryParameters);
   }
 
+  static Uri productionApi(String path) =>
+      Uri.parse(_productionBackendBaseUrl).replace(path: '/api$path');
+
   static Uri swap(String path, [Map<String, String>? queryParameters]) {
     return api('/swap$path', queryParameters);
   }

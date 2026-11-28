@@ -7,12 +7,14 @@ import '../../services/secure_store.dart';
 
 /// Persists only the prepared request and response; never account credentials.
 class BurstDraftStore {
-  BurstDraftStore({FlutterSecureStorage? storage})
+  BurstDraftStore({FlutterSecureStorage? storage, bool production = false})
     : _storage =
-          storage ?? const FlutterSecureStorage(iOptions: kSecureIosOptions);
+          storage ?? const FlutterSecureStorage(iOptions: kSecureIosOptions),
+      _keyPrefix = production ? 'burst_production_draft_v1' : 'burst_draft_v1';
   final FlutterSecureStorage _storage;
+  final String _keyPrefix;
   String _key(String profile, String wallet, int chainId) =>
-      'burst_draft_v1_${sha256.convert(utf8.encode('$profile:${wallet.toLowerCase()}:$chainId'))}';
+      '${_keyPrefix}_${sha256.convert(utf8.encode('$profile:${wallet.toLowerCase()}:$chainId'))}';
 
   Future<Map<String, dynamic>?> read(
     String profile,

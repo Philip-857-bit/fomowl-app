@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fomowl_wallet/features/burst/burst_draft_store.dart';
+import 'package:fomowl_wallet/features/burst/burst_transaction_executor.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MemoryStorage extends FlutterSecureStorage {
   final values = <String, String>{};
@@ -43,6 +45,41 @@ class MemoryStorage extends FlutterSecureStorage {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'production Burst keeps drafts and submission recovery separate',
+    () async {
+      final storage = MemoryStorage();
+      final stagingDrafts = BurstDraftStore(storage: storage);
+      final productionDrafts = BurstDraftStore(
+        storage: storage,
+        production: true,
+      );
+      await stagingDrafts.write('account', '0xabc', 56, {
+        'request': {'id': 'draft'},
+      });
+      expect(await productionDrafts.read('account', '0xabc', 56), isNull);
+      await productionDrafts.write('account', '0xabc', 56, {
+        'request': {'id': 'live'},
+      });
+      await productionDrafts.clear('account', '0xabc', 56);
+      expect(
+        (await stagingDrafts.read('account', '0xabc', 56))?['request']['id'],
+        'draft',
+      );
+
+      SharedPreferences.setMockInitialValues({});
+      final stagingJournal = BurstPreferencesJournal();
+      final productionJournal = BurstPreferencesJournal(production: true);
+      await stagingJournal.write('ref', {'hash': 'staging'});
+      expect(await productionJournal.read('ref'), isNull);
+      await productionJournal.write('ref', {'hash': 'production'});
+      await productionJournal.clear('ref');
+      expect(await stagingJournal.read('ref'), {'hash': 'staging'});
+    },
+  );
+
   test('deleting a campaign clears only its matching recovery draft', () async {
     final store = BurstDraftStore(storage: MemoryStorage());
     await store.write('a', '0xabc', 56, {

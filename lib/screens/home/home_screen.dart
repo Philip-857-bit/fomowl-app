@@ -1832,6 +1832,38 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _openNativeBurst() async {
+    var production = false;
+    if (AppEnvironment.backendHost == 'corestaging.owlletapp.com') {
+      final selection = await showModalBottomSheet<bool>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: const Text('Staging Burst'),
+                onTap: () => Navigator.pop(sheetContext, false),
+              ),
+              ListTile(
+                title: const Text('Production Burst'),
+                subtitle: const Text('Use live campaigns and transactions'),
+                onTap: () => Navigator.pop(sheetContext, true),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (selection == null || !mounted) return;
+      production = selection;
+    }
+    await Navigator.of(context).push(
+      BurstPageRoute<void>(
+        builder: (_) => BurstNativeScreen(production: production),
+      ),
+    );
+  }
+
   void _showNetworkSelector() {
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
     showModalBottomSheet(
@@ -2055,11 +2087,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onSend: () =>
                                     Navigator.pushNamed(context, '/send-token'),
                                 onWithdraw: _openCashInWithdraw,
-                                onBurst: () => Navigator.of(context).push(
-                                  BurstPageRoute<void>(
-                                    builder: (_) => const BurstNativeScreen(),
-                                  ),
-                                ),
+                                onBurst: _openNativeBurst,
                               ),
                             ),
                             const SizedBox(height: 26),

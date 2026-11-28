@@ -28,15 +28,15 @@ class BurstNativeSession {
       authenticate: authenticate,
       signMessage: signMessage,
     );
-    final reusable = _reusable;
-    _reusable = null;
+    final reusable = _reusable.remove(_backendOrigin);
     if (reusable != null) _connection.restoreReusableSession(reusable);
   }
 
-  static BurstSessionSnapshot? _reusable;
+  static final _reusable = <String, BurstSessionSnapshot>{};
 
   final http.Client client;
   final Uri Function(String path) api;
+  late final String _backendOrigin = api('/burst/auth/session').origin;
   final Future<String?> Function() readAccountToken;
   final Future<BurstSignInIdentity> Function() readIdentity;
   late final BurstAccountSessionService _connection;
@@ -132,7 +132,7 @@ class BurstNativeSession {
     if (retainForReuse && !_revocationRequested && pending == null) {
       final reusable = _connection.takeReusableSession();
       if (reusable != null) {
-        _reusable = reusable;
+        _reusable[_backendOrigin] = reusable;
         return;
       }
     }
