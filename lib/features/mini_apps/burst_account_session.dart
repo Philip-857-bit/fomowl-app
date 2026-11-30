@@ -314,9 +314,10 @@ class BurstAccountSessionService {
   Future<http.Response> sendAuthorized(
     String walletAddress,
     Future<http.Response> Function(Map<String, String> headers) send,
-    Map<String, String> headers,
-  ) async {
-    final session = await connect();
+    Map<String, String> headers, {
+    bool interactive = false,
+  }) async {
+    final session = await connect(interactive: interactive);
     if ((session['address'] as String).toLowerCase() !=
         walletAddress.toLowerCase()) {
       throw const BurstConnectionFailure(

@@ -118,7 +118,9 @@ class BrowserSessionController extends ChangeNotifier {
       }
     } finally {
       _loadingCatalog = false;
-      notifyListeners();
+      if (hasListeners) {
+        notifyListeners();
+      }
     }
   }
 

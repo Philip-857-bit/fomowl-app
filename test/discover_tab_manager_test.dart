@@ -1,21 +1,36 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fomowl_wallet/features/discover/browser/discover_tab_manager.dart';
 import 'package:fomowl_wallet/features/discover/browser/discover_tab_storage.dart';
+import 'package:fomowl_wallet/features/discover/browser/widgets/discover_tab_overview.dart';
 import 'package:fomowl_wallet/features/discover/catalog/discover_catalog_service.dart';
 import 'package:fomowl_wallet/features/discover/catalog/discover_catalog_snapshot.dart';
 import 'package:fomowl_wallet/features/discover/permissions/dapp_permission_service.dart';
+import 'package:fomowl_wallet/l10n/app_localizations.dart';
 import 'package:fomowl_wallet/services/secure_store.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'helpers/test_fonts.dart';
 
 class _FakeCatalogService extends DiscoverCatalogService {
+  _FakeCatalogService({this.pendingSnapshot});
+
+  final Future<DiscoverCatalogSnapshot>? pendingSnapshot;
+
   @override
   Future<DiscoverCatalogSnapshot> getSnapshot({
     bool forceRefresh = false,
-  }) async => DiscoverCatalogSnapshot(
-    dapps: const [],
-    fetchedAt: DateTime.utc(2026, 1, 1),
-  );
+  }) async {
+    final pending = pendingSnapshot;
+    if (pending != null) return pending;
+    return DiscoverCatalogSnapshot(
+      dapps: const [],
+      fetchedAt: DateTime.utc(2026),
+    );
+  }
 }
 
 class _MemorySecureStore implements SecureStore {
@@ -51,7 +66,48 @@ Future<DiscoverTabManager> _manager(_MemorySecureStore secureStore) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {});
+  testWidgets('opens the new tab while its catalog is loading', (tester) async {
+    final previousFontFetching = GoogleFonts.config.allowRuntimeFetching;
+    GoogleFonts.config.allowRuntimeFetching = false;
+    addTearDown(
+      () => GoogleFonts.config.allowRuntimeFetching = previousFontFetching,
+    );
+    await tester.runAsync(installTestFonts);
+    final catalog = Completer<DiscoverCatalogSnapshot>();
+    final manager = DiscoverTabManager(
+      catalogService: _FakeCatalogService(pendingSnapshot: catalog.future),
+      permissionService: DappPermissionService(),
+      storage: DiscoverTabStorage(secureStore: _MemorySecureStore()),
+    );
+    addTearDown(manager.dispose);
+    var overviewClosed = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: DiscoverTabOverview(
+            manager: manager,
+            onDone: () => overviewClosed = true,
+            onLimitReached: () => fail('Unexpected tab limit'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('New tab'));
+    await tester.pump();
+    expect(manager.activeIndex, 1);
+    final closedWhileLoading = overviewClosed;
+    manager.closeTab(manager.activeTabId);
+    catalog.complete(
+      DiscoverCatalogSnapshot(dapps: const [], fetchedAt: DateTime.utc(2026)),
+    );
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(closedWhileLoading, isTrue);
+  });
 
   test('enforces five live tabs and selects each new tab', () async {
     final manager = await _manager(_MemorySecureStore());

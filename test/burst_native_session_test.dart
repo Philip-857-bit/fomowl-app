@@ -25,6 +25,10 @@ void main() {
       var revoked = 0;
       var rejectSession = false;
       final client = MockClient((request) async {
+        if (request.url.path.endsWith('/campaigns')) {
+          expect(request.headers['Authorization'], 'Bearer bs_${'a' * 64}');
+          return http.Response('{"campaigns":[]}', 200);
+        }
         if (request.method == 'DELETE') {
           revoked++;
           return http.Response('{"success":true,"data":{}}', 200);
@@ -95,9 +99,13 @@ void main() {
       await third.close(retainForReuse: true);
       wallet = '0x2222222222222222222222222222222222222222';
       final fourth = session();
-      await fourth.open();
+      final api = await fourth.open();
       expect(signed, 4);
       expect(revoked, 3);
+      rejectSession = true;
+      expect((await api.campaigns())['campaigns'], isEmpty);
+      expect(signed, 5);
+      expect(revoked, 4);
       await fourth.close();
       client.close();
     },

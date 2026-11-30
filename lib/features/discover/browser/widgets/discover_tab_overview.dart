@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -68,12 +70,12 @@ class DiscoverTabOverview extends StatelessWidget {
                       label: manager.canAddTab
                           ? l.discoverNewTab
                           : l.discoverMaxTabsReached,
-                      onTap: () async {
+                      onTap: () {
                         if (!manager.canAddTab) {
                           onLimitReached();
                           return;
                         }
-                        await manager.addTab();
+                        unawaited(manager.addTab());
                         onDone();
                       },
                     );

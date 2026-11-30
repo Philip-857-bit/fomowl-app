@@ -91,18 +91,21 @@ class BurstNativeSession {
           'Your wallet or network changed. Open Burst again.',
         );
       }
-      return await _connection.sendAuthorized(identity.address, (
-        headers,
-      ) async {
-        if (!identity.matches(await readIdentity()) || _closed) {
-          throw const BurstConnectionFailure(
-            'CONTEXT_CHANGED',
-            'Your wallet or network changed. Open Burst again.',
-          );
-        }
-        request.headers.addAll(headers);
-        return http.Response.fromStream(await client.send(request));
-      }, request.headers);
+      return await _connection.sendAuthorized(
+        identity.address,
+        (headers) async {
+          if (!identity.matches(await readIdentity()) || _closed) {
+            throw const BurstConnectionFailure(
+              'CONTEXT_CHANGED',
+              'Your wallet or network changed. Open Burst again.',
+            );
+          }
+          request.headers.addAll(headers);
+          return http.Response.fromStream(await client.send(request));
+        },
+        request.headers,
+        interactive: true,
+      );
     } finally {
       _activeRequests--;
       if (_activeRequests == 0 && _drained != null) {
