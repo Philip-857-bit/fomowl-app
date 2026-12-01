@@ -473,14 +473,17 @@ class DappProviderBridge {
     required int chainId,
     required String origin,
   }) async {
-    final results = await Future.wait<Object?>([
-      _ethAccounts(origin),
-      _walletService.getWalletAddressForFamily(ChainFamily.solana),
-      _walletService.getWalletAddressForFamily(ChainFamily.tron),
-    ]);
-    final accounts = results[0]! as List<String>;
-    final solanaAddress = (results[1] as String?) ?? '';
-    final tronAddress = (results[2] as String?) ?? '';
+    final walletAddress = await _walletService.getCurrentWalletAddress();
+    final (accounts, account) = walletAddress == null || walletAddress.isEmpty
+        ? (const <String>[], null)
+        : await (
+            _approvedEthAccounts(origin, walletAddress),
+            _walletService.getWalletAccountForAddress(walletAddress),
+          ).wait;
+    final solanaAddress =
+        account?.getWalletAddressForFamily(ChainFamily.solana) ?? '';
+    final tronAddress =
+        account?.getWalletAddressForFamily(ChainFamily.tron) ?? '';
     return '''
 (() => {
   if (window.ethereum && window.ethereum.isOwllet) {
@@ -664,6 +667,13 @@ class DappProviderBridge {
     if (walletAddress == null || walletAddress.isEmpty) {
       return const <String>[];
     }
+    return _approvedEthAccounts(origin, walletAddress);
+  }
+
+  Future<List<String>> _approvedEthAccounts(
+    String origin,
+    String walletAddress,
+  ) async {
     final hasApproval = await permissionService.hasConnectionApproval(
       origin,
       walletAddress,

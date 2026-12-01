@@ -7,14 +7,52 @@ import 'package:fomowl_wallet/features/discover/catalog/discover_catalog_snapsho
 import 'package:fomowl_wallet/features/discover/catalog/discover_dapp_entry.dart';
 import 'package:fomowl_wallet/features/discover/provider/dapp_provider_bridge.dart';
 import 'package:fomowl_wallet/features/discover/provider/discover_provider_approval_request.dart';
+import 'package:fomowl_wallet/models/chain.dart';
+import 'package:fomowl_wallet/models/wallet_account.dart';
 import 'package:fomowl_wallet/services/blockchain_service.dart';
 import 'package:fomowl_wallet/services/rpc_service.dart';
+import 'package:fomowl_wallet/services/storage_service.dart';
+import 'package:fomowl_wallet/services/wallet_service.dart';
 
 import '../test_support/discover/fake_blockchain_service.dart';
 import '../test_support/discover/fake_dapp_permission_service.dart';
 import '../test_support/discover/fake_discover_catalog_service.dart';
 import '../test_support/discover/fake_rpc_service.dart';
 import '../test_support/discover/fake_wallet_service.dart';
+
+class _ProviderWalletStorage extends StorageService {
+  static const address = '0xbF75A6D2F5824A42b0BF946c15580A5f504c8c5F';
+  static const solana = 'test-solana-address';
+  static const tron = 'test-tron-address';
+
+  int addressReads = 0;
+  int accountListReads = 0;
+  bool hasAccountRecord = true;
+
+  @override
+  Future<String?> getWalletAddress() async {
+    addressReads++;
+    return address;
+  }
+
+  @override
+  Future<List<WalletAccount>> getWalletAccounts() async {
+    accountListReads++;
+    return [
+      if (hasAccountRecord)
+        WalletAccount(
+          address: address.toLowerCase(),
+          name: 'Test wallet',
+          origin: WalletOrigin.imported,
+          createdAt: DateTime.utc(2026),
+          addressesByFamily: const {
+            ChainFamily.solana: solana,
+            ChainFamily.tron: tron,
+          },
+        ),
+    ];
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -89,6 +127,83 @@ void main() {
   }
 
   group('DappProviderBridge', () {
+    test(
+      'provider state reads the active address and account list once',
+      () async {
+        final entry = entryForTestDapp();
+        final controller = await controllerForEntry(entry);
+        addTearDown(controller.dispose);
+        final permissions = FakeDappPermissionService();
+        await permissions.grantConnectionApproval(
+          entry.origin,
+          _ProviderWalletStorage.address,
+        );
+        final storage = _ProviderWalletStorage();
+        final bridge = DappProviderBridge(
+          sessionController: controller,
+          permissionService: permissions,
+          walletService: WalletService(storageService: storage),
+        );
+
+        final script = await bridge.buildProviderStateSyncScript(
+          chainId: 1,
+          origin: entry.origin,
+        );
+
+        expect(
+          script,
+          contains('_setAccounts(["${_ProviderWalletStorage.address}"])'),
+        );
+        expect(
+          script,
+          contains('const pk = "${_ProviderWalletStorage.solana}"'),
+        );
+        expect(
+          script,
+          contains('defaultAddress.base58 = "${_ProviderWalletStorage.tron}"'),
+        );
+        expect(storage.addressReads, 1);
+        expect(storage.accountListReads, 1);
+      },
+    );
+
+    test(
+      'provider state respects origin approval for an address-only wallet',
+      () async {
+        final entry = entryForTestDapp();
+        final controller = await controllerForEntry(entry);
+        addTearDown(controller.dispose);
+        final permissions = FakeDappPermissionService();
+        await permissions.grantConnectionApproval(
+          entry.origin,
+          _ProviderWalletStorage.address,
+        );
+        final bridge = DappProviderBridge(
+          sessionController: controller,
+          permissionService: permissions,
+          walletService: WalletService(
+            storageService: _ProviderWalletStorage()..hasAccountRecord = false,
+          ),
+        );
+
+        final approved = await bridge.buildProviderStateSyncScript(
+          chainId: 1,
+          origin: entry.origin,
+        );
+        final unapproved = await bridge.buildProviderStateSyncScript(
+          chainId: 1,
+          origin: 'https://other.example',
+        );
+        expect(
+          approved,
+          contains('_setAccounts(["${_ProviderWalletStorage.address}"])'),
+        );
+        expect(unapproved, contains('_setAccounts([])'));
+        expect(approved, contains('const pk = ""'));
+        expect(approved, contains('defaultAddress.base58 = ""'));
+      },
+    );
+
     test(
       'provider injection script announces Owllet and legacy providers',
       () async {

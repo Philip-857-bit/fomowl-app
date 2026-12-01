@@ -687,9 +687,14 @@ class WalletService {
     if (address == null || address.isEmpty) {
       return null;
     }
+    return getWalletAccountForAddress(address);
+  }
+
+  Future<WalletAccount?> getWalletAccountForAddress(String address) async {
+    final normalizedAddress = address.toLowerCase();
     final accounts = await _storage.getWalletAccounts();
     for (final account in accounts) {
-      if (account.address.toLowerCase() == address.toLowerCase()) {
+      if (account.address.toLowerCase() == normalizedAddress) {
         return account;
       }
     }
