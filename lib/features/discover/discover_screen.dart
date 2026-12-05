@@ -44,6 +44,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   AppShellController? _shellController;
   final TextEditingController _searchController = TextEditingController();
   bool _showTabOverview = false;
+  final Set<String> _openedBrowserTabs = {};
 
   BrowserSessionController get _sessionController =>
       _tabManager.activeTab.sessionController;
@@ -138,6 +139,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return AnimatedBuilder(
       animation: _tabManager,
       builder: (context, _) {
+        _openedBrowserTabs.retainAll(_tabManager.tabs.map((tab) => tab.id));
         return Scaffold(
           backgroundColor: AppColors.background,
           body: Stack(
@@ -173,10 +175,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget _buildTab(DiscoverBrowserTab tab) {
     final session = tab.sessionController;
     final isActive = tab.id == _tabManager.activeTabId;
-    if (!isActive && session.viewState != DiscoverViewState.browser) {
+    final isBrowser = session.viewState == DiscoverViewState.browser;
+    if (isActive && isBrowser) _openedBrowserTabs.add(tab.id);
+    if (!isBrowser) _openedBrowserTabs.remove(tab.id);
+    if (!isActive && !_openedBrowserTabs.contains(tab.id)) {
       return const SizedBox.shrink();
     }
-    final isBrowser = session.viewState == DiscoverViewState.browser;
     return isBrowser
         ? _buildBody(tab)
         : Column(
@@ -262,6 +266,48 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             ),
           ),
+          if (_sessionController.query.trim().isEmpty &&
+              _sessionController.history.isNotEmpty)
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: Center(child: Text(l.history)),
+                  ),
+                  for (final entry in _sessionController.history.take(3))
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 180),
+                        child: ActionChip(
+                          label: Text(
+                            entry.title ??
+                                (Uri.tryParse(entry.url)?.host ?? entry.url),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onPressed: () => _handleBrowserInput(entry.url),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          else if (resolveDiscoverInput(_sessionController.query)?.type ==
+              DiscoverInputType.url)
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.public),
+              title: Text(
+                _sessionController.query.trim(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.arrow_forward),
+              onTap: () => _handleBrowserInput(_sessionController.query),
+            ),
         ],
       ),
     );
@@ -302,6 +348,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         return DiscoverBrowserView(
           sessionController: session,
           providerBridge: tab.providerBridge,
+          isTabVisible: () =>
+              tab.id == _tabManager.activeTabId &&
+              !_showTabOverview &&
+              (_shellController == null ||
+                  _shellController!.currentTab == AppShellTab.discover),
           onClose: session.returnToLanding,
           tabCount: _tabManager.tabCount,
           onShowTabs: () => setState(() => _showTabOverview = true),

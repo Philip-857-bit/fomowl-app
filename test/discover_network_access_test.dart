@@ -90,6 +90,101 @@ void main() {
   });
   setUp(installTestFonts);
 
+  testWidgets(
+    'restored background tabs mount their WebView on first selection',
+    (tester) async {
+      final chain = await _chain('evm:1');
+      addTearDown(chain.dispose);
+      final shell = AppShellController()..selectTab(AppShellTab.discover);
+      addTearDown(shell.dispose);
+      final manager = DiscoverTabManager(
+        catalogService: FakeDiscoverCatalogService(
+          snapshot: DiscoverCatalogSnapshot(
+            dapps: const [],
+            fetchedAt: DateTime.now().toUtc(),
+          ),
+        ),
+        permissionService: FakeDappPermissionService(),
+        storage: DiscoverTabStorage(secureStore: MemoryStore()),
+      );
+      await manager.initialize();
+      final background = manager.activeTab;
+      background.sessionController.restoreBrowsing('https://example.com');
+      final active = (await manager.addTab())!;
+      active.sessionController.restoreBrowsing('https://example.org');
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<BlockchainService>.value(value: chain),
+            ChangeNotifierProvider<AppShellController>.value(value: shell),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: DiscoverScreen(tabManager: manager),
+          ),
+        ),
+      );
+      final webViews = find.byType(InAppWebView, skipOffstage: false);
+      expect(webViews, findsOneWidget);
+      manager.selectTab(background.id);
+      await tester.pump();
+      expect(webViews, findsNWidgets(2));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('Discover offers a retry if the first page remains blank', (
+    tester,
+  ) async {
+    final chain = await _chain('evm:1');
+    addTearDown(chain.dispose);
+    final session = BrowserSessionController(
+      catalogService: FakeDiscoverCatalogService(
+        snapshot: DiscoverCatalogSnapshot(
+          dapps: const [],
+          fetchedAt: DateTime.now().toUtc(),
+        ),
+      ),
+    )..openManualInput('https://example.com');
+    addTearDown(session.dispose);
+    final bridge = DappProviderBridge(
+      sessionController: session,
+      permissionService: FakeDappPermissionService(),
+      walletService: FakeWalletService(),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<BlockchainService>.value(
+        value: chain,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: DiscoverBrowserView(
+              sessionController: session,
+              providerBridge: bridge,
+              onClose: () {},
+              tabCount: 1,
+              onShowTabs: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Loading...'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 14));
+    expect(find.text('Try Again'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Try Again'), findsOneWidget);
+    final firstView = tester.element(find.byType(InAppWebView));
+    await tester.tap(find.text('Try Again'));
+    await tester.pump();
+    expect(tester.element(find.byType(InAppWebView)), isNot(same(firstView)));
+    expect(find.text('Try Again'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('shell Pay opens OwlletPay when Bitcoin mainnet is selected', (
     tester,
   ) async {

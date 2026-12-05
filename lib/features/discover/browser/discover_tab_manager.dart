@@ -6,6 +6,7 @@ import '../catalog/discover_catalog_service.dart';
 import '../permissions/dapp_permission_service.dart';
 import '../provider/dapp_provider_bridge.dart';
 import 'browser_session_controller.dart';
+import 'browser_history_entry.dart';
 import 'discover_history_storage.dart';
 import 'discover_tab_storage.dart';
 
@@ -49,6 +50,7 @@ class DiscoverTabManager extends ChangeNotifier {
   final DappPermissionService _permissionService;
   final DiscoverTabStorage _storage;
   final DiscoverHistoryStorage _historyStorage;
+  final List<BrowserHistoryEntry> _history = [];
 
   final int maxTabs;
   final List<DiscoverBrowserTab> _tabs = <DiscoverBrowserTab>[];
@@ -85,14 +87,15 @@ class DiscoverTabManager extends ChangeNotifier {
       );
     }
     _initialized = true;
-    await activeTab.sessionController.loadCatalog(forceRefresh: true);
-    await activeTab.sessionController.loadPersistedHistory(scopeKey: _scopeKey);
-    for (final tab in _tabs) {
-      if (tab.id != activeTabId) {
-        await tab.sessionController.loadCatalog();
-        await tab.sessionController.loadPersistedHistory(scopeKey: _scopeKey);
-      }
-    }
+    final restoredTab = activeTab;
+    final history = restoredTab.sessionController.loadPersistedHistory(
+      scopeKey: _scopeKey,
+    );
+    notifyListeners();
+    await Future.wait([
+      restoredTab.sessionController.loadCatalog(forceRefresh: true),
+      history,
+    ]);
 
     notifyListeners();
     _scheduleSave();
@@ -114,6 +117,9 @@ class DiscoverTabManager extends ChangeNotifier {
     _activeTabId = id;
     notifyListeners();
     _scheduleSave();
+    if (activeTab.sessionController.snapshot == null) {
+      unawaited(activeTab.sessionController.loadCatalog());
+    }
   }
 
   void closeTab(String id) {
@@ -131,6 +137,9 @@ class DiscoverTabManager extends ChangeNotifier {
     if (wasActive) {
       final nextIndex = index.clamp(0, _tabs.length - 1);
       _activeTabId = _tabs[nextIndex].id;
+      if (activeTab.sessionController.snapshot == null) {
+        unawaited(activeTab.sessionController.loadCatalog());
+      }
     }
     notifyListeners();
     _scheduleSave();
@@ -147,6 +156,8 @@ class DiscoverTabManager extends ChangeNotifier {
     final session = BrowserSessionController(
       catalogService: _catalogService,
       historyStorage: _historyStorage,
+      sharedHistory: _history,
+      scopeKey: _scopeKey,
     );
     if (initialUrl != null) {
       session.restoreBrowsing(initialUrl, title: initialTitle);

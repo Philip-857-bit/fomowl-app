@@ -14,6 +14,7 @@ import '../../../services/wallet_history_service.dart';
 import '../../../services/wallet_service.dart';
 import '../../../utils/sensitive_access_guard.dart';
 import '../browser/browser_session_controller.dart';
+import '../discover_url_utils.dart';
 import '../permissions/dapp_permission_service.dart';
 import 'discover_provider_approval_request.dart';
 
@@ -79,6 +80,20 @@ class DappProviderBridge {
     'wallet_watchAsset',
   };
   static String? _providerInjectionScriptCache;
+  bool requiresActiveTab(Object? method) =>
+      (method != 'eth_accounts' &&
+          method != 'eth_coinbase' &&
+          _blockedRpcPassthroughMethods.contains(method)) ||
+      const {
+        'solana_connect',
+        'solana_disconnect',
+        'solana_signMessage',
+        'solana_signTransaction',
+        'solana_signAndSendTransaction',
+        'tron_requestAccounts',
+        'tron_sign',
+        'tron_signTransaction',
+      }.contains(method);
   static Future<String>? _providerInjectionScriptInFlight;
 
   Future<String> providerInjectionScript() async {
@@ -141,15 +156,33 @@ class DappProviderBridge {
     const timeoutMs = interactiveMethods.has(method)
       ? OWLLET_PROVIDER_INTERACTIVE_TIMEOUT_MS
       : OWLLET_PROVIDER_TIMEOUT_MS;
-    const callPromise = window.flutter_inappwebview.callHandler('$handlerName', payload);
-    const timeoutPromise = new Promise((_, reject) => {
-      setTimeout(() => {
-        const timeoutError = new Error('Provider request timed out.');
-        timeoutError.code = -32002;
-        reject(timeoutError);
-      }, timeoutMs);
-    });
-    return Promise.race([callPromise, timeoutPromise]);
+    const readyEvent = 'flutterInAppWebViewPlatformReady';
+    let timer;
+    try {
+      return await new Promise((resolve, reject) => {
+        async function dispatchIfReady() {
+          const bridge = window.flutter_inappwebview;
+          if (!bridge || typeof bridge.callHandler !== 'function') return;
+          window.removeEventListener(readyEvent, dispatchIfReady);
+          try {
+            resolve(await bridge.callHandler('$handlerName', payload));
+          } catch (error) {
+            reject(error);
+          }
+        }
+
+        timer = setTimeout(() => {
+          window.removeEventListener(readyEvent, dispatchIfReady);
+          const timeoutError = new Error('Provider request timed out.');
+          timeoutError.code = -32002;
+          reject(timeoutError);
+        }, timeoutMs);
+        window.addEventListener(readyEvent, dispatchIfReady);
+        dispatchIfReady();
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   if (window.__owlletProviderInstalled && window.__owlletAnnounceProvider) {
@@ -166,6 +199,7 @@ class DappProviderBridge {
       this.chainId = null;
       this.networkVersion = null;
       this._events = {};
+      this._accounts = [];
       this.selectedAddress = null;
       this._connected = true;
       this._hasAnnouncedConnect = false;
@@ -277,12 +311,15 @@ class DappProviderBridge {
     isConnected() { return true; }
     _setAccounts(accounts) {
       const normalized = Array.isArray(accounts) ? accounts : [];
+      if (normalized.length === this._accounts.length &&
+          normalized.every((account, index) => account === this._accounts[index])) return;
+      this._accounts = normalized.slice();
       this.selectedAddress = normalized.length > 0 ? normalized[0] : null;
       this._emit('accountsChanged', [normalized]);
       this._announceConnectIfNeeded();
     }
     _setChainId(chainId) {
-      if (typeof chainId !== 'string' || !chainId) return;
+      if (typeof chainId !== 'string' || !chainId || chainId === this.chainId) return;
       this.chainId = chainId;
       try {
         this.networkVersion = parseInt(chainId, 16).toString();
@@ -469,6 +506,15 @@ class DappProviderBridge {
     }
   }
 
+  String providerStartupScript({required int chainId}) =>
+      '''
+(() => {
+  const provider = window.__owlletProvider;
+  if (!provider || !provider.isOwllet) return;
+  provider._setChainId('${_hexQuantity(chainId)}');
+})();
+''';
+
   Future<String> buildProviderStateSyncScript({
     required int chainId,
     required String origin,
@@ -486,6 +532,7 @@ class DappProviderBridge {
         account?.getWalletAddressForFamily(ChainFamily.tron) ?? '';
     return '''
 (() => {
+  if (window.location.origin !== ${jsonEncode(origin)}) return;
   if (window.ethereum && window.ethereum.isOwllet) {
     if (typeof window.ethereum._setChainId === 'function') {
       window.ethereum._setChainId('${_hexQuantity(chainId)}');
@@ -553,6 +600,35 @@ class DappProviderBridge {
 ''';
 
   Future<Map<String, dynamic>> handleRequest({
+    required BuildContext context,
+    required String origin,
+    required Map<String, dynamic> payload,
+    required Future<void> Function(String source) evaluateJavaScript,
+  }) => runZoned(
+    () => _handleRequest(
+      context: context,
+      origin: origin,
+      payload: payload,
+      evaluateJavaScript: evaluateJavaScript,
+    ),
+    zoneValues: {_requestOriginKey: origin},
+  );
+
+  static final Object _requestOriginKey = Object();
+
+  bool get _canContinueApproval {
+    final page = sessionController.currentUri;
+    final requestingOrigin = Uri.tryParse(
+      Zone.current[_requestOriginKey] as String? ?? '',
+    );
+    return sessionController.canPresentApproval &&
+        page != null &&
+        requestingOrigin != null &&
+        normalizeOriginFromUri(page) ==
+            normalizeOriginFromUri(requestingOrigin);
+  }
+
+  Future<Map<String, dynamic>> _handleRequest({
     required BuildContext context,
     required String origin,
     required Map<String, dynamic> payload,
@@ -1743,8 +1819,14 @@ class DappProviderBridge {
         'The request could not be completed.',
       );
     }
+    if (!_canContinueApproval || ModalRoute.of(context)?.isCurrent == false) {
+      throw _ProviderBridgeException(
+        4001,
+        'Open this tab to approve a wallet request.',
+      );
+    }
     final authenticated = await _authVerifier(context, reason: reason);
-    if (!authenticated) {
+    if (!authenticated || !context.mounted || !_canContinueApproval) {
       throw _ProviderBridgeException(
         4001,
         'Authentication is required to continue.',
@@ -1796,10 +1878,8 @@ class DappProviderBridge {
     required String confirmLabel,
     String? walletAddress,
   }) async {
-    final originSource =
-        sessionController.currentUri?.toString() ??
-        sessionController.activeDapp?.origin ??
-        '';
+    if (!_canContinueApproval) return false;
+    final originSource = Zone.current[_requestOriginKey] as String;
     final parsedOrigin = Uri.tryParse(originSource);
     final originHost = parsedOrigin?.host;
     final dappLabel =
@@ -1809,7 +1889,9 @@ class DappProviderBridge {
     final activeChainName = blockchain.activeNetworkName;
     final resolvedWallet =
         walletAddress ?? await _walletService.getCurrentWalletAddress();
-    if (!context.mounted) {
+    if (!context.mounted ||
+        !_canContinueApproval ||
+        ModalRoute.of(context)?.isCurrent == false) {
       return false;
     }
     final walletLabel = resolvedWallet == null || resolvedWallet.isEmpty
@@ -1822,7 +1904,8 @@ class DappProviderBridge {
       confirmLabel: confirmLabel,
     );
     if (_approvalHandler != null) {
-      return _approvalHandler(context, request);
+      final approved = await _approvalHandler(context, request);
+      return approved && context.mounted && _canContinueApproval;
     }
 
     final result = await showModalBottomSheet<bool>(
@@ -1989,7 +2072,7 @@ class DappProviderBridge {
         );
       },
     );
-    return result == true;
+    return result == true && context.mounted && _canContinueApproval;
   }
 
   _ResolvedSignPayload _resolveSignPayload(

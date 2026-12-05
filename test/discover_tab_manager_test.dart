@@ -35,6 +35,8 @@ class _FakeCatalogService extends DiscoverCatalogService {
 
 class _MemorySecureStore implements SecureStore {
   final Map<String, String> values = <String, String>{};
+  Completer<String?>? pendingHistoryRead;
+  final historyReadStarted = Completer<void>();
 
   @override
   Future<void> delete({required String key}) async {
@@ -45,7 +47,14 @@ class _MemorySecureStore implements SecureStore {
   Future<void> deleteAll() async => values.clear();
 
   @override
-  Future<String?> read({required String key}) async => values[key];
+  Future<String?> read({required String key}) async {
+    final pending = pendingHistoryRead;
+    if (pending != null && key.startsWith('discover_browser_history_v1_')) {
+      historyReadStarted.complete();
+      return pending.future;
+    }
+    return values[key];
+  }
 
   @override
   Future<void> write({required String key, required String value}) async {
@@ -161,6 +170,76 @@ void main() {
       'https://example.org/airdrop',
     );
     expect(restored.activeTab.sessionController.pageTitle, 'Airdrop');
+    final otherTab = restored.tabs.first;
+    expect(otherTab.sessionController.snapshot, isNull);
+    restored.selectTab(otherTab.id);
+    await Future<void>.delayed(Duration.zero);
+    expect(otherTab.sessionController.snapshot, isNotNull);
+  });
+
+  test(
+    'history is shared and persists visits from newly opened tabs',
+    () async {
+      final store = _MemorySecureStore();
+      final manager = await _manager(store);
+      addTearDown(manager.dispose);
+      final first = manager.activeTab;
+      first.sessionController.openManualInput('https://example.com/first');
+      final second = (await manager.addTab())!;
+      second.sessionController.openManualInput('https://example.org/second');
+      const expected = [
+        'https://example.org/second',
+        'https://example.com/first',
+      ];
+      expect(
+        first.sessionController.history.map((entry) => entry.url),
+        expected,
+      );
+      await Future<void>.delayed(Duration.zero);
+      final restored = await _manager(store);
+      addTearDown(restored.dispose);
+      expect(
+        restored.activeTab.sessionController.history.map((entry) => entry.url),
+        expected,
+      );
+    },
+  );
+
+  test('visits during history restoration retain saved visits', () async {
+    final store = _MemorySecureStore();
+    final first = await _manager(store);
+    first.activeTab.sessionController.openManualInput(
+      'https://example.com/old',
+    );
+    await Future<void>.delayed(Duration.zero);
+    first.dispose();
+    final oldHistory = store.values.entries.singleWhere(
+      (entry) => entry.key.startsWith('discover_browser_history_v1_'),
+    );
+    store.pendingHistoryRead = Completer<String?>();
+    final manager = DiscoverTabManager(
+      catalogService: _FakeCatalogService(),
+      permissionService: DappPermissionService(),
+      storage: DiscoverTabStorage(secureStore: store),
+    );
+    addTearDown(manager.dispose);
+    final initialize = manager.initialize(scopeKey: '0xabc');
+    await store.historyReadStarted.future;
+    manager.activeTab.sessionController.openManualInput(
+      'https://example.org/new',
+    );
+    await Future<void>.delayed(Duration.zero);
+    final storedDuringRead = store.values[oldHistory.key];
+    store.pendingHistoryRead!.complete(oldHistory.value);
+    await initialize;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(storedDuringRead, oldHistory.value);
+    final entries = jsonDecode(store.values[oldHistory.key]!) as List<dynamic>;
+    expect(entries.map((entry) => entry['url']), [
+      'https://example.org/new',
+      'https://example.com/old',
+    ]);
   });
 
   test('storage drops malformed tabs and caps restored data', () async {

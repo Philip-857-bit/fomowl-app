@@ -18,6 +18,7 @@ class DiscoverHistoryStorage {
   static const int maxStoredEntries = 50;
   final SecureStore _secureStore;
   final HttpClientService _httpClientService;
+  Future<void> _pendingWrite = Future<void>.value();
 
   Future<void> recordRemoteVisit({
     required String url,
@@ -77,24 +78,43 @@ class DiscoverHistoryStorage {
   Future<void> save({
     required List<BrowserHistoryEntry> history,
     required String? scopeKey,
-  }) async {
+  }) {
     final key = _storageKeyFor(scopeKey);
-    if (key == null) return;
-    try {
-      final payload = history
-          .take(maxStoredEntries)
-          .map((entry) => entry.toJson())
-          .toList(growable: false);
-      await _secureStore.write(key: key, value: jsonEncode(payload));
-    } catch (_) {}
+    if (key == null) return Future<void>.value();
+    return _pendingWrite = _pendingWrite.then((_) async {
+      try {
+        final payload = jsonEncode(
+          history
+              .take(maxStoredEntries)
+              .map((entry) => entry.toJson())
+              .toList(),
+        );
+        await _secureStore.write(key: key, value: payload);
+      } catch (_) {}
+    });
   }
 
-  Future<void> clear({required String? scopeKey}) async {
-    final key = _storageKeyFor(scopeKey);
-    if (key == null) return;
+  Future<void> restoreInto({
+    required List<BrowserHistoryEntry> history,
+    required String? scopeKey,
+    required int limit,
+  }) => _pendingWrite = _pendingWrite.then((_) async {
     try {
-      await _secureStore.delete(key: key);
+      final loaded = await load(scopeKey: scopeKey);
+      final urls = history.map((entry) => entry.url).toSet();
+      history.addAll(loaded.where((entry) => urls.add(entry.url)));
+      if (history.length > limit) history.removeRange(limit, history.length);
     } catch (_) {}
+  });
+
+  Future<void> clear({required String? scopeKey}) {
+    final key = _storageKeyFor(scopeKey);
+    if (key == null) return Future<void>.value();
+    return _pendingWrite = _pendingWrite.then((_) async {
+      try {
+        await _secureStore.delete(key: key);
+      } catch (_) {}
+    });
   }
 
   String? _storageKeyFor(String? scopeKey) {

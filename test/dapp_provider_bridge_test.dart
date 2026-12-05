@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -19,6 +21,17 @@ import '../test_support/discover/fake_dapp_permission_service.dart';
 import '../test_support/discover/fake_discover_catalog_service.dart';
 import '../test_support/discover/fake_rpc_service.dart';
 import '../test_support/discover/fake_wallet_service.dart';
+
+class _DelayedPermissions extends FakeDappPermissionService {
+  final lookupStarted = Completer<void>();
+  final approval = Completer<bool>();
+
+  @override
+  Future<bool> hasConnectionApproval(String origin, String walletAddress) {
+    lookupStarted.complete();
+    return approval.future;
+  }
+}
 
 class _ProviderWalletStorage extends StorageService {
   static const address = '0xbF75A6D2F5824A42b0BF946c15580A5f504c8c5F';
@@ -257,6 +270,64 @@ void main() {
         contains("payload.method === 'wallet_switchEthereumChain'"),
       );
     });
+
+    for (final change in [
+      'tab switch',
+      'cross-origin navigation',
+      'cross-origin navigation with a prompt open',
+    ]) {
+      testWidgets('connection approval is suppressed after $change', (
+        tester,
+      ) async {
+        final entry = entryForTestDapp();
+        final controller = await controllerForEntry(entry);
+        addTearDown(controller.dispose);
+        var visible = true;
+        controller.setApprovalVisibilityCheck(() => visible);
+        final context = await pumpBridgeHarness(
+          tester,
+          blockchainService: FakeBlockchainService(),
+          rpcService: FakeRpcService(),
+        );
+        final permissions = _DelayedPermissions();
+        var promptCount = 0;
+        final promptOpened = Completer<void>();
+        final promptResult = Completer<bool>();
+        final bridge = DappProviderBridge(
+          sessionController: controller,
+          permissionService: permissions,
+          walletService: FakeWalletService(),
+          approvalHandler: (_, _) async {
+            promptCount++;
+            promptOpened.complete();
+            return promptResult.future;
+          },
+        );
+        final request = bridge.handleRequest(
+          context: context,
+          origin: entry.origin,
+          payload: const {'method': 'eth_requestAccounts'},
+          evaluateJavaScript: (_) async {},
+        );
+        await permissions.lookupStarted.future;
+        final promptIsOpen = change.endsWith('with a prompt open');
+        if (promptIsOpen) {
+          permissions.approval.complete(false);
+          await promptOpened.future;
+        }
+        if (change == 'tab switch') {
+          visible = false;
+        } else {
+          controller.openManualInput('https://other.example');
+        }
+        if (!promptIsOpen) permissions.approval.complete(false);
+        promptResult.complete(true);
+        final response = await request;
+
+        expect(promptCount, promptIsOpen ? 1 : 0);
+        expect(response['error']['code'], 4001);
+      });
+    }
 
     testWidgets('eth_requestAccounts returns 4001 when approval is rejected', (
       tester,

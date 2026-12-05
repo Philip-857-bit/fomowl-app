@@ -24,6 +24,7 @@ class DiscoverBrowserView extends StatefulWidget {
     required this.onClose,
     required this.tabCount,
     required this.onShowTabs,
+    this.isTabVisible,
   });
 
   final BrowserSessionController sessionController;
@@ -31,6 +32,7 @@ class DiscoverBrowserView extends StatefulWidget {
   final VoidCallback onClose;
   final int tabCount;
   final VoidCallback onShowTabs;
+  final bool Function()? isTabVisible;
 
   @override
   State<DiscoverBrowserView> createState() => _DiscoverBrowserViewState();
@@ -42,14 +44,16 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
   static const String _detectorScriptGroup = 'owllet-provider-detector';
 
   InAppWebViewController? _controller;
+  int _webViewGeneration = 0;
   bool _canGoBack = false;
   bool _canGoForward = false;
   final ValueNotifier<int> _progressNotifier = ValueNotifier<int>(0);
   String? _lastLoadedUrl;
   String? _pageLoadErrorMessage;
-  // True between load start and stop. Drives a themed loading cover so the
-  // opaque (white) webview content area doesn't flash before a site paints.
-  bool _isLoading = false;
+  // Native load callbacks may arrive well after the WebView mounts.
+  bool _isLoading = true;
+  bool _canRetrySlowLoad = false;
+  Timer? _slowLoadTimer;
   // Chain id last pushed into the injected provider. The page only re-syncs on
   // navigation otherwise, so without this a user switching networks from the
   // app UI leaves the open DApp reading a stale window.ethereum.chainId.
@@ -59,13 +63,17 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
   String? _scriptOrigin;
   int? _scriptChainId;
 
+  bool get _isTabVisible => mounted && (widget.isTabVisible?.call() ?? true);
+
   @override
   void initState() {
     super.initState();
+    _watchForSlowLoad();
     DappPermissionService.permissionRevision.addListener(
       _onPermissionRevisionChanged,
     );
     widget.sessionController.setWebViewBackHandler(_handleWebViewBack);
+    widget.sessionController.setApprovalVisibilityCheck(() => _isTabVisible);
   }
 
   @override
@@ -82,14 +90,49 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
 
   @override
   void dispose() {
+    _slowLoadTimer?.cancel();
     _blockchain?.removeListener(_onBlockchainChanged);
     _blockchain = null;
     widget.sessionController.setWebViewBackHandler(null);
+    widget.sessionController.setApprovalVisibilityCheck(null);
     DappPermissionService.permissionRevision.removeListener(
       _onPermissionRevisionChanged,
     );
     _progressNotifier.dispose();
     super.dispose();
+  }
+
+  void _watchForSlowLoad() {
+    _slowLoadTimer ??= Timer(const Duration(seconds: 15), () {
+      if (mounted && _isLoading) {
+        setState(() => _canRetrySlowLoad = true);
+      }
+    });
+  }
+
+  void _startPageLoad({bool reset = false}) {
+    if (!mounted) return;
+    if (reset) {
+      _slowLoadTimer?.cancel();
+      _slowLoadTimer = null;
+    }
+    setState(() {
+      _isLoading = true;
+      _pageLoadErrorMessage = null;
+      if (reset) _canRetrySlowLoad = false;
+    });
+    _watchForSlowLoad();
+  }
+
+  void _finishPageLoad({String? errorMessage}) {
+    _slowLoadTimer?.cancel();
+    _slowLoadTimer = null;
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _canRetrySlowLoad = false;
+      _pageLoadErrorMessage = errorMessage;
+    });
   }
 
   /// Propagates a wallet-level network change into the already-loaded page so
@@ -140,6 +183,7 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
     if (currentUri == null) {
       return const SizedBox.shrink();
     }
+    final generation = _webViewGeneration;
 
     return Column(
       children: [
@@ -148,10 +192,12 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
           child: Stack(
             children: [
               InAppWebView(
+                key: ValueKey(generation),
                 initialSettings: InAppWebViewSettings(
                   javaScriptEnabled: true,
                   javaScriptCanOpenWindowsAutomatically: false,
                   useShouldOverrideUrlLoading: true,
+                  javaScriptHandlersForMainFrameOnly: true,
                   supportZoom: false,
                   domStorageEnabled: true,
                   databaseEnabled: true,
@@ -168,10 +214,12 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                   allowsBackForwardNavigationGestures: true,
                 ),
                 onWebViewCreated: (controller) {
+                  if (!mounted || generation != _webViewGeneration) return;
                   _controller = controller;
                   controller.addJavaScriptHandler(
                     handlerName: DappProviderBridge.handlerName,
-                    callback: (args) async {
+                    callback: (JavaScriptHandlerFunctionData data) async {
+                      final args = data.args;
                       final payload = args.isNotEmpty && args.first is Map
                           ? (args.first as Map).cast<String, dynamic>()
                           : <String, dynamic>{};
@@ -179,13 +227,28 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                       final origin = uri == null
                           ? ''
                           : normalizeOriginFromUri(uri);
-                      if (uri == null ||
+                      if (!data.isMainFrame ||
+                          uri == null ||
+                          normalizeOriginFromUri(data.origin.uriValue) !=
+                              origin ||
                           !widget.sessionController.canInjectProviderFor(uri)) {
                         return <String, dynamic>{
                           'error': <String, dynamic>{
                             'code': 4100,
                             'message':
                                 'Provider is unavailable for this origin.',
+                          },
+                        };
+                      }
+                      if (!_isTabVisible &&
+                          widget.providerBridge.requiresActiveTab(
+                            payload['method'],
+                          )) {
+                        return <String, dynamic>{
+                          'error': <String, dynamic>{
+                            'code': 4001,
+                            'message':
+                                'Open this tab to approve a wallet request.',
                           },
                         };
                       }
@@ -229,6 +292,9 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                   );
                   unawaited(_initializeWebView(controller, currentUri));
                 },
+                onRenderProcessGone: (controller, _) =>
+                    _onWebViewTerminated(controller),
+                onWebContentProcessDidTerminate: _onWebViewTerminated,
                 onPermissionRequest: (controller, request) async {
                   // Deny device-capability requests (camera, microphone,
                   // geolocation, etc.) by default so untrusted sites can't
@@ -247,7 +313,11 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                   final wcPairingUri =
                       DeepLinkService.extractWalletConnectPairingUri(rawString);
                   if (wcPairingUri != null && wcPairingUri.isNotEmpty) {
-                    unawaited(WalletConnectService.instance.pair(wcPairingUri));
+                    if (action.isForMainFrame && _isTabVisible) {
+                      unawaited(
+                        WalletConnectService.instance.pair(wcPairingUri),
+                      );
+                    }
                     return NavigationActionPolicy.CANCEL;
                   }
                   if (!widget.sessionController.allowsNavigation(
@@ -263,39 +333,41 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                 },
 
                 onLoadStart: (controller, url) {
+                  if (!mounted || !identical(_controller, controller)) return;
                   final next = url?.uriValue;
-                  if (mounted) {
-                    setState(() {
-                      _isLoading = true;
-                      if (_pageLoadErrorMessage != null) {
-                        _pageLoadErrorMessage = null;
-                      }
-                    });
-                  }
+                  _startPageLoad();
                   if (next != null) {
                     _lastLoadedUrl = next.toString();
                     widget.sessionController.updateLoadedPage(next);
                   }
                 },
-                onPageCommitVisible: (_, _) {
-                  if (mounted && _isLoading) {
-                    setState(() => _isLoading = false);
+                onPageCommitVisible: (controller, _) {
+                  if (mounted &&
+                      identical(_controller, controller) &&
+                      _isLoading) {
+                    _finishPageLoad();
                   }
                 },
                 onLoadStop: (controller, url) async {
+                  if (!mounted || !identical(_controller, controller)) return;
                   final next = url?.uriValue;
-                  _progressNotifier.value = 100;
-                  if (mounted) {
-                    setState(() {
-                      _isLoading = false;
-                      if (_pageLoadErrorMessage != null) {
-                        _pageLoadErrorMessage = null;
-                      }
-                    });
+                  if (next != null) {
+                    final visibleUrl = (await controller.getUrl())?.uriValue;
+                    if (!mounted ||
+                        !identical(_controller, controller) ||
+                        (visibleUrl != null && visibleUrl != next)) {
+                      return;
+                    }
+                    // Redirects can complete without a matching load start.
+                    _lastLoadedUrl = next.toString();
                   }
+                  _progressNotifier.value = 100;
+                  _finishPageLoad();
                   if (next != null) {
                     final title = await controller.getTitle();
-                    if (!context.mounted) {
+                    if (!context.mounted ||
+                        !identical(_controller, controller) ||
+                        _lastLoadedUrl != next.toString()) {
                       return;
                     }
                     final chainId = context
@@ -365,10 +437,7 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                       ? l.connectionFailed
                       : 'Unable to load this page right now.';
                   _progressNotifier.value = 0;
-                  setState(() {
-                    _pageLoadErrorMessage = message;
-                    _isLoading = false;
-                  });
+                  _finishPageLoad(errorMessage: message);
                 },
                 onReceivedHttpError:
                     (controller, request, errorResponse) async {
@@ -389,11 +458,9 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                         return;
                       }
                       _progressNotifier.value = 0;
-                      setState(() {
-                        _pageLoadErrorMessage =
-                            'Unable to load this page right now.';
-                        _isLoading = false;
-                      });
+                      _finishPageLoad(
+                        errorMessage: 'Unable to load this page right now.',
+                      );
                     },
                 onTitleChanged: (controller, title) {
                   final currentUri = widget.sessionController.currentUri;
@@ -421,20 +488,22 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
               // area until the site paints, so dark sites don't flash white.
               if (_isLoading && _pageLoadErrorMessage == null)
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: Container(
-                      color: AppColors.background,
-                      child: const Center(
-                        child: SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.accentRed,
-                            ),
+                  child: ColoredBox(
+                    color: AppColors.background,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l.loading,
+                            style: const TextStyle(color: Colors.white70),
                           ),
-                        ),
+                          if (_canRetrySlowLoad)
+                            TextButton(
+                              onPressed: () => unawaited(_reloadCurrentPage()),
+                              child: Text(l.tryAgain),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -489,6 +558,7 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
     if (controller == null) {
       return;
     }
+    _startPageLoad(reset: true);
     await _applyUserScriptsFor(uri);
     await controller.loadUrl(urlRequest: URLRequest(url: WebUri.uri(uri)));
   }
@@ -532,12 +602,10 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
       await controller.removeUserScriptsByGroupName(
         groupName: _providerStateScriptGroup,
       );
-      final providerStateScript = await widget.providerBridge
-          .buildProviderStateSyncScript(chainId: chainId, origin: origin);
       await controller.addUserScript(
         userScript: UserScript(
           groupName: _providerStateScriptGroup,
-          source: providerStateScript,
+          source: widget.providerBridge.providerStartupScript(chainId: chainId),
           injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
         ),
       );
@@ -758,18 +826,42 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
   }
 
   Future<void> _reloadCurrentPage() async {
+    if (!mounted) return;
     final controller = _controller;
     final currentUri = widget.sessionController.currentUri;
     if (controller == null) {
+      if (currentUri != null &&
+          (_canRetrySlowLoad || _pageLoadErrorMessage != null)) {
+        _startPageLoad(reset: true);
+        setState(() => _webViewGeneration++);
+      }
       return;
     }
-    if (mounted && _pageLoadErrorMessage != null) {
-      setState(() => _pageLoadErrorMessage = null);
+    // The WebView may still be on about:blank before its first commit.
+    if (_canRetrySlowLoad && currentUri != null) {
+      await _loadCurrentUri(currentUri);
+      return;
     }
+    _startPageLoad(reset: true);
     if (currentUri != null) {
       await _applyUserScriptsFor(currentUri);
     }
     await controller.reload();
+  }
+
+  void _onWebViewTerminated(InAppWebViewController controller) {
+    if (!mounted || !identical(_controller, controller)) return;
+    _controller = null;
+    _scriptInjectMode = null;
+    _scriptOrigin = null;
+    _scriptChainId = null;
+    _syncedChainId = null;
+    _canGoBack = false;
+    _canGoForward = false;
+    _progressNotifier.value = 0;
+    _finishPageLoad(
+      errorMessage: 'The browser stopped. Tap Try again to reopen the site.',
+    );
   }
 
   Widget _buildPageErrorState({required String message, required String host}) {

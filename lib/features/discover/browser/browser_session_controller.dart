@@ -19,8 +19,12 @@ class BrowserSessionController extends ChangeNotifier {
   BrowserSessionController({
     required DiscoverCatalogService catalogService,
     DiscoverHistoryStorage? historyStorage,
+    List<BrowserHistoryEntry>? sharedHistory,
+    String? scopeKey,
   }) : _catalogService = catalogService,
-       _historyStorage = historyStorage ?? DiscoverHistoryStorage();
+       _historyStorage = historyStorage ?? DiscoverHistoryStorage(),
+       _history = sharedHistory ?? <BrowserHistoryEntry>[],
+       _scopeKey = scopeKey;
 
   final DiscoverCatalogService _catalogService;
   final DiscoverHistoryStorage _historyStorage;
@@ -36,7 +40,7 @@ class BrowserSessionController extends ChangeNotifier {
   String? _catalogError;
   String? _scopeKey;
   String? _lastRecordedHistoryUrl;
-  final List<BrowserHistoryEntry> _history = <BrowserHistoryEntry>[];
+  final List<BrowserHistoryEntry> _history;
 
   DiscoverCatalogSnapshot? get snapshot => _snapshot;
   DiscoverViewState get viewState => _viewState;
@@ -126,15 +130,21 @@ class BrowserSessionController extends ChangeNotifier {
 
   Future<void> loadPersistedHistory({String? scopeKey}) async {
     _scopeKey = scopeKey;
-    try {
-      final loaded = await _historyStorage.load(scopeKey: scopeKey);
-      if (loaded.isNotEmpty) {
-        _history.clear();
-        _history.addAll(loaded);
-        notifyListeners();
-      }
-    } catch (_) {}
+    await _historyStorage.restoreInto(
+      history: _history,
+      scopeKey: scopeKey,
+      limit: 20,
+    );
+    if (hasListeners) notifyListeners();
   }
+
+  bool Function()? _approvalVisibilityCheck;
+
+  void setApprovalVisibilityCheck(bool Function()? check) {
+    _approvalVisibilityCheck = check;
+  }
+
+  bool get canPresentApproval => _approvalVisibilityCheck?.call() ?? true;
 
   void updateQuery(String value) {
     if (_query == value) {
@@ -227,6 +237,7 @@ class BrowserSessionController extends ChangeNotifier {
       title: title?.trim().isNotEmpty == true
           ? title!.trim()
           : matchingDapp?.title ?? uri.host,
+      recordHistory: false,
     );
   }
 
@@ -320,15 +331,16 @@ class BrowserSessionController extends ChangeNotifier {
     final trimmedTitle = title?.trim();
     final origin = normalizeOriginFromUri(uri);
     if (_lastRecordedHistoryUrl == url && _history.isNotEmpty) {
-      if (trimmedTitle != null &&
+      final index = _history.indexWhere((entry) => entry.url == url);
+      if (index >= 0 &&
+          trimmedTitle != null &&
           trimmedTitle.isNotEmpty &&
-          _history.first.url == url &&
-          _history.first.title != trimmedTitle) {
-        _history[0] = BrowserHistoryEntry(
+          _history[index].title != trimmedTitle) {
+        _history[index] = BrowserHistoryEntry(
           url: url,
           origin: origin,
           title: trimmedTitle,
-          visitedAt: _history.first.visitedAt,
+          visitedAt: _history[index].visitedAt,
         );
         unawaited(_historyStorage.save(history: _history, scopeKey: _scopeKey));
       }
@@ -367,13 +379,15 @@ class BrowserSessionController extends ChangeNotifier {
     Uri uri, {
     required DiscoverDappEntry? activeDapp,
     required String title,
+    bool recordHistory = true,
   }) {
     _activeDapp = activeDapp;
     _currentUri = uri;
     _blockedState = null;
     _pageTitle = title;
     _viewState = DiscoverViewState.browser;
-    _recordHistory(uri, title: title);
+    _lastRecordedHistoryUrl = null;
+    if (recordHistory) _recordHistory(uri, title: title);
     notifyListeners();
   }
 }
