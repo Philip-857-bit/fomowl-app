@@ -65,6 +65,10 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
 
   bool get _isTabVisible => mounted && (widget.isTabVisible?.call() ?? true);
 
+  // Native callbacks can wrap the same platform controller in a new Dart object.
+  bool _isCurrentWebView(InAppWebViewController controller) =>
+      mounted && identical(_controller?.platform, controller.platform);
+
   @override
   void initState() {
     super.initState();
@@ -333,7 +337,7 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                 },
 
                 onLoadStart: (controller, url) {
-                  if (!mounted || !identical(_controller, controller)) return;
+                  if (!_isCurrentWebView(controller)) return;
                   final next = url?.uriValue;
                   _startPageLoad();
                   if (next != null) {
@@ -342,19 +346,16 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                   }
                 },
                 onPageCommitVisible: (controller, _) {
-                  if (mounted &&
-                      identical(_controller, controller) &&
-                      _isLoading) {
+                  if (_isCurrentWebView(controller) && _isLoading) {
                     _finishPageLoad();
                   }
                 },
                 onLoadStop: (controller, url) async {
-                  if (!mounted || !identical(_controller, controller)) return;
+                  if (!_isCurrentWebView(controller)) return;
                   final next = url?.uriValue;
                   if (next != null) {
                     final visibleUrl = (await controller.getUrl())?.uriValue;
-                    if (!mounted ||
-                        !identical(_controller, controller) ||
+                    if (!_isCurrentWebView(controller) ||
                         (visibleUrl != null && visibleUrl != next)) {
                       return;
                     }
@@ -366,7 +367,7 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
                   if (next != null) {
                     final title = await controller.getTitle();
                     if (!context.mounted ||
-                        !identical(_controller, controller) ||
+                        !_isCurrentWebView(controller) ||
                         _lastLoadedUrl != next.toString()) {
                       return;
                     }
@@ -850,7 +851,7 @@ class _DiscoverBrowserViewState extends State<DiscoverBrowserView> {
   }
 
   void _onWebViewTerminated(InAppWebViewController controller) {
-    if (!mounted || !identical(_controller, controller)) return;
+    if (!_isCurrentWebView(controller)) return;
     _controller = null;
     _scriptInjectMode = null;
     _scriptOrigin = null;

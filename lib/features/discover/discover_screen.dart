@@ -266,36 +266,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             ),
           ),
-          if (_sessionController.query.trim().isEmpty &&
-              _sessionController.history.isNotEmpty)
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: Center(child: Text(l.history)),
-                  ),
-                  for (final entry in _sessionController.history.take(3))
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 180),
-                        child: ActionChip(
-                          label: Text(
-                            entry.title ??
-                                (Uri.tryParse(entry.url)?.host ?? entry.url),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onPressed: () => _handleBrowserInput(entry.url),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            )
-          else if (resolveDiscoverInput(_sessionController.query)?.type ==
+          if (resolveDiscoverInput(_sessionController.query)?.type ==
               DiscoverInputType.url)
             ListTile(
               dense: true,

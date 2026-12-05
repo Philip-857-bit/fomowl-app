@@ -48,6 +48,26 @@ class _WebSurface extends PlatformInAppWebViewWidget {
   void dispose() {}
 }
 
+class _NativeWebController extends PlatformInAppWebViewController {
+  _NativeWebController()
+    : super.implementation(
+        const PlatformInAppWebViewControllerCreationParams(id: 1),
+      );
+
+  @override
+  void addJavaScriptHandler({
+    required String handlerName,
+    required Function callback,
+  }) {}
+
+  @override
+  Future<void> loadUrl({
+    required URLRequest urlRequest,
+    Uri? iosAllowingReadAccessTo,
+    WebUri? allowingReadAccessTo,
+  }) async {}
+}
+
 Future<BlockchainService> _chain(String network) async {
   final chain = BlockchainService();
   chain.setActiveWalletContext(
@@ -146,7 +166,7 @@ void main() {
           fetchedAt: DateTime.now().toUtc(),
         ),
       ),
-    )..openManualInput('https://example.com');
+    )..openManualInput('http://example.com');
     addTearDown(session.dispose);
     final bridge = DappProviderBridge(
       sessionController: session,
@@ -182,6 +202,21 @@ void main() {
     await tester.pump();
     expect(tester.element(find.byType(InAppWebView)), isNot(same(firstView)));
     expect(find.text('Try Again'), findsNothing);
+    final params = tester
+        .widget<InAppWebView>(find.byType(InAppWebView))
+        .platform
+        .params;
+    final native = _NativeWebController();
+    params.onWebViewCreated!(
+      InAppWebViewController.fromPlatform(platform: native),
+    );
+    await tester.pump();
+    params.onPageCommitVisible!(
+      InAppWebViewController.fromPlatform(platform: native),
+      WebUri('http://example.com'),
+    );
+    await tester.pump();
+    expect(find.text('Loading...'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
