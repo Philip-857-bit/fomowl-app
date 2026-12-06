@@ -196,6 +196,101 @@ void main() {
     expect(bridgeFamilyLogoUrl(ChainFamily.tron), isNotEmpty);
   });
 
+  test('Relay Base to BNB and BNB to Solana quotes execute without a deadline', () {
+    final now = DateTime.utc(2026, 12, 6, 12);
+    final steps = [
+      BridgeStepTx(
+        stepId: 'deposit',
+        description: 'Deposit',
+        to: '0x1111111111111111111111111111111111111111',
+        data: '0x',
+        value: BigInt.zero,
+        chainId: 8453,
+      ),
+    ];
+    for (final route in [
+      (8453, 56),
+      (56, BridgeService.relaySolanaChainId),
+    ]) {
+      final quote = _bridgeQuote(
+        originChainId: route.$1,
+        destinationChainId: route.$2,
+        routeProvider: 'Relay',
+        receivedAt: now.subtract(const Duration(seconds: 1)),
+        steps: steps,
+      );
+      expect(committedBridgeQuoteIsFresh(quote, now: now), isTrue);
+    }
+  });
+
+  test('deadline-less Relay quotes expire and incomplete quotes fail closed', () {
+    final now = DateTime.utc(2026, 12, 6, 12);
+    final steps = [
+      BridgeStepTx(
+        stepId: 'deposit',
+        description: 'Deposit',
+        to: '0x1111111111111111111111111111111111111111',
+        data: '0x',
+        value: BigInt.zero,
+        chainId: 8453,
+      ),
+    ];
+    BridgeQuote quote({
+      DateTime? receivedAt,
+      String routeProvider = 'relay',
+      bool committed = true,
+      List<BridgeStepTx>? executionSteps,
+    }) => _bridgeQuote(
+      originChainId: 8453,
+      destinationChainId: 56,
+      routeProvider: routeProvider,
+      receivedAt: receivedAt,
+      committed: committed,
+      steps: executionSteps ?? steps,
+    );
+
+    expect(committedBridgeQuoteIsFresh(
+      quote(receivedAt: now.subtract(const Duration(seconds: 119))),
+      now: now,
+    ), isTrue);
+    expect(committedBridgeQuoteIsFresh(
+      quote(receivedAt: now.subtract(const Duration(minutes: 2))),
+      now: now,
+    ), isFalse);
+    expect(committedBridgeQuoteIsFresh(
+      quote(receivedAt: now.add(const Duration(seconds: 1))),
+      now: now,
+    ), isFalse);
+    expect(committedBridgeQuoteIsFresh(quote(), now: now), isFalse);
+    expect(committedBridgeQuoteIsFresh(
+      quote(receivedAt: now, routeProvider: 'near_intents'),
+      now: now,
+    ), isFalse);
+    expect(committedBridgeQuoteIsFresh(
+      quote(receivedAt: now, committed: false),
+      now: now,
+    ), isFalse);
+    expect(committedBridgeQuoteIsFresh(
+      quote(receivedAt: now, executionSteps: const []),
+      now: now,
+    ), isFalse);
+  });
+
+  test('bridge approval fingerprint ignores balance refresh but not token changes', () {
+    final first = token('USDT', 'evm:56', address: '0xABC');
+    final refreshed = token('USDT', 'evm:56', address: '0xabc');
+    expect(identical(first, refreshed), isFalse);
+    expect(bridgeTokenApprovalKey(first), bridgeTokenApprovalKey(refreshed));
+    expect(
+      bridgeTokenApprovalKey(token('USDT', 'evm:56', address: '0xdef')),
+      isNot(bridgeTokenApprovalKey(first)),
+    );
+    expect(
+      bridgeTokenApprovalKey(token('USDC', 'evm:56', address: '0xabc')),
+      isNot(bridgeTokenApprovalKey(first)),
+    );
+  });
+
   test('same-chain committed quotes do not require a bridge deadline', () {
     final now = DateTime.utc(2026, 9, 12, 12);
     final sameChainQuote = _bridgeQuote(
@@ -297,6 +392,10 @@ BridgeQuote _bridgeQuote({
   required int originChainId,
   required int destinationChainId,
   DateTime? deadline,
+  DateTime? receivedAt,
+  String routeProvider = '0x',
+  bool committed = true,
+  List<BridgeStepTx> steps = const [],
 }) => BridgeQuote(
   originChainId: originChainId,
   destinationChainId: destinationChainId,
@@ -305,15 +404,16 @@ BridgeQuote _bridgeQuote({
   amountOutUsd: 1,
   bridgeFeeUsd: 0,
   gasFeeUsd: 0,
-  routeProvider: '0x',
+  routeProvider: routeProvider,
   platformFeeBps: 0,
   platformFeeUsd: 0,
   effectiveSlippageBps: 50,
   timeEstimateSeconds: null,
   requestId: '',
-  steps: const [],
-  committed: true,
+  steps: steps,
+  committed: committed,
   deadline: deadline,
+  receivedAt: receivedAt,
 );
 
 class _BridgeSelectorHarness extends StatefulWidget {

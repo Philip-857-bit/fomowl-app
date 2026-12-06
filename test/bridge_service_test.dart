@@ -357,6 +357,7 @@ void main() {
     );
 
     expect(preview?.routeProviderLabel, 'Relay');
+    expect(preview?.receivedAt, isNotNull);
     expect(preview?.amountOutUsd, 0.89);
     expect(preview?.bridgeFeeUsd, 0.15);
     expect(preview?.gasFeeUsd, 0.02);

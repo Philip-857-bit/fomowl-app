@@ -105,6 +105,9 @@ class BridgeQuote {
   final List<BridgeStepTx> steps;
   final bool committed;
   final DateTime? deadline;
+  /// Time the app received executable quote data. Relay does not return a
+  /// provider deadline, so this bounds how long its steps can be signed.
+  final DateTime? receivedAt;
   final bitcoin.BitcoinBridgeQuote? bitcoinQuote;
 
   const BridgeQuote({
@@ -124,6 +127,7 @@ class BridgeQuote {
     required this.steps,
     required this.committed,
     required this.deadline,
+    this.receivedAt,
     this.bitcoinQuote,
   });
 
@@ -568,6 +572,7 @@ class BridgeService {
         deadline: DateTime.tryParse(
           (extra['deadline'] ?? data['deadline'])?.toString() ?? '',
         ),
+        receivedAt: DateTime.now().toUtc(),
       );
     } catch (e) {
       _lastError ??= AppErrorUtils.userMessage(

@@ -152,14 +152,39 @@ double? destinationAmountUsd({
 
 bool committedBridgeQuoteIsFresh(BridgeQuote quote, {required DateTime now}) {
   final deadline = quote.deadline;
-  // Same-chain providers return immediately executable transactions rather
-  // than a cross-chain deposit intent, so they may omit an intent TTL. When a
-  // provider does include one, still enforce it.
-  if (deadline == null) {
-    return quote.originChainId == quote.destinationChainId;
+  // Keep provider-declared expiry authoritative (NEAR Intents / Bitcoin).
+  if (deadline != null) {
+    return deadline.toUtc().isAfter(now.toUtc().add(const Duration(seconds: 30)));
   }
-  return deadline.toUtc().isAfter(now.toUtc().add(const Duration(seconds: 30)));
+
+  // Same-chain providers can return immediately executable transactions
+  // without an explicit intent deadline.
+  if (quote.originChainId == quote.destinationChainId) return true;
+
+  // Relay cross-chain quotes contain ready-to-sign steps but do not return an
+  // intent deadline. Do not treat their missing deadline as an expired quote.
+  // Instead, bound the locally received execution data to a short window.
+  if (quote.routeProvider.trim().toLowerCase() != 'relay' ||
+      !quote.committed ||
+      quote.steps.isEmpty) {
+    return false;
+  }
+  final receivedAt = quote.receivedAt;
+  if (receivedAt == null) return false;
+  final age = now.toUtc().difference(receivedAt.toUtc());
+  return !age.isNegative && age < const Duration(minutes: 2);
 }
+
+/// Ignore token balance/price refreshes while still detecting a changed asset.
+String bridgeTokenApprovalKey(Token? token) => token == null
+    ? ''
+    : '${token.contractAddress?.trim().toLowerCase() ?? ''}|${token.symbol.trim().toUpperCase()}|${token.decimals}';
+
+/// A destination change must invalidate authentication even if its display
+/// object was replaced with another instance holding the same token.
+String bridgeCurrencyApprovalKey(BridgeCurrency? currency) => currency == null
+    ? ''
+    : '${currency.chainId}|${currency.address.trim().toLowerCase()}|${currency.symbol.trim().toUpperCase()}|${currency.decimals}';
 
 Token _bridgeCurrencyAsToken(BridgeCurrency currency) => Token(
   symbol: currency.symbol,
@@ -2072,8 +2097,10 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     final approvalWallet = widget.walletAddress;
     final approvalIdentity = widget.blockchain.activeWalletAddress;
     final approvalAmount = _amountController.text;
-    final approvalDestination = _toChain;
-    final approvalCurrency = _toCurrency;
+    final approvedFromKey = bridgeTokenApprovalKey(from);
+    final approvalDestinationId = _toChain?.chainId;
+    final approvalDestinationFamily = _toChain?.family;
+    final approvedCurrencyKey = bridgeCurrencyApprovalKey(_toCurrency);
     final approvalSlippage = _slippageBps;
     bool approvalCurrent() =>
         mounted &&
@@ -2082,9 +2109,11 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
         widget.blockchain.activeWalletAddress == approvalIdentity &&
         _amountController.text == approvalAmount &&
         _slippageBps == approvalSlippage &&
-        identical(_fromToken, from) &&
-        identical(_toChain, approvalDestination) &&
-        identical(_toCurrency, approvalCurrency) &&
+        bridgeTokenApprovalKey(_fromToken) == approvedFromKey &&
+        _toChain?.chainId == approvalDestinationId &&
+        _toChain?.family == approvalDestinationFamily &&
+        bridgeCurrencyApprovalKey(_toCurrency) == approvedCurrencyKey &&
+        identical(_quote, quote) &&
         RuntimeConfigService.instance.snapshot.allows(RuntimeFeature.bridges);
 
     // A NEAR Intents preview is deliberately dry. Commit immediately before
@@ -2133,7 +2162,13 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
         amountUsd: from.priceUsd > 0 ? _amountValue * from.priceUsd : null,
         slippageBps: _slippageBps,
       );
-      if (!approvalCurrent()) return;
+      if (!approvalCurrent()) {
+        if (mounted) {
+          setState(() => _quoteError =
+              'Bridge details changed while preparing the transaction. Review the quote and try again.');
+        }
+        return;
+      }
       if (committed == null ||
           !committed.committed ||
           committed.steps.isEmpty) {
@@ -2161,7 +2196,12 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     }
 
     if (!await _confirmBitcoinDestination(quote)) return;
-    if (!mounted || !approvalCurrent()) return;
+    if (!mounted) return;
+    if (!approvalCurrent()) {
+      setState(() => _quoteError =
+          'Bridge details changed. Review the latest quote and try again.');
+      return;
+    }
 
     // SECURITY: bound what the relay-crafted EVM transactions can move. When
     // bridging the native token the total native value across steps must not
@@ -2184,26 +2224,40 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     }
 
     setState(() => _isBridging = true);
-    var authenticated = false;
+    bool authenticated;
     try {
-      authenticated =
-          await SensitiveAccessGuard.verify(
-            context,
-            reason: 'Authenticate to confirm this bridge.',
-            requireTwoFactor: false,
-          ) &&
-          approvalCurrent() &&
-          committedBridgeQuoteIsFresh(quote, now: DateTime.now());
+      authenticated = await SensitiveAccessGuard.verify(
+        context,
+        reason: 'Authenticate to confirm this bridge.',
+        requireTwoFactor: false,
+      );
     } catch (_) {
       if (mounted) {
         setState(
           () => _quoteError = 'Unable to unlock this wallet. Please try again.',
         );
       }
-    } finally {
-      if (!authenticated && mounted) setState(() => _isBridging = false);
+      return;
     }
-    if (!authenticated || !mounted) return;
+    if (!mounted) return;
+    if (!authenticated) {
+      setState(() => _quoteError =
+          'Authentication was not completed. Please try again.');
+      return;
+    }
+    if (!approvalCurrent()) {
+      setState(() => _quoteError =
+          'Bridge details changed during authentication. Review the latest quote and try again.');
+      return;
+    }
+    if (!committedBridgeQuoteIsFresh(quote, now: DateTime.now())) {
+      setState(_resetQuote);
+      _requestQuote();
+      ToastUtils.showInfo(
+        'Bridge quote expired. Loading a new quote; review it before retrying.',
+      );
+      return;
+    }
     final controller = TransactionProgressController(
       flow: TransactionProgressFlow.generic,
     );
