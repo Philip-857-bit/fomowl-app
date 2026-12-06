@@ -154,7 +154,9 @@ bool committedBridgeQuoteIsFresh(BridgeQuote quote, {required DateTime now}) {
   final deadline = quote.deadline;
   // Keep provider-declared expiry authoritative (NEAR Intents / Bitcoin).
   if (deadline != null) {
-    return deadline.toUtc().isAfter(now.toUtc().add(const Duration(seconds: 30)));
+    return deadline.toUtc().isAfter(
+      now.toUtc().add(const Duration(seconds: 30)),
+    );
   }
 
   // Same-chain providers can return immediately executable transactions
@@ -2164,8 +2166,10 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       );
       if (!approvalCurrent()) {
         if (mounted) {
-          setState(() => _quoteError =
-              'Bridge details changed while preparing the transaction. Review the quote and try again.');
+          setState(
+            () => _quoteError =
+                'Bridge details changed while preparing the transaction. Review the quote and try again.',
+          );
         }
         return;
       }
@@ -2198,8 +2202,10 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     if (!await _confirmBitcoinDestination(quote)) return;
     if (!mounted) return;
     if (!approvalCurrent()) {
-      setState(() => _quoteError =
-          'Bridge details changed. Review the latest quote and try again.');
+      setState(
+        () => _quoteError =
+            'Bridge details changed. Review the latest quote and try again.',
+      );
       return;
     }
 
@@ -2241,13 +2247,17 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     }
     if (!mounted) return;
     if (!authenticated) {
-      setState(() => _quoteError =
-          'Authentication was not completed. Please try again.');
+      setState(
+        () =>
+            _quoteError = 'Authentication was not completed. Please try again.',
+      );
       return;
     }
     if (!approvalCurrent()) {
-      setState(() => _quoteError =
-          'Bridge details changed during authentication. Review the latest quote and try again.');
+      setState(
+        () => _quoteError =
+            'Bridge details changed during authentication. Review the latest quote and try again.',
+      );
       return;
     }
     if (!committedBridgeQuoteIsFresh(quote, now: DateTime.now())) {

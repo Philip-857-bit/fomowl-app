@@ -105,6 +105,7 @@ class BridgeQuote {
   final List<BridgeStepTx> steps;
   final bool committed;
   final DateTime? deadline;
+
   /// Time the app received executable quote data. Relay does not return a
   /// provider deadline, so this bounds how long its steps can be signed.
   final DateTime? receivedAt;
