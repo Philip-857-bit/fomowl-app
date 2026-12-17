@@ -15,6 +15,7 @@ import '../../utils/toast_utils.dart';
 import '../../widgets/walletconnect/wallet_connect_proposal_modal.dart';
 import '../../widgets/walletconnect/wallet_connect_request_modal.dart';
 import '../blockchain/blockchain_catalog.dart';
+import '../app_unlock_gate.dart';
 import '../rpc_service.dart';
 import '../wallet_service.dart';
 import '../wallet_history_service.dart';
@@ -48,6 +49,39 @@ class WalletConnectService extends ChangeNotifier {
     final context = appNavigatorKey.currentContext;
     return context != null &&
         context.read<BlockchainService>().activeFamily == ChainFamily.bitcoin;
+  }
+
+  Future<BuildContext?> _waitForReadyModalContext() async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final ready = await AppUnlockGate.waitUntilReady();
+      if (!ready) return null;
+
+      final frameCompleter = Completer<void>();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!frameCompleter.isCompleted) {
+          frameCompleter.complete();
+        }
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+      await frameCompleter.future.timeout(
+        const Duration(milliseconds: 250),
+        onTimeout: () {},
+      );
+
+      if (!AppUnlockGate.isReadyForModal) {
+        continue;
+      }
+
+      for (var poll = 0; poll < 10; poll++) {
+        if (!AppUnlockGate.isReadyForModal) break;
+        final context = appNavigatorKey.currentContext;
+        if (context != null && context.mounted) {
+          return context;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+    return null;
   }
 
   /// EVM namespaces advertised to WalletConnect DApps.
@@ -252,7 +286,7 @@ class WalletConnectService extends ChangeNotifier {
       isVerified: event.verifyContext?.validation.valid ?? false,
     );
 
-    final context = appNavigatorKey.currentContext;
+    final context = await _waitForReadyModalContext();
     if (context == null || !context.mounted) {
       await kit.rejectSession(
         id: event.id,
@@ -488,7 +522,7 @@ class WalletConnectService extends ChangeNotifier {
       formattedPreview: preview,
     );
 
-    final context = appNavigatorKey.currentContext;
+    final context = await _waitForReadyModalContext();
     if (context == null || !context.mounted) {
       await _respondError(
         kit,

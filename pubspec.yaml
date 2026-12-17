@@ -87,6 +87,7 @@ dependencies:
   play_install_referrer: ^0.5.0
   cronet_http: ^1.10.1
   cupertino_http: ^3.1.0
+  sentry_flutter: ^10.8.0
 
 
 dev_dependencies:

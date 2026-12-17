@@ -5,6 +5,7 @@ import 'package:hex/hex.dart';
 
 import '../models/chain.dart';
 import '../src/rust/api/wallet_vault.dart' as rust;
+import 'app_unlock_gate.dart';
 import 'native_crypto.dart';
 import 'bitcoin/bitcoin_wallet_vault_service.dart';
 
@@ -67,15 +68,18 @@ class WalletVaultService {
   static int _generation = 0;
   // Custody starts locked; bootstrap or successful user authentication opens it.
   static bool _locked = true;
+  static bool get isLocked => _locked;
 
   static void unlock() {
     BitcoinWalletVaultService.unlock();
     _locked = false;
     _generation++;
+    AppUnlockGate.setVaultLocked(false);
   }
 
   static Future<void> lockAll() async {
     _locked = true;
+    AppUnlockGate.setVaultLocked(true);
     await Future.wait([
       _invalidateGenericAccounts(),
       BitcoinWalletVaultService.lockAll(),

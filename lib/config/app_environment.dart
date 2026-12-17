@@ -93,8 +93,24 @@ class AppEnvironment {
     'ASSETCHAIN_BRIDGE_MOCK_ENABLED',
     defaultValue: false,
   );
+  static const String _sentryDsnEnv = String.fromEnvironment('SENTRY_DSN');
+  static const String _sentryEnvironmentEnv = String.fromEnvironment(
+    'SENTRY_ENVIRONMENT',
+  );
+  static const String _sentryTracesSampleRateEnv = String.fromEnvironment(
+    'SENTRY_TRACES_SAMPLE_RATE',
+  );
 
   static final String backendBaseUrl = _resolveBackendBaseUrl();
+  static final String sentryDsn = _sentryDsnEnv.trim();
+  static final String sentryEnvironment = resolveSentryEnvironment(
+    configured: _sentryEnvironmentEnv,
+    backendHost: backendHost,
+    isReleaseMode: kReleaseMode,
+  );
+  static final double sentryTracesSampleRate = resolveSentryTracesSampleRate(
+    _sentryTracesSampleRateEnv,
+  );
   static final String coinGeckoApiBaseUrl = _resolveConfiguredUrl(
     rawValue: _coinGeckoApiBaseUrlEnv,
     fallback: 'https://api.coingecko.com/api/v3',
@@ -426,4 +442,34 @@ List<String> resolveBackendCertificatePins({
       .map((value) => value.trim())
       .where((value) => value.isNotEmpty)
       .toList(growable: false);
+}
+
+@visibleForTesting
+String resolveSentryEnvironment({
+  required String configured,
+  required String backendHost,
+  required bool isReleaseMode,
+}) {
+  final trimmed = configured.trim().toLowerCase();
+  if (trimmed.isNotEmpty) {
+    return trimmed;
+  }
+  if (!isReleaseMode) {
+    return 'development';
+  }
+  if (backendHost.toLowerCase().contains('staging')) {
+    return 'staging';
+  }
+  return 'production';
+}
+
+@visibleForTesting
+double resolveSentryTracesSampleRate(String raw) {
+  final parsed = double.tryParse(raw.trim());
+  if (parsed == null || parsed.isNaN || parsed.isInfinite) {
+    return 0.1;
+  }
+  if (parsed < 0.0) return 0.0;
+  if (parsed > 1.0) return 1.0;
+  return parsed;
 }

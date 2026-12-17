@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 import '../constants/app_colors.dart';
@@ -11,7 +12,9 @@ import '../l10n/app_localizations.dart';
 import '../models/patch_status_snapshot.dart';
 import '../services/app_patch_service.dart';
 import '../services/app_release_checker.dart';
+import '../services/app_unlock_gate.dart';
 import '../services/language_controller.dart';
+import '../services/sentry_observability.dart';
 import '../services/affiliate_attribution_service.dart';
 import '../services/runtime_config_service.dart';
 import '../services/bitcoin/bitcoin_rollout_service.dart';
@@ -178,10 +181,17 @@ class _OwlletAppState extends State<OwlletApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       final shouldRefreshBalances =
           _wasBackgrounded && !SystemPickerGuard.isActive;
+      final shouldTrackResumeCheck =
+          _wasBackgrounded && !_unlockInFlight && !SystemPickerGuard.isActive;
+      if (shouldTrackResumeCheck) {
+        AppUnlockGate.beginResumeCheck();
+      }
       unawaited(AppPatchService.instance.handleAppResumed());
       unawaited(_enforceRequiredUpdate());
       unawaited(_refreshRuntimeAndBalances(shouldRefreshBalances));
-      _maybeRequireUnlock();
+      unawaited(
+        _maybeRequireUnlock(resumeCheckStarted: shouldTrackResumeCheck),
+      );
     }
   }
 
@@ -221,35 +231,41 @@ class _OwlletAppState extends State<OwlletApp> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _maybeRequireUnlock() async {
-    if (!_wasBackgrounded || _unlockInFlight) return;
-    _wasBackgrounded = false;
+  Future<void> _maybeRequireUnlock({bool resumeCheckStarted = false}) async {
+    try {
+      if (!_wasBackgrounded || _unlockInFlight) return;
+      _wasBackgrounded = false;
 
-    // A system camera/file picker launched from within the app (e.g. OwlletPay
-    // KYC capture) briefly backgrounds us. Don't treat that as the user leaving
-    // the app, or the unlock screen would cover and wipe the capture in flight.
-    if (SystemPickerGuard.isActive) {
-      return;
+      // A system camera/file picker launched from within the app (e.g. OwlletPay
+      // KYC capture) briefly backgrounds us. Don't treat that as the user leaving
+      // the app, or the unlock screen would cover and wipe the capture in flight.
+      if (SystemPickerGuard.isActive) {
+        return;
+      }
+
+      final routeName = currentRouteName.value;
+      if (_shouldSkipLockForRoute(routeName)) {
+        return;
+      }
+
+      final hasWallet = await _walletService.hasWallet();
+      if (!hasWallet) return;
+
+      final hasPasscode = await _storage.hasPasscode();
+      final biometricEnabled = await _storage.isBiometricEnabled();
+      if (!hasPasscode && !biometricEnabled) return;
+
+      final lockOnBackground = await _storage.isLockOnBackgroundEnabled();
+      if (!lockOnBackground) {
+        return;
+      }
+
+      await _pushUnlockScreen();
+    } finally {
+      if (resumeCheckStarted) {
+        AppUnlockGate.endResumeCheck();
+      }
     }
-
-    final routeName = currentRouteName.value;
-    if (_shouldSkipLockForRoute(routeName)) {
-      return;
-    }
-
-    final hasWallet = await _walletService.hasWallet();
-    if (!hasWallet) return;
-
-    final hasPasscode = await _storage.hasPasscode();
-    final biometricEnabled = await _storage.isBiometricEnabled();
-    if (!hasPasscode && !biometricEnabled) return;
-
-    final lockOnBackground = await _storage.isLockOnBackgroundEnabled();
-    if (!lockOnBackground) {
-      return;
-    }
-
-    await _pushUnlockScreen();
   }
 
   Future<void> _maybeRequireForegroundUnlock() async {
@@ -307,7 +323,7 @@ class _OwlletAppState extends State<OwlletApp> with WidgetsBindingObserver {
       await WalletVaultService.lockAll();
       await navigator.pushNamed(
         '/unlock',
-        arguments: {'returnToPrevious': true},
+        arguments: {'returnToPrevious': true, 'blockBack': true},
       );
     } finally {
       _unlockInFlight = false;
@@ -326,7 +342,15 @@ class _OwlletAppState extends State<OwlletApp> with WidgetsBindingObserver {
           title: 'Owllet Wallet',
           debugShowCheckedModeBanner: false,
           navigatorKey: appNavigatorKey,
-          navigatorObservers: [owlletRouteObserver],
+          navigatorObservers: [
+            owlletRouteObserver,
+            if (SentryObservability.isEnabled)
+              SentryNavigatorObserver(
+                routeNameExtractor: (settings) => settings == null
+                    ? null
+                    : RouteSettings(name: settings.name),
+              ),
+          ],
           locale: languageController.locale,
           localeResolutionCallback: (deviceLocale, supportedLocales) {
             if (supportedLocales.any(

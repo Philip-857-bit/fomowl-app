@@ -12,6 +12,7 @@ import 'app/app_providers.dart';
 import 'app/owllet_app.dart';
 import 'services/app_notification_service.dart';
 import 'services/app_patch_service.dart';
+import 'services/sentry_observability.dart';
 import 'utils/in_app_link_router.dart';
 
 const bool kEnableRustBridge = bool.fromEnvironment(
@@ -31,6 +32,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  await SentryObservability.runGuarded(() async {
+    await _runOwlletApp();
+  });
+}
+
+Future<void> _runOwlletApp() async {
   RemoteMessage? initialPushMessage;
   final appNotificationService = AppNotificationService();
   final appPatchService = AppPatchService.instance;
@@ -87,6 +94,9 @@ Future<void> main() async {
     } catch (error, stackTrace) {
       debugPrint('Rust bridge initialization failed: $error');
       debugPrintStack(stackTrace: stackTrace);
+      unawaited(
+        SentryObservability.captureException(error, stackTrace: stackTrace),
+      );
     }
   }
 

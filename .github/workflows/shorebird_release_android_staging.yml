@@ -49,6 +49,8 @@ jobs:
       AFFILIATE_MINI_APP_ALLOWED_ORIGINS: ${{ vars.AFFILIATE_MINI_APP_ALLOWED_ORIGINS || 'https://affiliate.owlletapp.com,https://affiliatestaging.owlletapp.com' }}
       BURST_MINI_APP_URL: https://burststaging.owlletapp.com
       BURST_MINI_APP_ALLOWED_ORIGINS: https://burststaging.owlletapp.com
+      SENTRY_DSN: ${{ vars.SENTRY_STAGING_DSN || secrets.SENTRY_STAGING_DSN || vars.SENTRY_DSN || secrets.SENTRY_DSN || '' }}
+      SENTRY_ENVIRONMENT: staging
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -226,6 +228,8 @@ jobs:
             echo "--dart-define=AFFILIATE_MINI_APP_ALLOWED_ORIGINS=$(sanitize "$AFFILIATE_MINI_APP_ALLOWED_ORIGINS")"
             echo "--dart-define=BURST_MINI_APP_URL=$(sanitize "$BURST_MINI_APP_URL")"
             echo "--dart-define=BURST_MINI_APP_ALLOWED_ORIGINS=$(sanitize "$BURST_MINI_APP_ALLOWED_ORIGINS")"
+            echo "--dart-define=SENTRY_DSN=$(sanitize "$SENTRY_DSN")"
+            echo "--dart-define=SENTRY_ENVIRONMENT=$(sanitize "$SENTRY_ENVIRONMENT")"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 

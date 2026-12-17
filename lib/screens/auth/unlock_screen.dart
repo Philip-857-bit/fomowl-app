@@ -37,6 +37,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
   Timer? _lockoutTimer;
   bool _navigated = false;
   bool _returnToPrevious = false;
+  bool _blockBack = true;
 
   @override
   void initState() {
@@ -56,6 +57,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     _returnToPrevious = args?['returnToPrevious'] == true;
+    _blockBack = !_returnToPrevious || args?['blockBack'] == true;
   }
 
   Future<void> _checkLockoutAndBiometric() async {
@@ -218,140 +220,143 @@ class _UnlockScreenState extends State<UnlockScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return MobileScaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 60),
-            Center(
-              child: Image.asset(
-                'assets/images/logo.png',
-                width: 72,
-                height: 72,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: Text(
-                'Owllet',
-                style: GoogleFonts.inter(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+    return PopScope(
+      canPop: !_blockBack,
+      child: MobileScaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 60),
+              Center(
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 72,
+                  height: 72,
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            if (_isLockedOut)
+              const SizedBox(height: 16),
               Center(
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.lock_clock,
-                      color: Color(0xFFEA2A33),
-                      size: 32,
+                child: Text(
+                  'Owllet',
+                  style: GoogleFonts.inter(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              if (_isLockedOut)
+                Center(
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.lock_clock,
+                        color: Color(0xFFEA2A33),
+                        size: 32,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        l.lockedOutTitle,
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFFEA2A33),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l.unlockTryAgainIn(_lockoutSecondsRemaining),
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          color: Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Center(
+                  child: Text(
+                    l.unlockEnterPasscode,
+                    style: GoogleFonts.inter(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFFD2D0D0),
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      l.lockedOutTitle,
+                  ),
+                ),
+              if (_failedAttempts > 0 && !_isLockedOut)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l.attemptsRemaining(
+                        StorageService.maxFailedAttempts - _failedAttempts,
+                      ),
                       style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
                         color: const Color(0xFFEA2A33),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l.unlockTryAgainIn(_lockoutSecondsRemaining),
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.6),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              )
-            else
-              Center(
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: Text(
-                  l.unlockEnterPasscode,
+                  'Enter Pin',
                   style: GoogleFonts.inter(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFFD2D0D0),
-                  ),
-                ),
-              ),
-            if (_failedAttempts > 0 && !_isLockedOut)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    l.attemptsRemaining(
-                      StorageService.maxFailedAttempts - _failedAttempts,
-                    ),
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      color: const Color(0xFFEA2A33),
-                    ),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Text(
-                'Enter Pin',
-                style: GoogleFonts.inter(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFFA3A3A3),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Container(
-                height: 47,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1D1B1B),
-                  border: Border.all(
-                    color: _isError
-                        ? const Color(0xFFEA2A33)
-                        : const Color(0xFF222121),
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '●' * _passcode.length,
-                  style: GoogleFonts.inter(
-                    fontSize: 15,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: _isError ? const Color(0xFFEA2A33) : Colors.white,
-                    letterSpacing: 6,
+                    color: const Color(0xFFA3A3A3),
                   ),
                 ),
               ),
-            ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Opacity(
-                opacity: _isLockedOut ? 0.3 : 1.0,
-                child: AbsorbPointer(
-                  absorbing: _isLockedOut,
-                  child: _buildNumberPad(),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: Container(
+                  height: 47,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1D1B1B),
+                    border: Border.all(
+                      color: _isError
+                          ? const Color(0xFFEA2A33)
+                          : const Color(0xFF222121),
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '●' * _passcode.length,
+                    style: GoogleFonts.inter(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: _isError ? const Color(0xFFEA2A33) : Colors.white,
+                      letterSpacing: 6,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-          ],
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Opacity(
+                  opacity: _isLockedOut ? 0.3 : 1.0,
+                  child: AbsorbPointer(
+                    absorbing: _isLockedOut,
+                    child: _buildNumberPad(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

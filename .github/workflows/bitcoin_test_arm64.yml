@@ -139,6 +139,7 @@ jobs:
       - name: Build signed ARM64 staging APK
         env:
           COINGECKO_URL: ${{ vars.COINGECKO_API_BASE_URL || 'https://api.coingecko.com/api/v3' }}
+          SENTRY_DSN: ${{ vars.SENTRY_STAGING_DSN || secrets.SENTRY_STAGING_DSN || vars.SENTRY_DSN || secrets.SENTRY_DSN || '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -169,7 +170,9 @@ jobs:
             --dart-define=AFFILIATE_MINI_APP_URL=https://affiliate.owlletapp.com \
             --dart-define=AFFILIATE_MINI_APP_ALLOWED_ORIGINS=https://affiliate.owlletapp.com,https://affiliatestaging.owlletapp.com \
             --dart-define=BURST_MINI_APP_URL=https://burststaging.owlletapp.com \
-            --dart-define=BURST_MINI_APP_ALLOWED_ORIGINS=https://burststaging.owlletapp.com
+            --dart-define=BURST_MINI_APP_ALLOWED_ORIGINS=https://burststaging.owlletapp.com \
+            --dart-define="SENTRY_DSN=$SENTRY_DSN" \
+            --dart-define=SENTRY_ENVIRONMENT=staging
       - name: Verify actual package, signing and native ABI
         shell: bash
         run: |
