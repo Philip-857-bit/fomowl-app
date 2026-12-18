@@ -2137,19 +2137,25 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
           _platformFeeUsd = quote.platformFeeUsd;
         });
       } else {
-        final usedRelay =
+        final triedRelay =
             !_isGasless &&
+            !SwapService.isAssetChain(blockchain.activeChain.chainId);
+        final usedRelay =
+            triedRelay &&
             await _tryRelaySwapQuote(
               requestId: requestId,
               blockchain: blockchain,
               amountWei: amountWei,
             );
         if (!usedRelay && mounted && requestId == _quoteRequestId) {
-          final mapped = _mapErrorMessage(
-            SwapService.isAssetChain(blockchain.activeChain.chainId)
-                ? _swapService.lastError
-                : _relaySwapService.lastError ?? _swapService.lastError,
-          );
+          final swapError = _swapService.lastError;
+          final rawError = !triedRelay
+              ? swapError
+              : (swapError != null &&
+                    swapQuoteErrorMessage(swapError) == swapAmountTooLowMessage)
+              ? swapError
+              : (_relaySwapService.lastError ?? swapError);
+          final mapped = _mapErrorMessage(rawError);
           setState(() {
             _quoteStatusMessage = mapped;
             _resetQuoteState(
@@ -2161,8 +2167,11 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
       }
     } on TimeoutException {
       final amountWei = toWeiAmount(_fromController.text, _fromToken!.decimals);
-      final usedRelay =
+      final triedRelay =
           !_isGasless &&
+          !SwapService.isAssetChain(blockchain.activeChain.chainId);
+      final usedRelay =
+          triedRelay &&
           await _tryRelaySwapQuote(
             requestId: requestId,
             blockchain: blockchain,
@@ -2171,9 +2180,11 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
       if (!usedRelay && mounted && requestId == _quoteRequestId) {
         setState(() {
           _quoteStatusMessage = _mapErrorMessage(
-            SwapService.isAssetChain(blockchain.activeChain.chainId)
-                ? 'Asset Chain is temporarily unavailable. Please try again shortly.'
-                : _relaySwapService.lastError ?? l.tryAgain,
+            !triedRelay
+                ? (SwapService.isAssetChain(blockchain.activeChain.chainId)
+                      ? 'Asset Chain is temporarily unavailable. Please try again shortly.'
+                      : l.tryAgain)
+                : (_relaySwapService.lastError ?? l.tryAgain),
           );
           _resetQuoteState(
             preserveRequestId: true,

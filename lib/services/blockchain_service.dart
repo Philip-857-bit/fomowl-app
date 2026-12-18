@@ -525,11 +525,87 @@ class BlockchainService extends ChangeNotifier {
   /// Get performance metrics for observability (for logging/debugging)
   Map<String, dynamic> get performanceMetrics => _metrics.toJson();
 
+  @visibleForTesting
+  static List<Token> ensureNativeTokenPresent(
+    List<Token> tokens, {
+    required Token nativeToken,
+  }) {
+    final hasNative = tokens.any(
+      (token) =>
+          (token.contractAddress == null ||
+              token.contractAddress!.trim().isEmpty) ||
+          token.effectiveTokenStandard == TokenStandard.native,
+    );
+    if (hasNative) return tokens;
+    return [nativeToken, ...tokens];
+  }
+
+  Token _nativeTokenForNetwork(
+    int chainId,
+    String networkKey, {
+    double balance = 0.0,
+  }) {
+    final family = NetworkKey.familyOf(networkKey);
+    if (family == ChainFamily.solana) {
+      return Token(
+        symbol: 'SOL',
+        name: 'Solana',
+        balance: balance,
+        valueUsd: 0.0,
+        changePercent24h: 0.0,
+        decimals: 9,
+        imageUrl: BlockchainCatalog.iconUrlForSymbol('SOL'),
+        coinGeckoId: 'solana',
+        isCertified: true,
+        networkKey: networkKey,
+        tokenStandard: TokenStandard.native,
+      );
+    }
+    if (family == ChainFamily.tron) {
+      return Token(
+        symbol: 'TRX',
+        name: 'Tron',
+        balance: balance,
+        valueUsd: 0.0,
+        changePercent24h: 0.0,
+        decimals: 6,
+        imageUrl: BlockchainCatalog.iconUrlForSymbol('TRX'),
+        coinGeckoId: 'tron',
+        isCertified: true,
+        networkKey: networkKey,
+        tokenStandard: TokenStandard.native,
+      );
+    }
+    final chain = allChains.firstWhere(
+      (candidate) => candidate.chainId == chainId,
+      orElse: () => _activeChain,
+    );
+    return Token(
+      symbol: chain.symbol,
+      name: chain.name,
+      balance: balance,
+      valueUsd: 0.0,
+      changePercent24h: 0.0,
+      decimals: 18,
+      imageUrl:
+          chain.logoUrl ?? BlockchainCatalog.iconUrlForSymbol(chain.symbol),
+      coinGeckoId: chain.coinGeckoId,
+      isCertified: true,
+      networkKey: NetworkKey.evm(chain.chainId),
+      tokenStandard: TokenStandard.native,
+    );
+  }
+
   List<Token> get tokens {
     final scopedTokens = _walletTokens
         .where(_tokenMatchesActiveNetwork)
         .toList(growable: false);
-    if (scopedTokens.isNotEmpty) return scopedTokens;
+    if (scopedTokens.isNotEmpty) {
+      return ensureNativeTokenPresent(
+        scopedTokens,
+        nativeToken: activeNativeToken,
+      );
+    }
     return [activeNativeToken];
   }
 
@@ -2137,17 +2213,24 @@ class BlockchainService extends ChangeNotifier {
       // Balance discovery is useful on its own. Publish it before optional
       // metadata and price enrichment so a slow/free-tier provider cannot
       // keep the wallet row spinner active.
+      final fallbackNativeToken = _nativeTokenForNetwork(
+        requestedChainId,
+        effectiveNetworkKey,
+      );
       final discoveredForNetwork = discovered.tokens
           .where((token) => _tokenMatchesNetwork(token, effectiveNetworkKey))
           .toList(growable: false);
-      final initialTokens = discovered.partialFailure && isNonEvm
-          ? preserveMissingTokensOnPartial(
-              discoveredForNetwork,
-              previousTokens,
-              nativeObserved: discovered.nativeObserved,
-              splObserved: discovered.splObserved,
-            )
-          : discoveredForNetwork;
+      final initialTokens = ensureNativeTokenPresent(
+        discovered.partialFailure && isNonEvm
+            ? preserveMissingTokensOnPartial(
+                discoveredForNetwork,
+                previousTokens,
+                nativeObserved: discovered.nativeObserved,
+                splObserved: discovered.splObserved,
+              )
+            : discoveredForNetwork,
+        nativeToken: fallbackNativeToken,
+      );
       if (initialTokens.isNotEmpty) {
         final balanceFetchedAt = DateTime.now();
         _walletTokensCache[cacheKey] = _WalletTokensCacheEntry(
@@ -2187,8 +2270,37 @@ class BlockchainService extends ChangeNotifier {
             .coinGeckoId;
       }
 
-      final enriched = await _tokenPortfolioModule.enrichTokensWithPrices(
+      final discoveredHasNative = discovered.tokens.any(
+        (token) =>
+            (token.contractAddress == null ||
+                token.contractAddress!.trim().isEmpty) ||
+            token.effectiveTokenStandard == TokenStandard.native,
+      );
+      double resolvedFallbackNativeBalance = 0.0;
+      if (!discoveredHasNative &&
+          effectiveFamily == ChainFamily.evm &&
+          requestedChainId == _activeChain.chainId) {
+        try {
+          resolvedFallbackNativeBalance = await getNativeBalance(
+            walletAddress,
+          ).timeout(const Duration(seconds: 4));
+        } catch (_) {
+          resolvedFallbackNativeBalance = 0.0;
+        }
+        if (applyGuard?.call() == false) return previousTokens;
+      }
+      final nativeTokenWithBalance = _nativeTokenForNetwork(
+        requestedChainId,
+        effectiveNetworkKey,
+        balance: resolvedFallbackNativeBalance,
+      );
+      final discoveredWithNative = ensureNativeTokenPresent(
         discovered.tokens,
+        nativeToken: nativeTokenWithBalance,
+      );
+
+      final enriched = await _tokenPortfolioModule.enrichTokensWithPrices(
+        discoveredWithNative,
         nativeCoinGeckoId: nativeCoinGeckoId,
       );
       if (applyGuard?.call() == false) return previousTokens;
@@ -2232,9 +2344,12 @@ class BlockchainService extends ChangeNotifier {
               splObserved: discovered.splObserved,
             )
           : scopedMerged;
-      final nextTokens = partialTokens.isEmpty && scopedPrevious.isNotEmpty
-          ? scopedPrevious
-          : partialTokens;
+      final nextTokens = ensureNativeTokenPresent(
+        partialTokens.isEmpty && scopedPrevious.isNotEmpty
+            ? scopedPrevious
+            : partialTokens,
+        nativeToken: nativeTokenWithBalance,
+      );
       final nextMessage = scopedMerged.isEmpty && scopedPrevious.isNotEmpty
           ? (discovered.message ??
                 'Using cached wallet tokens because the latest backend refresh returned no token entries.')

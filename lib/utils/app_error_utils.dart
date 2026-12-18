@@ -25,17 +25,19 @@ class AppErrorUtils {
       return 'Connection failed. Please check your internet and try again.';
     }
 
-    if (_containsAny(lowered, const [
-      '401',
-      '403',
-      'wallet session',
-      'challenge',
-      'signature',
-      'authentication',
-      'authorization',
-      'unauthorized',
-      'forbidden',
-    ])) {
+    final quoteError = swapQuoteErrorMessage(raw);
+    if (quoteError != null) return quoteError;
+
+    if (_hasAuthStatusCode(lowered) ||
+        _containsAny(lowered, const [
+          'wallet session',
+          'challenge',
+          'signature',
+          'authentication',
+          'authorization',
+          'unauthorized',
+          'forbidden',
+        ])) {
       return 'Authentication failed. Please try again.';
     }
 
@@ -66,9 +68,6 @@ class AppErrorUtils {
     if (_isSwapSlippageError(lowered)) {
       return 'Swap failed due to price movement. Try increasing your slippage tolerance.';
     }
-
-    final quoteError = swapQuoteErrorMessage(raw);
-    if (quoteError != null) return quoteError;
 
     if (_containsAny(lowered, const [
       'jupiter',
@@ -283,6 +282,13 @@ class AppErrorUtils {
     }
     return text;
   }
+
+  static final RegExp _authStatusCodePattern = RegExp(
+    r'(?:^|\b)(?:http|status(?:\s*code)?|error|returned|code)\s*[:=]?\s*(?:401|403)\b|^\s*(?:401|403)\s*$|\b(?:401|403)\s+(?:unauthorized|forbidden)\b',
+  );
+
+  static bool _hasAuthStatusCode(String lowered) =>
+      _authStatusCodePattern.hasMatch(lowered);
 
   static bool _containsAny(String value, List<String> needles) {
     for (final needle in needles) {
