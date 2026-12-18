@@ -109,7 +109,7 @@ class WalletConnectService extends ChangeNotifier {
         name: 'Owllet',
         description: 'FOMOwl Multi-Chain Self-Custody Crypto Wallet',
         url: 'https://owlletapp.com',
-        icons: ['https://owlletapp.com/owllet-app-logo.png'],
+        icons: ['https://owlletapp.com/icon.png'],
         redirect: const Redirect(native: 'owllet://'),
       );
 
