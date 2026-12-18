@@ -205,5 +205,28 @@ void main() {
         );
       },
     );
+
+    test(
+      'maps 0x SELL_AMOUNT_TOO_SMALL containing 401/403 digits to amount error',
+      () {
+        const body =
+            'Swap output amount is too small to cover fees required to execute swap ({"data":{"minSellAmount":"71340100","zid":"0x403abc123"},"message":"The provided sell amount is too small","name":"SELL_AMOUNT_TOO_SMALL"})';
+        expect(
+          AppErrorUtils.userMessage(body, fallback: fallback),
+          swapAmountTooLowMessage,
+        );
+      },
+    );
+
+    test('still maps HTTP 401 and status 403 to authentication failure', () {
+      expect(
+        AppErrorUtils.userMessage('HTTP 401 Unauthorized', fallback: fallback),
+        'Authentication failed. Please try again.',
+      );
+      expect(
+        AppErrorUtils.userMessage('status 403', fallback: fallback),
+        'Authentication failed. Please try again.',
+      );
+    });
   });
 }
