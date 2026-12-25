@@ -16,7 +16,7 @@ class SentryObservability {
     caseSensitive: false,
   );
   static final RegExp _owlletKeyRe = RegExp(
-    r'\bow_(?:sk|pk|cs|ct|v)_(?:(?:live|test|sandbox)_)?[A-Za-z0-9_.-]+',
+    r'\bow_(?:sk|pk|cs|ct|v|whsec)_(?:(?:live|test|sandbox)_)?[A-Za-z0-9_.-]+',
   );
   static final RegExp _wcUriRe = RegExp(
     r'wc:[^\s"'
@@ -52,6 +52,10 @@ class SentryObservability {
     'vault',
     'wrappingkey',
     'signature',
+    'email',
+    'otp',
+    'account_number',
+    'accountnumber',
   ];
 
   static bool get isEnabled =>

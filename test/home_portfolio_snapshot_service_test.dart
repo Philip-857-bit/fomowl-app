@@ -3,8 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fomowl_wallet/models/chain.dart';
 import 'package:fomowl_wallet/models/token.dart';
-import 'package:fomowl_wallet/screens/home/home_portfolio_data.dart';
-import 'package:fomowl_wallet/screens/home/home_portfolio_snapshot_service.dart';
+import 'package:fomowl_wallet/models/home/home_portfolio_data.dart';
+import 'package:fomowl_wallet/services/home/home_portfolio_snapshot_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

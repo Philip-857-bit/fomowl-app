@@ -20,6 +20,7 @@ import '../rpc_service.dart';
 import '../wallet_service.dart';
 import '../wallet_history_service.dart';
 import 'wallet_connect_models.dart';
+import 'authorization_queue.dart';
 import 'wallet_connect_policy.dart';
 import 'wallet_connect_solana_codec.dart';
 
@@ -50,6 +51,22 @@ class WalletConnectService extends ChangeNotifier {
     return context != null &&
         context.read<BlockchainService>().activeFamily == ChainFamily.bitcoin;
   }
+
+  final _authorization = AuthorizationQueue();
+
+  // The system biometric prompt briefly reports `inactive` on iOS and Android.
+  // Backgrounding (`paused`/`hidden`) or locking the vault still rejects.
+  bool _appVisible() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null ||
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+  }
+
+  bool _readyBefore(int deadline) =>
+      DateTime.now().millisecondsSinceEpoch < deadline &&
+      _appVisible() &&
+      AppUnlockGate.isReadyForModal;
 
   Future<BuildContext?> _waitForReadyModalContext() async {
     for (var attempt = 0; attempt < 3; attempt++) {
@@ -179,6 +196,11 @@ class WalletConnectService extends ChangeNotifier {
   /// Handle incoming Session Proposal
   Future<void> _handleSessionProposal(SessionProposalEvent? event) async {
     if (event == null) return;
+    final deadline = event.params.expiry * 1000;
+    await _authorization.run('proposal:${event.id}', () => _reviewProposal(event, deadline));
+  }
+
+  Future<void> _reviewProposal(SessionProposalEvent event, int deadline) async {
     final kit = _walletKit;
     if (kit == null) return;
 
@@ -286,8 +308,9 @@ class WalletConnectService extends ChangeNotifier {
       isVerified: event.verifyContext?.validation.valid ?? false,
     );
 
-    final context = await _waitForReadyModalContext();
-    if (context == null || !context.mounted) {
+    final context = DateTime.now().millisecondsSinceEpoch >= deadline
+        ? null : await _waitForReadyModalContext();
+    if (context == null || !context.mounted || !_readyBefore(deadline)) {
       await kit.rejectSession(
         id: event.id,
         reason: Errors.getSdkError(Errors.USER_REJECTED).toSignError(),
@@ -301,7 +324,7 @@ class WalletConnectService extends ChangeNotifier {
       walletAddress: displayAddress,
     );
 
-    if (!approved) {
+    if (!approved || !_readyBefore(deadline)) {
       await kit.rejectSession(
         id: event.id,
         reason: Errors.getSdkError(Errors.USER_REJECTED).toSignError(),
@@ -450,6 +473,11 @@ class WalletConnectService extends ChangeNotifier {
   /// Handle incoming Session Request (Signing / Transacting)
   Future<void> _handleSessionRequest(SessionRequestEvent? event) async {
     if (event == null) return;
+    final deadline = DateTime.now().add(const Duration(minutes: 2)).millisecondsSinceEpoch;
+    await _authorization.run('request:${event.topic}:${event.id}', () => _reviewRequest(event, deadline));
+  }
+
+  Future<void> _reviewRequest(SessionRequestEvent event, int deadline) async {
     final kit = _walletKit;
     if (kit == null) return;
 
@@ -465,7 +493,7 @@ class WalletConnectService extends ChangeNotifier {
       return;
     }
     final session = kit.getActiveSessions()[topic];
-    if (session == null) {
+    if (session == null || session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
       await _respondError(
         kit,
         topic: topic,
@@ -522,8 +550,9 @@ class WalletConnectService extends ChangeNotifier {
       formattedPreview: preview,
     );
 
-    final context = await _waitForReadyModalContext();
-    if (context == null || !context.mounted) {
+    final context = DateTime.now().millisecondsSinceEpoch >= deadline
+        ? null : await _waitForReadyModalContext();
+    if (context == null || !context.mounted || !_readyBefore(deadline)) {
       await _respondError(
         kit,
         topic: topic,
@@ -534,12 +563,18 @@ class WalletConnectService extends ChangeNotifier {
       return;
     }
 
+    if (!kit.getActiveSessions().containsKey(topic) ||
+        session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
+      await _respondError(kit, topic: topic, id: event.id, code: 4100,
+          message: 'The session expired while waiting for unlock.');
+      return;
+    }
     final approved = await WalletConnectRequestModal.show(
       context,
       request: requestModel,
     );
 
-    if (!approved) {
+    if (!approved || !_readyBefore(deadline)) {
       await _respondError(
         kit,
         topic: topic,
@@ -566,7 +601,9 @@ class WalletConnectService extends ChangeNotifier {
       reason: 'Authenticate to complete $dappName request.',
       requireTwoFactor: false,
     );
-    if (!authenticated) {
+    if (!authenticated || !_readyBefore(deadline) ||
+        !kit.getActiveSessions().containsKey(topic) ||
+        session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
       await _respondError(
         kit,
         topic: topic,
@@ -579,6 +616,12 @@ class WalletConnectService extends ChangeNotifier {
 
     // Execute the requested method
     try {
+      await _validateActiveAccount(chainId, approvedAddress);
+      if (!_readyBefore(deadline)) {
+        await _respondError(kit, topic: topic, id: event.id, code: 4001,
+            message: 'Request expired or wallet locked. Request approval again.');
+        return;
+      }
       final result = await _executeRequest(
         method: method,
         params: params,

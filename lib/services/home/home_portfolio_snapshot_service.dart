@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/chain.dart';
 import '../../models/token.dart';
 import '../../models/token_standard.dart';
-import 'home_portfolio_data.dart';
+import '../../models/home/home_portfolio_data.dart';
 
 class HomeAggregatedPortfolioSnapshot {
   const HomeAggregatedPortfolioSnapshot({

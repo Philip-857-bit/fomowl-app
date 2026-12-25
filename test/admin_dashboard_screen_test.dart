@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fomowl_wallet/l10n/app_localizations.dart';
-import 'package:fomowl_wallet/screens/admin/admin_api_service.dart';
+import 'package:fomowl_wallet/services/admin/admin_api_service.dart';
 import 'package:fomowl_wallet/screens/admin/admin_dashboard_screen.dart';
 import 'package:fomowl_wallet/services/blockchain_service.dart';
 

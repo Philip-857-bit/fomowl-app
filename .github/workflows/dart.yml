@@ -16,6 +16,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Check file size budget
+        run: python3 scripts/check_file_sizes.py
+
       - name: Configure private Owllet Core access
         uses: ./.github/actions/setup-owllet-core
         with:

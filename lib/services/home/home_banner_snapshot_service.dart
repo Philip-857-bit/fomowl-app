@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'home_banner_item.dart';
+import '../../models/home/home_banner_item.dart';
 
 class HomeBannerSnapshot {
   const HomeBannerSnapshot({required this.feed, required this.timestamp});

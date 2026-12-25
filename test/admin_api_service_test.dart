@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fomowl_wallet/screens/admin/admin_api_service.dart';
+import 'package:fomowl_wallet/services/admin/admin_api_service.dart';
 
 void main() {
   test('buildHeaders includes admin secret and optional json content type', () {

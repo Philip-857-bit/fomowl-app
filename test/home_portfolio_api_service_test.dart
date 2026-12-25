@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fomowl_wallet/models/token_standard.dart';
-import 'package:fomowl_wallet/screens/home/home_portfolio_api_service.dart';
+import 'package:fomowl_wallet/services/home/home_portfolio_api_service.dart';
 
 void main() {
   test('parses portfolio snapshot response into grouped sections', () {

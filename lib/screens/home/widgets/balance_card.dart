@@ -6,7 +6,7 @@ import '../../../constants/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_chain_theme.dart';
 import '../../../utils/value_formatter.dart';
-import '../home_portfolio_metrics.dart';
+import '../../../models/home/home_portfolio_metrics.dart';
 
 /// Displays the wallet balance, eye-toggle, dynamic chain gradient, and History access.
 class BalanceCard extends StatelessWidget {

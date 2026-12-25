@@ -15,7 +15,7 @@ import '../../services/home_snapshot_service.dart';
 import '../../services/token_visibility_service.dart';
 import '../../services/wallet_service.dart';
 import '../../utils/token_visibility_utils.dart';
-import '../home/home_portfolio_repository.dart';
+import '../../services/home/home_portfolio_repository.dart';
 
 /// Select Token Screen
 /// Search and filter tokens by network, tap to select

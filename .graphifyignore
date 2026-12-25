@@ -1,0 +1,44 @@
+# Graphify index exclusions for the Flutter wallet app.
+# Goal: index hand-written Dart (lib/, test/), the Rust bridge sources and docs;
+# skip build output, caches, generated code, binary assets and secrets.
+
+# Build output and caches
+build/
+.dart_tool/
+.dart-tool/
+.pub-cache/
+.pub/
+**/target/
+.gradle/
+**/Pods/
+.codex-uv-cache/
+.idea/
+
+# Agent tool folders
+.claude/
+.cursor/
+.jules/
+
+# Generated code (large, no design signal)
+lib/l10n/app_localizations*.dart
+lib/src/rust/frb_generated*.dart
+rust/src/frb_generated*.rs
+*.g.dart
+*.freezed.dart
+
+# Binary and media assets
+assets/
+web/
+
+# Signing material and secrets (never index)
+keystore/
+shorebird_keys/
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+*.env
+
+# Previous graph output
+graphify-out/

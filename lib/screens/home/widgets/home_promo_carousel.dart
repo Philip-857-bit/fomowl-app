@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../constants/app_colors.dart';
-import '../home_banner_item.dart';
+import '../../../models/home/home_banner_item.dart';
 import 'social_banner_card.dart';
 
 class HomePromoCarousel extends StatelessWidget {

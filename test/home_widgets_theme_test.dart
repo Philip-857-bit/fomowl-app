@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:fomowl_wallet/l10n/app_localizations.dart';
 import 'package:fomowl_wallet/models/chain.dart';
 import 'package:fomowl_wallet/models/network_entry.dart';
-import 'package:fomowl_wallet/screens/home/home_portfolio_metrics.dart';
+import 'package:fomowl_wallet/models/home/home_portfolio_metrics.dart';
 import 'package:fomowl_wallet/screens/home/widgets/balance_card.dart';
 import 'package:fomowl_wallet/screens/home/widgets/home_top_bar.dart';
 import 'package:fomowl_wallet/screens/home/widgets/network_selector_sheet.dart';

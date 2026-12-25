@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fomowl_wallet/models/token.dart';
-import 'package:fomowl_wallet/screens/home/home_portfolio_metrics_calculator.dart';
+import 'package:fomowl_wallet/models/home/home_portfolio_metrics_calculator.dart';
 import 'package:fomowl_wallet/utils/value_formatter.dart';
 
 void main() {

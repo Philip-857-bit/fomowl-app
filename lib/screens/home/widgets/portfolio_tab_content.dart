@@ -6,7 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/token.dart';
 import '../../../utils/value_formatter.dart';
 import '../../../widgets/chain_logo_image.dart';
-import '../home_portfolio_data.dart';
+import '../../../models/home/home_portfolio_data.dart';
 import 'home_token_list_item.dart';
 
 class PortfolioTabContent extends StatefulWidget {

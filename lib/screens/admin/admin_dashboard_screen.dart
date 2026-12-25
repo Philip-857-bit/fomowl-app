@@ -9,7 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/chain.dart';
 import '../../services/blockchain_service.dart';
 import '../../utils/app_error_utils.dart';
-import 'admin_api_service.dart';
+import '../../services/admin/admin_api_service.dart';
 import 'widgets/admin_dashboard_common.dart';
 import 'widgets/admin_dashboard_sections.dart';
 

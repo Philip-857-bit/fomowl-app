@@ -6,7 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/token.dart';
 import '../../../services/nft_service.dart';
 import '../../../theme/app_chain_theme.dart';
-import '../home_portfolio_data.dart';
+import '../../../models/home/home_portfolio_data.dart';
 import 'home_token_list_item.dart';
 import 'portfolio_tab_content.dart';
 

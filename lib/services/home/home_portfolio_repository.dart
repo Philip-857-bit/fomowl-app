@@ -3,7 +3,7 @@ import '../../models/token.dart';
 import '../../models/token_standard.dart';
 import '../../utils/token_visibility_utils.dart';
 import '../../utils/token_trust_utils.dart';
-import 'home_portfolio_data.dart';
+import '../../models/home/home_portfolio_data.dart';
 
 class HomePortfolioRepository {
   const HomePortfolioRepository();

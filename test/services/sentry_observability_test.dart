@@ -57,7 +57,7 @@ void main() {
     test('scrubSentryText redacts bearer, owllet keys, wc URIs, and secrets', () {
       final sample = [
         'header Bearer jwt.token.sig and Authorization: secret_auth_header',
-        'keys ow_sk_live_secret123 ow_cs_sandbox_tok999 ow_ct_payload.hmac99 ow_v_grant.sig',
+        'keys ow_whsec_abcdef ow_sk_live_secret123 ow_cs_sandbox_tok999 ow_ct_payload.hmac99 ow_v_grant.sig',
         'owllet://wc?uri=wc:topic123@2?symKey=supersecret',
         'query token=my_tok&privateKey=0x${'a' * 64}',
         'mnemonic: apple banana cherry dog',
@@ -66,6 +66,7 @@ void main() {
       final scrubbed = SentryObservability.scrubSentryText(sample);
       expect(scrubbed, isNot(contains('jwt.token.sig')));
       expect(scrubbed, isNot(contains('secret_auth_header')));
+      expect(scrubbed, isNot(contains('ow_whsec_abcdef')));
       expect(scrubbed, isNot(contains('ow_sk_live_secret123')));
       expect(scrubbed, isNot(contains('ow_cs_sandbox_tok999')));
       expect(scrubbed, isNot(contains('payload.hmac99')));

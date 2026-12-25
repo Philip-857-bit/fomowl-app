@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fomowl_wallet/constants/app_colors.dart';
 import 'package:fomowl_wallet/l10n/app_localizations.dart';
-import 'package:fomowl_wallet/screens/home/home_portfolio_metrics.dart';
+import 'package:fomowl_wallet/models/home/home_portfolio_metrics.dart';
 import 'package:fomowl_wallet/screens/home/widgets/balance_card.dart';
 
 void main() {

@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 
-import '../../models/token.dart';
+import '../token.dart';
 import '../../utils/value_formatter.dart';
 import 'home_portfolio_metrics.dart';
 

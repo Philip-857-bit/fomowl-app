@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 
-import '../../models/chain.dart';
-import '../../models/token.dart';
+import '../chain.dart';
+import '../token.dart';
 import 'home_portfolio_metrics.dart';
 import 'home_portfolio_metrics_calculator.dart';
 

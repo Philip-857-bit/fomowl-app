@@ -6,9 +6,9 @@ import '../../config/app_environment.dart';
 import '../../models/chain.dart';
 import '../../models/token.dart';
 import '../../models/token_standard.dart';
-import '../../services/blockchain/blockchain_catalog.dart';
-import '../../services/http_client_service.dart';
-import 'home_portfolio_data.dart';
+import '../blockchain/blockchain_catalog.dart';
+import '../http_client_service.dart';
+import '../../models/home/home_portfolio_data.dart';
 import 'home_portfolio_snapshot_service.dart';
 
 class HomePortfolioApiService {
