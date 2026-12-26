@@ -146,29 +146,29 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - **Property 1: Network-bound hash**
     - **Validates: Requirements 1.1, 1.2, 15.16, 15.17**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_1`.
-  - [ ] 4.13 Implement the typed Stellar signer
+  - [x] 4.13 Implement the typed Stellar signer
     - Owner: Codex. Repository: `owllet-core`. File: `src/signing/stellar.rs`. Integration edit: `src/signing/mod.rs`.
     - Interfaces: `SignerKey`, `StellarSigner`, `Ed25519HashSigner` (signs the 32-byte hash only; hint = last 4 key bytes).
     - Verify: CORE.
     - _Requirements: 3.11, 15.18, 15.19_
-  - [ ] 4.14 Write property test for signing over the transaction hash
+  - [x] 4.14 Write property test for signing over the transaction hash
     - **Property 2: Signature over the Transaction_Hash**
     - **Validates: Requirements 15.18, 15.19, 15.20**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_2`.
-  - [ ] 4.15 Implement envelope-versus-intent verification
+  - [x] 4.15 Implement envelope-versus-intent verification
     - Owner: Codex. Repository: `owllet-core`. File: `src/transactions/stellar_verify.rs` (split operation comparisons into `stellar_verify_operation.rs` if over 300 lines).
     - Interface: `verify_stellar_envelope` returning `StellarMismatch`.
     - Verify: CORE.
     - _Requirements: 15.4, 15.5, 15.6, 15.7, 15.8, 15.13, 15.15, 15.20_
-  - [ ] 4.16 Write property test for the build, sign and decode round trip
+  - [x] 4.16 Write property test for the build, sign and decode round trip
     - **Property 22: Build, sign and decode round trip**
     - **Validates: Requirements 10.1, 11.14, 13.2, 15.2, 15.3, 15.15**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_22`.
-  - [ ] 4.17 Write property test for verifier mutation rejection
+  - [x] 4.17 Write property test for verifier mutation rejection
     - **Property 23: Verifier rejects every mutation**
     - **Validates: Requirements 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.11, 15.12, 15.13**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_23`.
-  - [ ] 4.18 Implement the Stellar signing session
+  - [x] 4.18 Implement the Stellar signing session
     - Owner: Codex. Repository: `owllet-core`. File: `src/stellar_session.rs` (mirrors `bitcoin_session.rs`). Integration edit: `src/lib.rs` gate `all(stellar, signing-session)`.
     - Verify: CORE; `cargo test --locked --no-default-features --features stellar,signing-session`.
     - _Requirements: 3.2, 3.3, 3.6, 3.7, 15.4, 15.15, 15.20_
