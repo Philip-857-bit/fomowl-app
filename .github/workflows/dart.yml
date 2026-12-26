@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Check file size budget
         run: python3 scripts/check_file_sizes.py
@@ -38,6 +40,17 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Check new module sizes and Stellar presentation boundaries
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            BASE=$(git merge-base HEAD "origin/$DEFAULT_BRANCH" || git hash-object -t tree --stdin </dev/null)
+          fi
+          dart run tools/module_size_report.dart --base "$BASE"
+          dart run tools/stellar_import_boundary_check.dart
 
       - name: Build native crypto library for host tests
         run: cargo build --manifest-path rust/Cargo.toml --release --locked
