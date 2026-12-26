@@ -133,16 +133,16 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - **Property 19: Memo validation**
     - **Validates: Requirements 11.4, 11.5, 11.8, 11.12, 11.18**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_19`.
-  - [ ] 4.10 Implement intents, intent validation and the transaction builder
+  - [x] 4.10 Implement intents, intent validation and the transaction builder
     - Owner: Codex. Repository: `owllet-core`. File: `src/transactions/stellar.rs`.
     - Interfaces: `StellarAsset`, `StellarOperationIntent`, `StellarTransactionIntent`, `validate_stellar_intent`, `build_stellar_transaction`. One operation, no operation source, time bounds only, `max_time` at most 300 s after ledger close, ChangeTrust limit `i64::MAX` for add and 0 for remove, muxed destinations only for Payment.
     - Verify: CORE.
     - _Requirements: 8.7, 10.1, 13.2, 13.5, 13.10, 15.1, 15.2, 15.3, 15.5, 15.6, 15.9, 15.11, 15.12, 24.5_
-  - [ ] 4.11 Implement signature payload, transaction hash and envelope codec
+  - [x] 4.11 Implement signature payload, transaction hash and envelope codec
     - Owner: Codex. Repository: `owllet-core`. Files: `src/transactions/stellar_payload.rs`, `src/transactions/stellar_envelope.rs`.
     - Verify: CORE; Kiro `envelopes/` fixtures match payload hex and hash.
     - _Requirements: 1.1, 15.10, 15.16, 15.17_
-  - [ ] 4.12 Write property test for the network-bound hash
+  - [x] 4.12 Write property test for the network-bound hash
     - **Property 1: Network-bound hash**
     - **Validates: Requirements 1.1, 1.2, 15.16, 15.17**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_1`.
