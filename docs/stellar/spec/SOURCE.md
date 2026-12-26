@@ -6,8 +6,9 @@ These files are version-controlled copies of the Kiro spec `stellar-native-integ
 | --- | --- | --- |
 | `requirements.md` | `.kiro/specs/stellar-native-integration/requirements.md` (Revision 9) | `5c769aa1f5d228f8e2ea557e117aef9ebb1ede6618bd2b8caf937db498b390c0` |
 | `design.md` | `.kiro/specs/stellar-native-integration/design.md` (design revision 7) | `91dd999e451b8590e97c6c5451a78e3b5497af537a421e377005da54b46e7511` |
-| `tasks.md` | `.kiro/specs/stellar-native-integration/tasks.md` | `6ce605812850b20b34ecbd24477cdf6ac53ba082f2210ce66149382d4ec6009b` |
+| `tasks.md` | `.kiro/specs/stellar-native-integration/tasks.md` | `5d2d99ec1710ebcd297029ce250ec7be41ddf95a5d99273257a6179190f3c919` |
 
+- Task checklist refreshed after independent review of core commit `0a81844` (tasks 4.1 through 4.5 and 4.23).
 - Copied: 2026-12-26 by Kiro, when completing the contract-freeze checkpoint (task 3), before any implementation.
 - Spec ID: `bc0b648d-2651-4dc7-bfae-79bcb4a0d397`.
 - The `.kiro` original stays the working copy. Refresh this directory and the hashes whenever the original changes; a hash mismatch means this copy is stale.

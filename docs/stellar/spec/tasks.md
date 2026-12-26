@@ -96,24 +96,24 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
   - Done 2026-12-26: contract snapshot backend `06d6e9a` (`feat/stellar-gateway`); fixtures, tooling, reports and spec copy committed on `fomowl_wallet` `feat/stellar-native`; `npm ci`, `generate.mjs --check` (26 files) and `validate-contract.mjs` (152 cases) pass. Live gates 14.1–14.4 (B19, B22 live relay, B24) and B7, B8, B9 remain mandatory for the live functionality they name.
 
 - [ ] 4. Stellar_Core in owllet-core
-  - [ ] 4.1 Split SLIP-10 into the `ed25519` primitive feature
+  - [x] 4.1 Split SLIP-10 into the `ed25519` primitive feature
     - Owner: Codex. Repository: `owllet-core`. Integration edits: `Cargo.toml` (add `ed25519`, make `solana` enable it, declare `stellar` with optional `ed25519-dalek` and, per task 2.1, `stellar-xdr`), `src/accounts/derivation/mod.rs` (gate on `ed25519`), feature-matrix CI workflow (add the design's build matrix).
     - Verify: CORE; `cargo build --locked --no-default-features --features ed25519`; `cargo build --locked --no-default-features --features solana`; existing Solana vectors unchanged.
     - _Requirements: 2.1_
-  - [ ] 4.2 Implement Stellar network and derivation
+  - [x] 4.2 Implement Stellar network and derivation
     - Owner: Codex. Repository: `owllet-core`. Files: `src/accounts/stellar.rs`, `tests/stellar_vectors.rs`. Integration edit: `src/accounts/mod.rs` declaration.
     - Interfaces: `StellarNetwork`, `passphrase`, `network_id`, `from_passphrase`, `derive_stellar_account_from_seed`.
     - Verify: CORE; `cargo test --locked --no-default-features --features stellar stellar_vectors`.
     - _Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.11_
-  - [ ] 4.3 Write property test for derivation equivalence
+  - [x] 4.3 Write property test for derivation equivalence
     - **Property 6: Derivation equivalence**
     - **Validates: Requirements 2.1, 2.2**
     - File: `tests/stellar_properties.rs` (test-only SLIP-10 reference). Verify: `cargo test --locked --all-features --test stellar_properties property_6`.
-  - [ ] 4.4 Implement StrKey for G and M addresses
+  - [x] 4.4 Implement StrKey for G and M addresses
     - Owner: Codex. Repository: `owllet-core`. File: `src/accounts/stellar_strkey.rs`. Integration edit: `src/accounts/mod.rs`.
     - Verify: CORE.
     - _Requirements: 2.6, 13.1, 13.8_
-  - [ ] 4.5 Write property test for StrKey round trip and corruption detection
+  - [x] 4.5 Write property test for StrKey round trip and corruption detection
     - **Property 7: StrKey round trip and corruption detection**
     - **Validates: Requirements 2.6, 2.8, 13.1, 13.8, 19.5**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_7`.
@@ -188,7 +188,7 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - Owner: Codex. Repository: `owllet-core`. Integration edits: `Cargo.toml` version, `CHANGELOG.md`, `DEPENDENCY_LICENSES.json` (`python scripts/package_internal_core.py --inventory-only`); annotated tag.
     - Verify: CORE; every build-matrix configuration from task 4.1; clean tree before tagging.
     - _Requirements: 25.9_
-  - [ ] 4.23 Add the module size report to owllet-core
+  - [x] 4.23 Add the module size report to owllet-core
     - Owner: Codex. Repository: `owllet-core`. Files: `scripts/module_size_report.py`; CI step.
     - Reports new handwritten `src/` files over 300 lines that lack an exception-register entry; excludes generated code.
     - Verify: `python scripts/module_size_report.py --base <base-commit>`.
