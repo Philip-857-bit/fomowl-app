@@ -38,8 +38,26 @@ void main(List<String> args) {
     exitCode = diff.exitCode;
     return;
   }
+  final untracked = Process.runSync('git', [
+    'ls-files',
+    '--others',
+    '--exclude-standard',
+    '-z',
+    '--',
+    'lib',
+    'rust/src',
+  ]);
+  if (untracked.exitCode != 0) {
+    stderr.write(untracked.stderr);
+    exitCode = untracked.exitCode;
+    return;
+  }
+  final names = {
+    ...(diff.stdout as String).split('\x00'),
+    ...(untracked.stdout as String).split('\x00'),
+  };
   var reviewed = 0;
-  for (final name in (diff.stdout as String).split('\x00')) {
+  for (final name in names) {
     if (!(name.endsWith('.dart') || name.endsWith('.rs')) ||
         _generated.hasMatch(name)) {
       continue;
