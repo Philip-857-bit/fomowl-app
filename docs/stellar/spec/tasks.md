@@ -117,19 +117,19 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - **Property 7: StrKey round trip and corruption detection**
     - **Validates: Requirements 2.6, 2.8, 13.1, 13.8, 19.5**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_7`.
-  - [ ] 4.6 Implement memo and amount rules
+  - [x] 4.6 Implement memo and amount rules
     - Owner: Codex. Repository: `owllet-core`. Files: `src/transactions/stellar_memo.rs`, `src/transactions/stellar_amount.rs`. Integration edit: `src/transactions/mod.rs`.
     - Verify: CORE.
     - _Requirements: 7.4, 7.5, 7.6, 11.1, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.13, 11.17, 11.18, 13.11_
-  - [ ] 4.7 Write property test for amount round trip
+  - [x] 4.7 Write property test for amount round trip
     - **Property 12: Amount round trip**
     - **Validates: Requirements 7.4, 7.5, 7.6, 19.10**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_12`.
-  - [ ] 4.8 Write property test for memo round trip
+  - [x] 4.8 Write property test for memo round trip
     - **Property 18: Memo round trip**
     - **Validates: Requirements 11.1, 11.3, 11.6, 11.7, 11.11, 11.13, 11.17, 13.11, 17.4**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_18`.
-  - [ ] 4.9 Write property test for memo validation
+  - [x] 4.9 Write property test for memo validation
     - **Property 19: Memo validation**
     - **Validates: Requirements 11.4, 11.5, 11.8, 11.12, 11.18**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_19`.
