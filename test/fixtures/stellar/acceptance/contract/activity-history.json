@@ -1,0 +1,1548 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "contract",
+  "kind": "conformance",
+  "contract": {
+    "schemaVersion": "stellar.wallet.v1",
+    "openapi": "backend/docs/contracts/stellar/v1/openapi.yaml",
+    "revision": "1.0.0-draft.3"
+  },
+  "requirements": [
+    "17.4",
+    "18.1",
+    "19.10",
+    "26.6"
+  ],
+  "description": "Discovery evidence and history pages with every memo encoding.",
+  "validator": "fomowl_wallet/tools/stellar_fixtures/validate-contract.mjs",
+  "name": "activity-history",
+  "cases": [
+    {
+      "id": "activity_mixed_evidence",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ]
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "results": [
+          {
+            "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "existence": "found",
+            "history": "activity_found",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+            "existence": "not_found",
+            "history": "no_activity_proven",
+            "coverage": {
+              "fromLedger": 2,
+              "toLedger": 1000123,
+              "coverageLimited": false
+            }
+          },
+          {
+            "accountId": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+            "existence": "not_found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+            "existence": "unavailable",
+            "history": "unavailable",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          }
+        ]
+      },
+      "clientInterpretation": {
+        "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6": "used",
+        "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4": "unused_proven",
+        "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ": "not_proven_unused_keep_scanning",
+        "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX": "unavailable_retry_never_unused"
+      }
+    },
+    {
+      "id": "activity_proven_with_limited_coverage",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ]
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "results": [
+          {
+            "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "existence": "found",
+            "history": "activity_found",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+            "existence": "not_found",
+            "history": "no_activity_proven",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+            "existence": "not_found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+            "existence": "unavailable",
+            "history": "unavailable",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity_found_account_without_activity",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ]
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "results": [
+          {
+            "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "existence": "found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+            "existence": "not_found",
+            "history": "no_activity_proven",
+            "coverage": {
+              "fromLedger": 2,
+              "toLedger": 1000123,
+              "coverageLimited": false
+            }
+          },
+          {
+            "accountId": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+            "existence": "not_found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+            "existence": "unavailable",
+            "history": "unavailable",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity_in_coverage_without_limit_flag",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ]
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "results": [
+          {
+            "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "existence": "found",
+            "history": "activity_found",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+            "existence": "not_found",
+            "history": "no_activity_proven",
+            "coverage": {
+              "fromLedger": 2,
+              "toLedger": 1000123,
+              "coverageLimited": false
+            }
+          },
+          {
+            "accountId": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+            "existence": "not_found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 2,
+              "toLedger": 1000123,
+              "coverageLimited": false
+            }
+          },
+          {
+            "accountId": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+            "existence": "unavailable",
+            "history": "unavailable",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity_missing_requested_account",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ]
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "results": [
+          {
+            "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "existence": "found",
+            "history": "activity_found",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+            "existence": "not_found",
+            "history": "no_activity_proven",
+            "coverage": {
+              "fromLedger": 2,
+              "toLedger": 1000123,
+              "coverageLimited": false
+            }
+          },
+          {
+            "accountId": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+            "existence": "not_found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity_coverage_after_observed_ledger",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ]
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "results": [
+          {
+            "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "existence": "found",
+            "history": "activity_found",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000124,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+            "existence": "not_found",
+            "history": "no_activity_proven",
+            "coverage": {
+              "fromLedger": 2,
+              "toLedger": 1000123,
+              "coverageLimited": false
+            }
+          },
+          {
+            "accountId": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+            "existence": "not_found",
+            "history": "no_activity_in_coverage",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          },
+          {
+            "accountId": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+            "existence": "unavailable",
+            "history": "unavailable",
+            "coverage": {
+              "fromLedger": 900000,
+              "toLedger": 1000123,
+              "coverageLimited": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "activity_request_21_accounts",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "request",
+      "target": "request",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW",
+          "GAOD5NRAEORFE34G5D4EOSKIJB6V4Z2FGPBCJNQI6MNICVITE6CSYIAE",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+          "GAY7T23Z34DWLSTEAUKVBPHHBUE4E3EMZBAQSLV6ZHS764U3TKUSNJOF",
+          "GDJTCF62UUYSAFAVIXHPRBR4AUZV6NYJR75INVDXLLRZLZQ62S44443R",
+          "GBTVYYDIYWGUQUTKX6ZMLGSZGMTESJYJKJWAATGZGITA25ZB6T5REF44",
+          "GDY2KYHZA3LTLRVOYGBVZLXUM7MYKC4USGJ4SDK7TVMOXLEIGWHG4GMS",
+          "GBZOTWXCPU2ZGPF3TL3PEIB7E6F5IYIYPVQTVITKTCQGYMCSXVA6NWQN",
+          "GCNNPQSO3D76JQ2DHT7M6SNWIA35GX2STKEOWPPJTWRKBJ4N44EYJK2K",
+          "GDV2LA3XKRXWNX6S4FILCKOB4ZG577NNZYNA5JOFOUVWZ2F7NHEXWJAY",
+          "GCNTUN4RBPBNHFD5QDLTZRNUVFNYLA4QXUUYU2OWPQJLZO6QXGYFIPLL",
+          "GDWESBQYW5CPEL7R32TDIA7XGKUFMSLIL3JZSUBSPX5BQFONI5I6RCRZ",
+          "GDSQPXNCB3WNQY724CTGWDVW4SVD7TP66KXUHOIFLAQCRJQRDGTWLNM6",
+          "GBQ4EJ42QC2XJQYD6H2NCNF5TDQX6XK3VZL5MUNREUJA24PWZIQSYVEU",
+          "GCHVF35GQBB7ET6DHHXP3WLCO6XH3APHHTW5VSQDXNM3LACQVP3O74AK",
+          "GCODYLFQ43GLR5ZBDVLH274NJL6FSER6ERWOREEYVOIKZJZVGMEC5B4R",
+          "GCJQ26ZS2SPUKZEXNFHWH2S2ZOKXJZ43DFSMLGE3QDQAYJJZWQ75NCDQ"
+        ]
+      }
+    },
+    {
+      "id": "activity_request_unknown_field",
+      "operationId": "postActivity",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "request",
+      "target": "request",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountIds": [
+          "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+          "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+          "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        ],
+        "includeBalances": true
+      }
+    },
+    {
+      "id": "history_page_every_memo_type",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  "
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_text_memo_without_value",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_text_memo_both_encodings",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  ",
+            "memoValueBase64": "IA=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_id_memo_not_decimal",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  "
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "42.0"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_hash_memo_uppercase",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  "
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_none_memo_with_value",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none",
+            "memoValue": ""
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  "
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_amount_as_float",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1.5",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  "
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 900000,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_coverage_inverted",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 50,
+        "cursor": null
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "items": [
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "10000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValue": "  deposit 7  "
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0303030303030303030303030303030303030303030303030303030303030303",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "text",
+            "memoValueBase64": "/w=="
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0404040404040404040404040404040404040404040404040404040404040404",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "id",
+            "memoValue": "18446744073709551615"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0505050505050505050505050505050505050505050505050505050505050505",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "hash",
+            "memoValue": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": true,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0606060606060606060606060606060606060606060606060606060606060606",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "destinationMuxedId": "420",
+            "asset": {
+              "code": "USDC",
+              "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+            },
+            "amountStroops": "50000000",
+            "memoType": "none"
+          },
+          {
+            "ledger": 1000100,
+            "closeTime": "2026-12-26T09:00:00.000Z",
+            "successful": false,
+            "feeChargedStroops": "100",
+            "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+            "operationIndex": 0,
+            "type": "payment",
+            "transactionHash": "0707070707070707070707070707070707070707070707070707070707070707",
+            "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+            "asset": "native",
+            "amountStroops": "1",
+            "memoType": "return",
+            "memoValue": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ],
+        "nextCursor": "1000100-1",
+        "coverage": {
+          "fromLedger": 1000124,
+          "toLedger": 1000123,
+          "coverageLimited": true
+        },
+        "truncated": false
+      }
+    },
+    {
+      "id": "history_request_limit_101",
+      "operationId": "postHistory",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "request",
+      "target": "request",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "limit": 101,
+        "cursor": null
+      }
+    }
+  ]
+}

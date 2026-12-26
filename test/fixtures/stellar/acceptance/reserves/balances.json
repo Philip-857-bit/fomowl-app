@@ -1,0 +1,233 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "reserves",
+  "requirements": [
+    "5.8",
+    "9.5",
+    "26.5"
+  ],
+  "description": "Minimum balance = (2 + numSubentries + numSponsoring - numSponsored) x Base_Reserve. Spendable_XLM = balance - minimum balance - native selling liabilities, floored at 0. Receive capacity = limit - balance - buying liabilities. All values are integer stroops as decimal strings. Fee per operation is 100 stroops.",
+  "feePerOperationStroops": "100",
+  "cases": [
+    {
+      "id": "xlm_only_activation",
+      "baseReserveStroops": "5000000",
+      "operation": "create_account",
+      "expected": {
+        "minimumStartingBalanceStroops": "10000000",
+        "belowMinimumDecision": "block"
+      },
+      "note": "CreateAccount needs a fresh Base_Reserve (R5.8, R9.5); a starting balance below 2 x Base_Reserve is blocked."
+    },
+    {
+      "id": "zero_spendable_xlm",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "10000000",
+        "numSubentries": 0,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "10000000",
+        "spendableXlmStroops": "0",
+        "sendXlmDecision": "block",
+        "reason": "fee_exceeds_spendable"
+      }
+    },
+    {
+      "id": "reserve_only_account_receives_xlm",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "60000000",
+        "numSubentries": 0,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "10000000",
+        "spendableXlmStroops": "50000000"
+      },
+      "before": {
+        "balanceStroops": "10000000",
+        "spendableXlmStroops": "0"
+      },
+      "received": "50000000"
+    },
+    {
+      "id": "trustline_add_requires_reserve",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "15000100",
+        "numSubentries": 0,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "10000000",
+        "spendableXlmStroops": "5000100",
+        "afterAddMinimumBalanceStroops": "15000000",
+        "requiredSpendableStroops": "5000100",
+        "addTrustlineDecision": "allow"
+      }
+    },
+    {
+      "id": "trustline_add_insufficient_reserve",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "15000000",
+        "numSubentries": 0,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "10000000",
+        "spendableXlmStroops": "5000000",
+        "requiredSpendableStroops": "5000100",
+        "addTrustlineDecision": "block",
+        "reason": "reserve_and_fee_exceed_spendable"
+      }
+    },
+    {
+      "id": "trustline_remove_releases_reserve",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "25000000",
+        "numSubentries": 1,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "15000000",
+        "spendableXlmStroops": "10000000",
+        "trustline": {
+          "balanceStroops": "0",
+          "buyingLiabilitiesStroops": "0",
+          "sellingLiabilitiesStroops": "0"
+        },
+        "afterRemoveMinimumBalanceStroops": "10000000",
+        "removeTrustlineDecision": "allow"
+      }
+    },
+    {
+      "id": "trustline_remove_blocked_by_balance",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "25000000",
+        "numSubentries": 1,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "15000000",
+        "spendableXlmStroops": "10000000",
+        "trustline": {
+          "balanceStroops": "1",
+          "buyingLiabilitiesStroops": "0",
+          "sellingLiabilitiesStroops": "0"
+        },
+        "removeTrustlineDecision": "block",
+        "reason": "trustline_balance_not_zero"
+      }
+    },
+    {
+      "id": "trustline_remove_blocked_by_liabilities",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "25000000",
+        "numSubentries": 1,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "15000000",
+        "spendableXlmStroops": "10000000",
+        "trustline": {
+          "balanceStroops": "0",
+          "buyingLiabilitiesStroops": "10",
+          "sellingLiabilitiesStroops": "0"
+        },
+        "removeTrustlineDecision": "block",
+        "reason": "trustline_liabilities_not_zero"
+      }
+    },
+    {
+      "id": "sponsored_entries_reduce_minimum",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "20000000",
+        "numSubentries": 2,
+        "numSponsoring": 0,
+        "numSponsored": 2,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "10000000",
+        "spendableXlmStroops": "10000000"
+      }
+    },
+    {
+      "id": "sponsoring_entries_raise_minimum",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "40000000",
+        "numSubentries": 0,
+        "numSponsoring": 3,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "0",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "25000000",
+        "spendableXlmStroops": "15000000"
+      }
+    },
+    {
+      "id": "native_selling_liabilities_reduce_spendable",
+      "baseReserveStroops": "5000000",
+      "account": {
+        "balanceStroops": "100000000",
+        "numSubentries": 0,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "sellingLiabilitiesStroops": "30000000",
+        "buyingLiabilitiesStroops": "0"
+      },
+      "expected": {
+        "minimumBalanceStroops": "10000000",
+        "spendableXlmStroops": "60000000"
+      }
+    },
+    {
+      "id": "issued_receive_capacity",
+      "trustline": {
+        "limitStroops": "9223372036854775807",
+        "balanceStroops": "9223372036354775807",
+        "buyingLiabilitiesStroops": "200000000"
+      },
+      "expected": {
+        "receiveCapacityStroops": "300000000",
+        "sendOfFortyDecision": "block",
+        "reason": "destination_trustline_full"
+      }
+    }
+  ]
+}

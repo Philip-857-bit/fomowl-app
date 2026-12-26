@@ -1,0 +1,1577 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "contract",
+  "kind": "conformance",
+  "contract": {
+    "schemaVersion": "stellar.wallet.v1",
+    "openapi": "backend/docs/contracts/stellar/v1/openapi.yaml",
+    "revision": "1.0.0-draft.3"
+  },
+  "requirements": [
+    "19.2",
+    "19.10",
+    "19.22",
+    "26.6"
+  ],
+  "description": "Capabilities, ledger, fees, assets, account, sequence observation and destination preflight.",
+  "validator": "fomowl_wallet/tools/stellar_fixtures/validate-contract.mjs",
+  "name": "reads",
+  "cases": [
+    {
+      "id": "capabilities_healthy",
+      "operationId": "getCapabilities",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "available": true,
+        "status": "healthy",
+        "operations": {
+          "account": "healthy",
+          "accountSequence": "healthy",
+          "destination": "healthy",
+          "activity": "healthy",
+          "history": "healthy",
+          "submit": "healthy",
+          "transaction": "healthy",
+          "sequenceLookup": "healthy"
+        },
+        "coverage": {
+          "fullHistory": false,
+          "historyOldestLedger": 900000,
+          "statusOldestLedger": 900000
+        },
+        "limits": {
+          "maxActivityAddresses": 20,
+          "maxRequestBodyBytes": 16384,
+          "maxEnvelopeBase64Bytes": 8192,
+          "maxValiditySeconds": 300,
+          "historyPageMax": 100
+        }
+      }
+    },
+    {
+      "id": "capabilities_emergency_shutdown",
+      "operationId": "getCapabilities",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "available": false,
+        "status": "unavailable",
+        "operations": {
+          "account": "unavailable",
+          "accountSequence": "unavailable",
+          "destination": "unavailable",
+          "activity": "unavailable",
+          "history": "unavailable",
+          "submit": "unavailable",
+          "transaction": "unavailable",
+          "sequenceLookup": "unavailable"
+        },
+        "coverage": {
+          "fullHistory": false,
+          "historyOldestLedger": 900000,
+          "statusOldestLedger": 900000
+        },
+        "limits": {
+          "maxActivityAddresses": 20,
+          "maxRequestBodyBytes": 16384,
+          "maxEnvelopeBase64Bytes": 8192,
+          "maxValiditySeconds": 300,
+          "historyPageMax": 100
+        }
+      },
+      "clientInterpretation": "hide_stellar_actions_and_stop_automatic_requests"
+    },
+    {
+      "id": "capabilities_unavailable_reported_healthy",
+      "operationId": "getCapabilities",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "available": false,
+        "status": "healthy",
+        "operations": {
+          "account": "healthy",
+          "accountSequence": "healthy",
+          "destination": "healthy",
+          "activity": "healthy",
+          "history": "healthy",
+          "submit": "healthy",
+          "transaction": "healthy",
+          "sequenceLookup": "healthy"
+        },
+        "coverage": {
+          "fullHistory": false,
+          "historyOldestLedger": 900000,
+          "statusOldestLedger": 900000
+        },
+        "limits": {
+          "maxActivityAddresses": 20,
+          "maxRequestBodyBytes": 16384,
+          "maxEnvelopeBase64Bytes": 8192,
+          "maxValiditySeconds": 300,
+          "historyPageMax": 100
+        }
+      }
+    },
+    {
+      "id": "capabilities_503_not_declared",
+      "operationId": "getCapabilities",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_PROVIDER_UNAVAILABLE",
+          "message": "Unavailable."
+        }
+      }
+    },
+    {
+      "id": "ledger_fresh",
+      "operationId": "getLedger",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseReserveStroops": "5000000",
+        "baseFeeStroops": "100",
+        "protocolVersion": 23
+      }
+    },
+    {
+      "id": "ledger_zero_base_fee",
+      "operationId": "getLedger",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseReserveStroops": "5000000",
+        "baseFeeStroops": "0",
+        "protocolVersion": 23
+      }
+    },
+    {
+      "id": "ledger_missing_base_reserve",
+      "operationId": "getLedger",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseFeeStroops": "100",
+        "protocolVersion": 23
+      }
+    },
+    {
+      "id": "ledger_float_base_reserve",
+      "operationId": "getLedger",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseReserveStroops": "0.5",
+        "baseFeeStroops": "100",
+        "protocolVersion": 23
+      }
+    },
+    {
+      "id": "fees_fresh",
+      "operationId": "getFees",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseFeeStroops": "100",
+        "economyPerOpStroops": "100",
+        "normalPerOpStroops": "150",
+        "priorityPerOpStroops": "1000",
+        "stale": false
+      }
+    },
+    {
+      "id": "fees_stale_percentiles",
+      "operationId": "getFees",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseFeeStroops": "100",
+        "economyPerOpStroops": "100",
+        "normalPerOpStroops": "150",
+        "priorityPerOpStroops": "1000",
+        "stale": true
+      },
+      "clientInterpretation": "percentiles_stale_minimum_fee_fresh_from_observed_ledger"
+    },
+    {
+      "id": "fees_below_network_minimum",
+      "operationId": "getFees",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseFeeStroops": "200",
+        "economyPerOpStroops": "100",
+        "normalPerOpStroops": "150",
+        "priorityPerOpStroops": "1000",
+        "stale": false
+      }
+    },
+    {
+      "id": "fees_unordered",
+      "operationId": "getFees",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseFeeStroops": "100",
+        "economyPerOpStroops": "100",
+        "normalPerOpStroops": "2000",
+        "priorityPerOpStroops": "1000",
+        "stale": false
+      }
+    },
+    {
+      "id": "fees_missing_minimum",
+      "operationId": "getFees",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "economyPerOpStroops": "100",
+        "normalPerOpStroops": "150",
+        "priorityPerOpStroops": "1000",
+        "stale": false
+      }
+    },
+    {
+      "id": "assets_pinned",
+      "operationId": "getAssets",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "assets": [
+          {
+            "kind": "native",
+            "code": "XLM",
+            "issuer": null,
+            "displayName": "Stellar Lumens",
+            "decimals": 7,
+            "logoRef": "xlm"
+          },
+          {
+            "kind": "credit_alphanum4",
+            "code": "USDC",
+            "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+            "displayName": "USD Coin",
+            "decimals": 7,
+            "logoRef": "usdc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assets_native_with_issuer",
+      "operationId": "getAssets",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "assets": [
+          {
+            "kind": "native",
+            "code": "XLM",
+            "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+            "displayName": "Stellar Lumens",
+            "decimals": 7,
+            "logoRef": "xlm"
+          },
+          {
+            "kind": "credit_alphanum4",
+            "code": "USDC",
+            "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+            "displayName": "USD Coin",
+            "decimals": 7,
+            "logoRef": "usdc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assets_issued_without_issuer",
+      "operationId": "getAssets",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "networkKey": "stellar:testnet",
+        "assets": [
+          {
+            "kind": "native",
+            "code": "XLM",
+            "issuer": null,
+            "displayName": "Stellar Lumens",
+            "decimals": 7,
+            "logoRef": "xlm"
+          },
+          {
+            "kind": "credit_alphanum4",
+            "code": "USDC",
+            "issuer": null,
+            "displayName": "USD Coin",
+            "decimals": 7,
+            "logoRef": "usdc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "account_found_complete",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_found_stale",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      },
+      "receivedAt": "2026-12-26T10:40:45.000Z",
+      "clientInterpretation": "stale_refresh_before_review",
+      "freshness": {
+        "limitSeconds": 30,
+        "ageSeconds": 45
+      }
+    },
+    {
+      "id": "account_not_found",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "not_found",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        }
+      },
+      "clientInterpretation": "definitive_absence_at_observed_ledger"
+    },
+    {
+      "id": "account_incomplete_read",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_PROVIDER_UNAVAILABLE",
+          "message": "Stellar provider temporarily unavailable."
+        }
+      },
+      "clientInterpretation": "unavailable_never_empty_or_zero"
+    },
+    {
+      "id": "account_found_missing_completeness",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_found_without_account",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        }
+      }
+    },
+    {
+      "id": "account_found_sequence_zero",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "0",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_issued_balance_missing_authorization",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_issued_balance_missing_limit",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_issued_balance_missing_issuer_flags",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized"
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_without_native_balance",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_not_found_with_account",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "not_found",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_found_for_other_account",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "complete",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "account_partial_variant",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "completeness": "partial",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "account": {
+          "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+          "sequence": "123456789012344",
+          "numSubentries": 1,
+          "numSponsoring": 0,
+          "numSponsored": 0,
+          "balances": [
+            {
+              "asset": "native",
+              "balanceStroops": "250000000",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0"
+            },
+            {
+              "asset": {
+                "code": "USDC",
+                "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+              },
+              "balanceStroops": "50000000",
+              "limitStroops": "9223372036854775807",
+              "buyingLiabilitiesStroops": "0",
+              "sellingLiabilitiesStroops": "0",
+              "authorization": "authorized",
+              "issuerFlags": {
+                "authRequired": false,
+                "authRevocable": true,
+                "clawbackEnabled": false
+              }
+            }
+          ],
+          "signers": [
+            {
+              "key": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+              "weight": 1
+            }
+          ],
+          "thresholds": {
+            "masterWeight": 1,
+            "low": 0,
+            "medium": 0,
+            "high": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "sequence_found",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "observation": {
+          "sequence": "123456789012344",
+          "ledger": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z",
+          "coherent": true
+        }
+      }
+    },
+    {
+      "id": "sequence_not_found",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "not_found",
+        "observation": {
+          "ledger": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z",
+          "coherent": true
+        }
+      },
+      "clientInterpretation": "definitive_absence_never_sequence_zero"
+    },
+    {
+      "id": "sequence_incoherent",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_OBSERVATION_INCOHERENT",
+          "message": "Account and ledger observations could not be bound."
+        }
+      },
+      "clientInterpretation": "no_sequence_block_signing_and_expiry_proof"
+    },
+    {
+      "id": "sequence_found_missing_sequence",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "observation": {
+          "ledger": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z",
+          "coherent": true
+        }
+      }
+    },
+    {
+      "id": "sequence_found_zero",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "observation": {
+          "sequence": "0",
+          "ledger": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z",
+          "coherent": true
+        }
+      }
+    },
+    {
+      "id": "sequence_found_incoherent_flag",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "observation": {
+          "sequence": "123456789012344",
+          "ledger": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z",
+          "coherent": false
+        }
+      }
+    },
+    {
+      "id": "sequence_found_missing_close_time",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "found",
+        "observation": {
+          "sequence": "123456789012344",
+          "ledger": 1000123,
+          "coherent": true
+        }
+      }
+    },
+    {
+      "id": "sequence_not_found_with_sequence",
+      "operationId": "postAccountSequence",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "result": "not_found",
+        "observation": {
+          "sequence": "123456789012344",
+          "ledger": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z",
+          "coherent": true
+        }
+      }
+    },
+    {
+      "id": "destination_g_with_trustline",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "found",
+        "memoRequired": "not_set",
+        "trustline": {
+          "status": "present",
+          "authorization": "authorized",
+          "receiveCapacityStroops": "9223372036804775807"
+        }
+      }
+    },
+    {
+      "id": "destination_m_address",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "muxedId": "420",
+        "existence": "found",
+        "memoRequired": "not_checked_muxed"
+      }
+    },
+    {
+      "id": "destination_memo_status_unavailable",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "found",
+        "memoRequired": "unavailable",
+        "trustline": {
+          "status": "present",
+          "authorization": "authorized",
+          "receiveCapacityStroops": "9223372036804775807"
+        }
+      },
+      "clientInterpretation": "block_until_fresh_memo_status"
+    },
+    {
+      "id": "destination_not_found",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "not_found",
+        "memoRequired": "not_set",
+        "trustline": {
+          "status": "absent"
+        }
+      }
+    },
+    {
+      "id": "destination_m_missing_muxed_id",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "found",
+        "memoRequired": "not_checked_muxed"
+      }
+    },
+    {
+      "id": "destination_m_wrong_muxed_id",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "muxedId": "421",
+        "existence": "found",
+        "memoRequired": "not_checked_muxed"
+      }
+    },
+    {
+      "id": "destination_trustline_present_missing_capacity",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "found",
+        "memoRequired": "not_set",
+        "trustline": {
+          "status": "present",
+          "authorization": "authorized"
+        }
+      }
+    },
+    {
+      "id": "destination_trustline_missing_for_asset_request",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "found",
+        "memoRequired": "not_set"
+      }
+    },
+    {
+      "id": "destination_not_found_with_trustline",
+      "operationId": "postDestination",
+      "networkKey": "stellar:testnet",
+      "status": 200,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        }
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "observedLedger": {
+          "sequence": 1000123,
+          "closeTime": "2026-12-26T10:40:00.000Z"
+        },
+        "baseAccount": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "existence": "not_found",
+        "memoRequired": "not_set",
+        "trustline": {
+          "status": "present",
+          "authorization": "authorized",
+          "receiveCapacityStroops": "9223372036804775807"
+        }
+      }
+    }
+  ]
+}

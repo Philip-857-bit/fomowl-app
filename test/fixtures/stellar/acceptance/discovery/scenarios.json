@@ -1,0 +1,813 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "discovery",
+  "requirements": [
+    "18.6",
+    "18.7",
+    "18.8",
+    "18.9",
+    "18.10",
+    "18.11",
+    "18.12",
+    "18.26",
+    "18.27",
+    "18.35",
+    "26.7"
+  ],
+  "description": "Per-index evidence for Seed_Discovery and the Stellar_Catch_Up_Scan (20 accounts, gap of 5 consecutive definitively unused indexes). Chains default to `unused` and Stellar to `not_found`/`no_activity_proven` unless overridden; the catch-up scan consults Stellar only. Saved and excluded indexes reset the unused run without being restored. A pending index also resets the run and stays queued for a re-check (Codex acceptance, 2026-12-26).",
+  "limits": {
+    "maxAccounts": 20,
+    "gap": 5
+  },
+  "cases": [
+    {
+      "id": "merged_account_older_than_display_window",
+      "requirements": [
+        "18.2",
+        "18.6",
+        "18.20"
+      ],
+      "description": "Index 0 was merged 200 days ago; history evidence still proves use.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "stellar": {
+            "existence": "not_found",
+            "history": "activity_found",
+            "mergedDaysAgo": 200
+          }
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 5,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "in_coverage_versus_unavailable",
+      "requirements": [
+        "18.4",
+        "18.5",
+        "18.7",
+        "18.8",
+        "18.21",
+        "18.22",
+        "18.23"
+      ],
+      "description": "Coverage-limited negatives count as unused; unavailable results never do.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "stellar": {
+            "existence": "not_found",
+            "history": "no_activity_in_coverage"
+          }
+        },
+        "2": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "2": "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [
+          {
+            "index": 2,
+            "recheck": [
+              "stellar"
+            ]
+          }
+        ],
+        "lastIndexChecked": 7,
+        "stellarRequestsMade": true,
+        "messages": [
+          "stellar_check_failed_will_retry",
+          "older_stellar_history_not_checked_offer_manual_add"
+        ]
+      }
+    },
+    {
+      "id": "timeout_then_successful_retry",
+      "requirements": [
+        "18.8",
+        "18.16",
+        "18.31"
+      ],
+      "description": "Index 1 times out, then the re-check proves activity and the save guard permits saving.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable",
+            "cause": "timeout"
+          }
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [
+          {
+            "index": 1,
+            "recheck": [
+              "stellar"
+            ]
+          }
+        ],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": [
+          "stellar_check_failed_will_retry"
+        ],
+        "recheck": {
+          "index": 1,
+          "result": {
+            "existence": "found",
+            "history": "activity_found"
+          },
+          "saveGuard": "permits",
+          "restoredIndexes": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "other_chains_restore_during_stellar_outage",
+      "requirements": [
+        "18.8",
+        "18.9",
+        "18.33"
+      ],
+      "description": "Every Stellar check fails; EVM and Solana evidence still restores their accounts.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          },
+          "evm": "used"
+        },
+        "1": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          },
+          "solana": "used"
+        },
+        "2": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "3": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "4": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "5": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "6": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "7": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "8": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "9": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "10": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "11": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "12": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "13": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "14": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "15": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "16": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "17": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "18": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        },
+        "19": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "2": "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW",
+        "3": "GAOD5NRAEORFE34G5D4EOSKIJB6V4Z2FGPBCJNQI6MNICVITE6CSYIAE",
+        "4": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4",
+        "5": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+        "6": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX",
+        "7": "GAY7T23Z34DWLSTEAUKVBPHHBUE4E3EMZBAQSLV6ZHS764U3TKUSNJOF",
+        "8": "GDJTCF62UUYSAFAVIXHPRBR4AUZV6NYJR75INVDXLLRZLZQ62S44443R",
+        "9": "GBTVYYDIYWGUQUTKX6ZMLGSZGMTESJYJKJWAATGZGITA25ZB6T5REF44",
+        "10": "GDY2KYHZA3LTLRVOYGBVZLXUM7MYKC4USGJ4SDK7TVMOXLEIGWHG4GMS",
+        "11": "GBZOTWXCPU2ZGPF3TL3PEIB7E6F5IYIYPVQTVITKTCQGYMCSXVA6NWQN",
+        "12": "GCNNPQSO3D76JQ2DHT7M6SNWIA35GX2STKEOWPPJTWRKBJ4N44EYJK2K",
+        "13": "GDV2LA3XKRXWNX6S4FILCKOB4ZG577NNZYNA5JOFOUVWZ2F7NHEXWJAY",
+        "14": "GCNTUN4RBPBNHFD5QDLTZRNUVFNYLA4QXUUYU2OWPQJLZO6QXGYFIPLL",
+        "15": "GDWESBQYW5CPEL7R32TDIA7XGKUFMSLIL3JZSUBSPX5BQFONI5I6RCRZ",
+        "16": "GDSQPXNCB3WNQY724CTGWDVW4SVD7TP66KXUHOIFLAQCRJQRDGTWLNM6",
+        "17": "GBQ4EJ42QC2XJQYD6H2NCNF5TDQX6XK3VZL5MUNREUJA24PWZIQSYVEU",
+        "18": "GCHVF35GQBB7ET6DHHXP3WLCO6XH3APHHTW5VSQDXNM3LACQVP3O74AK",
+        "19": "GCODYLFQ43GLR5ZBDVLH274NJL6FSER6ERWOREEYVOIKZJZVGMEC5B4R"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          1
+        ],
+        "pendingRechecks": [
+          {
+            "index": 2,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 3,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 4,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 5,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 6,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 7,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 8,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 9,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 10,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 11,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 12,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 13,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 14,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 15,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 16,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 17,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 18,
+            "recheck": [
+              "stellar"
+            ]
+          },
+          {
+            "index": 19,
+            "recheck": [
+              "stellar"
+            ]
+          }
+        ],
+        "lastIndexChecked": 19,
+        "stellarRequestsMade": true,
+        "messages": [
+          "stellar_check_failed_will_retry"
+        ]
+      }
+    },
+    {
+      "id": "rollout_disabled",
+      "requirements": [
+        "18.10"
+      ],
+      "description": "Stellar is not admitted: zero Stellar requests and unchanged discovery for other chains.",
+      "stellarAdmitted": false,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "2": {
+          "tron": "used"
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "2": "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          2
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 7,
+        "stellarRequestsMade": false,
+        "messages": []
+      }
+    },
+    {
+      "id": "catch_up_scan_after_admission",
+      "requirements": [
+        "18.11",
+        "18.12",
+        "18.34"
+      ],
+      "description": "Indexes 0 and 1 were saved before Stellar was admitted; the catch-up scan finds Stellar-only use at index 3.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "evm": "used"
+        },
+        "3": {
+          "stellar": {
+            "existence": "found",
+            "history": "activity_found"
+          }
+        }
+      },
+      "scanType": "stellar_catch_up_scan",
+      "alreadySaved": [
+        0,
+        1
+      ],
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+        "3": "GAOD5NRAEORFE34G5D4EOSKIJB6V4Z2FGPBCJNQI6MNICVITE6CSYIAE"
+      },
+      "expected": {
+        "restoredIndexes": [
+          3
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 8,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "both_stellar_and_other_chain_fail",
+      "requirements": [
+        "18.33"
+      ],
+      "description": "Index 1 keeps pending re-checks for both Bitcoin and Stellar.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "bitcoin": "failed",
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable"
+          }
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [
+          {
+            "index": 1,
+            "recheck": [
+              "bitcoin",
+              "stellar"
+            ]
+          }
+        ],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": [
+          "stellar_check_failed_will_retry"
+        ]
+      }
+    },
+    {
+      "id": "removed_account_stays_excluded",
+      "requirements": [
+        "18.24",
+        "18.25",
+        "18.26",
+        "18.27",
+        "18.28"
+      ],
+      "description": "Index 2 (Stellar-used) was removed and the checkpoint deleted; a rescan counts it as used without restoring it.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "2": {
+          "stellar": {
+            "existence": "found",
+            "history": "activity_found"
+          }
+        }
+      },
+      "exclusions": [
+        2
+      ],
+      "checkpointDeleted": true,
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "2": "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 7,
+        "stellarRequestsMade": true,
+        "messages": [],
+        "afterExplicitManualAdd": {
+          "index": 2,
+          "restored": true,
+          "exclusionRemoved": true
+        }
+      }
+    },
+    {
+      "id": "exclusion_added_during_scan",
+      "requirements": [
+        "18.13",
+        "18.31"
+      ],
+      "description": "The user removes index 1 while its check is in flight; the save guard re-reads the exclusion set and refuses to save.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "stellar": {
+            "existence": "found",
+            "history": "activity_found"
+          }
+        }
+      },
+      "events": [
+        {
+          "at": "before_save",
+          "index": 1,
+          "action": "user_removes_account"
+        }
+      ],
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          1
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": [],
+        "saveGuard": {
+          "index": 1,
+          "decision": "refuse",
+          "reason": "index_in_discovery_exclusion"
+        },
+        "finalRestoredIndexes": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "pending_breaks_unused_run_seed_discovery",
+      "requirements": [
+        "18.8",
+        "18.12",
+        "18.16",
+        "18.35"
+      ],
+      "description": "Saved index 0, unused 1-4, pending 5, unused 6, funded 7. The pending index ends the unused run, so the scan reaches and restores 7, keeps 5 queued, and stops after five unused indexes past 7. Counting across 5 would have stopped at 6 and missed 7.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "5": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable",
+            "cause": "timeout"
+          }
+        },
+        "7": {
+          "stellar": {
+            "existence": "found",
+            "history": "activity_found"
+          }
+        }
+      },
+      "scanType": "seed_discovery",
+      "alreadySaved": [
+        0
+      ],
+      "stellarAddresses": {
+        "5": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+        "7": "GAY7T23Z34DWLSTEAUKVBPHHBUE4E3EMZBAQSLV6ZHS764U3TKUSNJOF"
+      },
+      "expected": {
+        "restoredIndexes": [
+          7
+        ],
+        "pendingRechecks": [
+          {
+            "index": 5,
+            "recheck": [
+              "stellar"
+            ]
+          }
+        ],
+        "lastIndexChecked": 12,
+        "stellarRequestsMade": true,
+        "messages": [
+          "stellar_check_failed_will_retry"
+        ],
+        "resolutions": {
+          "resolvedAsUsed": {
+            "stellarResult": {
+              "existence": "found",
+              "history": "activity_found"
+            },
+            "saveGuard": "permits",
+            "restoredIndexes": [
+              5,
+              7
+            ],
+            "pendingRechecks": [],
+            "scanExtended": false
+          },
+          "resolvedAsUnused": {
+            "stellarResult": {
+              "existence": "not_found",
+              "history": "no_activity_in_coverage"
+            },
+            "saveGuard": "not_called",
+            "restoredIndexes": [
+              7
+            ],
+            "pendingRechecks": [],
+            "scanExtended": false
+          }
+        }
+      }
+    },
+    {
+      "id": "pending_breaks_unused_run_stellar_catch_up_scan",
+      "requirements": [
+        "18.8",
+        "18.12",
+        "18.16",
+        "18.35"
+      ],
+      "description": "Saved index 0, unused 1-4, pending 5, unused 6, funded 7. The pending index ends the unused run, so the scan reaches and restores 7, keeps 5 queued, and stops after five unused indexes past 7. Counting across 5 would have stopped at 6 and missed 7.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "5": {
+          "stellar": {
+            "existence": "unavailable",
+            "history": "unavailable",
+            "cause": "timeout"
+          }
+        },
+        "7": {
+          "stellar": {
+            "existence": "found",
+            "history": "activity_found"
+          }
+        }
+      },
+      "scanType": "stellar_catch_up_scan",
+      "alreadySaved": [
+        0
+      ],
+      "stellarAddresses": {
+        "5": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ",
+        "7": "GAY7T23Z34DWLSTEAUKVBPHHBUE4E3EMZBAQSLV6ZHS764U3TKUSNJOF"
+      },
+      "expected": {
+        "restoredIndexes": [
+          7
+        ],
+        "pendingRechecks": [
+          {
+            "index": 5,
+            "recheck": [
+              "stellar"
+            ]
+          }
+        ],
+        "lastIndexChecked": 12,
+        "stellarRequestsMade": true,
+        "messages": [
+          "stellar_check_failed_will_retry"
+        ],
+        "resolutions": {
+          "resolvedAsUsed": {
+            "stellarResult": {
+              "existence": "found",
+              "history": "activity_found"
+            },
+            "saveGuard": "permits",
+            "restoredIndexes": [
+              5,
+              7
+            ],
+            "pendingRechecks": [],
+            "scanExtended": false
+          },
+          "resolvedAsUnused": {
+            "stellarResult": {
+              "existence": "not_found",
+              "history": "no_activity_in_coverage"
+            },
+            "saveGuard": "not_called",
+            "restoredIndexes": [
+              7
+            ],
+            "pendingRechecks": [],
+            "scanExtended": false
+          }
+        }
+      }
+    }
+  ]
+}

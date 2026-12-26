@@ -1,0 +1,548 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "negative-network",
+  "requirements": [
+    "1.9",
+    "1.10",
+    "15.2",
+    "15.3",
+    "15.11",
+    "16.22",
+    "19.13",
+    "26.9"
+  ],
+  "description": "Envelopes and submit requests that must be rejected. `expected.coreVerifier` is the Stellar_Core verdict; `expected.gateway` is the /submit error when the gateway can detect the defect. Check order in the gateway is size, decode, envelope type, shape, hash, signature (design \"Envelope verification\").",
+  "broadcast": false,
+  "independentCheck": "Every gateway code was reproduced by tools/stellar_fixtures/lib/reference-verifier.mjs at generation time.",
+  "cases": [
+    {
+      "id": "wrong_network_signature",
+      "note": "Signed under the pubnet passphrase and relayed on the testnet route. The route recomputes the testnet hash, so the hash check passes and no signature verifies.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEAxmidvBVWKPMYzrklHS1F2TV3zLp37eLMWCyV6enP5QOhB8mkBeliQmFBI1OJwOoMhT4wy1sZ05JMavPvTb14A"
+      },
+      "evidence": {
+        "network": "stellar:pubnet",
+        "networkPassphrase": "Public Global Stellar Network ; September 2015",
+        "networkIdHex": "7ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979",
+        "signaturePayloadHex": "7ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a9790000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "ba1c07582d8e4a4aaf531ffe025d19c465bd8a56d0553aee0cd3b139fe16be3c",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEAxmidvBVWKPMYzrklHS1F2TV3zLp37eLMWCyV6enP5QOhB8mkBeliQmFBI1OJwOoMhT4wy1sZ05JMavPvTb14A",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "319a276f05558a3cc633ae49474b51764d5df32e9dfb78b3160b257a7a73f940e841f269017a5890985048d4e2703a83214f8c32d6c674e4931abcfbd36f5e00"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:network_mismatch",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_WRONG_NETWORK_SIGNATURE",
+          "reason": "signature_not_valid_for_route_network_id"
+        }
+      }
+    },
+    {
+      "id": "hash_from_envelope_bytes",
+      "note": "expectedTransactionHash is SHA-256 of the envelope XDR instead of SHA-256 of the Signature_Payload.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "8e7996ea63893331a15aaa7417d1682b9f24db07036ace9be2dfeed61271a72d",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgB"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgB",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "db2cfb83ac66adbb655a942228299d262aaf11978da0e70ca092d06ba61b0cc99ea321d09f67dff969da4c7de1e92946925289e3f05d68111f2879153c241801"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:hash_mismatch",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_HASH_MISMATCH",
+          "reason": "expected_hash_differs_from_signature_payload_hash"
+        }
+      }
+    },
+    {
+      "id": "signature_over_raw_payload",
+      "note": "Ed25519 signature over the raw Signature_Payload bytes instead of the 32-byte Transaction_Hash.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEAvFhJDoFC9eJ/f3YocsqaAuYHe7ZVC8QGjF2H53uBd1wUsZNEfgwb61A0mwIR5ca+Vpk0/jWeTnW+26xLF4ZgJ"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEAvFhJDoFC9eJ/f3YocsqaAuYHe7ZVC8QGjF2H53uBd1wUsZNEfgwb61A0mwIR5ca+Vpk0/jWeTnW+26xLF4ZgJ",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "2f161243a050bd789fdfdd8a1cb2a680b981deed9542f101a31761f9dee05dd7052c64d11f8306fad40d26c0847971af95a64d3f8d67939d6fb6eb12c5e19809"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:signature_invalid",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_WRONG_NETWORK_SIGNATURE",
+          "reason": "signature_not_over_transaction_hash"
+        }
+      }
+    },
+    {
+      "id": "wrong_decorated_hint",
+      "note": "Valid signature over the hash with the hint of a different key, so no hint matches the source master key.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABEyeFLAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgB"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABEyeFLAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgB",
+        "signatures": [
+          {
+            "hintHex": "1327852c",
+            "signatureHex": "db2cfb83ac66adbb655a942228299d262aaf11978da0e70ca092d06ba61b0cc99ea321d09f67dff969da4c7de1e92946925289e3f05d68111f2879153c241801"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:hint_mismatch",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_WRONG_NETWORK_SIGNATURE",
+          "reason": "no_signature_hint_matches_authorized_signer"
+        }
+      }
+    },
+    {
+      "id": "altered_trustline_limit",
+      "note": "The envelope limit (1000 stroops) differs from the confirmed intent. Only the core verifier knows the intent; the gateway sees a structurally valid envelope.",
+      "intent": {
+        "type": "change_trust",
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        "limitStroops": "9223372036854775807"
+      },
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "f3142ea5c1f6a72409ef0323c51074943e051d70666d7eec04b23f72f192341b",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAABgAAAAFVU0RDAAAAAEI+fQXy7K+/7BkrIVo/G+lq7bjY5wJUq+NBPgIH3layAAAAAAAAA+gAAAAAAAAAAU5x5UQAAABAoWwdUKYqIOIEARP0GLzMqDDay8yn5/qW0UD4Jj+E1lFdoM8aq7TI3+99o9GqFSLhodRpfs53jaUfcxZsdm1nDA=="
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f800000000000000010000000000000006000000015553444300000000423e7d05f2ecafbfec192b215a3f1be96aedb8d8e70254abe3413e0207de56b200000000000003e800000000",
+        "transactionHash": "f3142ea5c1f6a72409ef0323c51074943e051d70666d7eec04b23f72f192341b",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAABgAAAAFVU0RDAAAAAEI+fQXy7K+/7BkrIVo/G+lq7bjY5wJUq+NBPgIH3layAAAAAAAAA+gAAAAAAAAAAU5x5UQAAABAoWwdUKYqIOIEARP0GLzMqDDay8yn5/qW0UD4Jj+E1lFdoM8aq7TI3+99o9GqFSLhodRpfs53jaUfcxZsdm1nDA==",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "a16c1d50a62a20e2040113f418bccca830dacbcca7e7fa96d140f8263f84d6515da0cf1aabb4c8dfef7da3d1aa1522e1a1d4697ece778da51f73166c766d670c"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:intent_mismatch",
+        "gateway": {
+          "httpStatus": null,
+          "code": null,
+          "reason": "structurally_valid_gateway_cannot_see_intent"
+        }
+      }
+    },
+    {
+      "id": "extra_operation",
+      "note": "Two operations.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "604939940d9961f17ecddf56fbd9af5d3f230a7177ec0f0ddf647439b4c30bf4",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAMgAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAIAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAHW80VAAAAAAAAAAFOceVEAAAAQMfwolqP38cJEpuO7j0UjxR0fJSl0YwZR/qhVrgG+DG6wSr/3lB9NxfBpP+cQNRYOXuB01cXR6w5Uuyaset/Rwc="
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e544000000c800007048860ddf79000000010000000000000000000000006b2f99f80000000000000002000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd15000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "604939940d9961f17ecddf56fbd9af5d3f230a7177ec0f0ddf647439b4c30bf4",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAMgAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAIAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAHW80VAAAAAAAAAAFOceVEAAAAQMfwolqP38cJEpuO7j0UjxR0fJSl0YwZR/qhVrgG+DG6wSr/3lB9NxfBpP+cQNRYOXuB01cXR6w5Uuyaset/Rwc=",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "c7f0a25a8fdfc709129b8eee3d148f14747c94a5d18c1947faa156b806f831bac12affde507d3717c1a4ff9c40d458397b81d3571747ac3952ec9ab1eb7f4707"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:operation_count_not_one",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "operation_count_not_one"
+        }
+      }
+    },
+    {
+      "id": "operation_source_override",
+      "note": "Operation source differs from the transaction source.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "d5d36058470b7db65f24e835f7ad1dc41a6b4f487826ae20f81325789115c881",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAABAAAAABw+tiAjolJvhuj4R0lISH1eZ0UzwiS2CPMagVUTJ4UsAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBZGn8q93OpxEeM7aeEk4JJ/Cl2JkAsH1NVMypp3hMls427YtdVemMAlFt4V5KNOREdWIO2jE+M9purcks4OIEN"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f8000000000000000100000001000000001c3eb62023a2526f86e8f8474948487d5e674533c224b608f31a81551327852c0000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "d5d36058470b7db65f24e835f7ad1dc41a6b4f487826ae20f81325789115c881",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAABAAAAABw+tiAjolJvhuj4R0lISH1eZ0UzwiS2CPMagVUTJ4UsAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBZGn8q93OpxEeM7aeEk4JJ/Cl2JkAsH1NVMypp3hMls427YtdVemMAlFt4V5KNOREdWIO2jE+M9purcks4OIEN",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "591a7f2af773a9c4478ceda784938249fc297626402c1f5355332a69de1325b38dbb62d7557a6300945b7857928d39111d5883b68c4f8cf69bab724b3838810d"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:operation_source_set",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "operation_source_set"
+        }
+      }
+    },
+    {
+      "id": "unsupported_operation_type",
+      "note": "ManageData is outside CreateAccount, Payment and ChangeTrust.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "648f8772bb16216fe99c8208364ef9968de6bf0093dcafc83f6c213c3df827ef",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAACgAAAAZvd2xsZXQAAAAAAAEAAAABeAAAAAAAAAAAAAABTnHlRAAAAECDngVk4L3HFZWmBygaW5Z2sBDQPAqz0RRiWTupOJnloYqtxw9QA557fJQcM61auTV8dwuoathF4t2KFL4AFZMO"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000a000000066f776c6c6574000000000001000000017800000000000000",
+        "transactionHash": "648f8772bb16216fe99c8208364ef9968de6bf0093dcafc83f6c213c3df827ef",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAACgAAAAZvd2xsZXQAAAAAAAEAAAABeAAAAAAAAAAAAAABTnHlRAAAAECDngVk4L3HFZWmBygaW5Z2sBDQPAqz0RRiWTupOJnloYqtxw9QA557fJQcM61auTV8dwuoathF4t2KFL4AFZMO",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "839e0564e0bdc71595a607281a5b9676b010d03c0ab3d11462593ba93899e5a18aadc70f50039e7b7c941c33ad5ab9357c770ba86ad845e2dd8a14be0015930e"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:operation_type_unsupported",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "operation_type_unsupported"
+        }
+      }
+    },
+    {
+      "id": "ledger_bounds_precondition",
+      "note": "PRECOND_V2 with ledger bounds.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "eb0cef4644ebd6f65e8b3c3bbcab7da5cf7541d0d6ff0e0ee4d6bef4d815b97c",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAIAAAABAAAAAAAAAAAAAAAAay+Z+AAAAAEAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBmFpbtDk7+RDAF16/p3dOg+Sl3e+5FQBHUm7SHPuRiMB1vxTNSKA3z3yNK9oSm5otSXxXDu/YlB4J5dW67coMK"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf7900000002000000010000000000000000000000006b2f99f800000001000000000000006400000000000000000000000000000000000000000000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "eb0cef4644ebd6f65e8b3c3bbcab7da5cf7541d0d6ff0e0ee4d6bef4d815b97c",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAIAAAABAAAAAAAAAAAAAAAAay+Z+AAAAAEAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBmFpbtDk7+RDAF16/p3dOg+Sl3e+5FQBHUm7SHPuRiMB1vxTNSKA3z3yNK9oSm5otSXxXDu/YlB4J5dW67coMK",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "661696ed0e4efe443005d7afe9ddd3a0f929777bee454011d49bb4873ee462301d6fc53352280df3df234af684a6e68b525f15c3bbf625078279756ebb72830a"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:precondition_unsupported",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "precondition_unsupported"
+        }
+      }
+    },
+    {
+      "id": "min_sequence_precondition",
+      "note": "PRECOND_V2 with minSeqNum.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "d9622d4930a68b4697a592e21471e4fea3b39d448df4924fafb7739110a35cde",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAIAAAABAAAAAAAAAAAAAAAAay+Z+AAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBYZxM1kkJj/qA1ZjRiDXpQzHvyR+y0mqfH3CJ2FkWWc/jhpFH8pFOcq6E6Wvr+rkxITlqabf2REe+zmoUneD8H"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf7900000002000000010000000000000000000000006b2f99f800000000000000010000000000000001000000000000000000000000000000000000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "d9622d4930a68b4697a592e21471e4fea3b39d448df4924fafb7739110a35cde",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAIAAAABAAAAAAAAAAAAAAAAay+Z+AAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBYZxM1kkJj/qA1ZjRiDXpQzHvyR+y0mqfH3CJ2FkWWc/jhpFH8pFOcq6E6Wvr+rkxITlqabf2REe+zmoUneD8H",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "58671335924263fea0356634620d7a50cc7bf247ecb49aa7c7dc227616459673f8e1a451fca4539caba13a5afafeae4c484e5a9a6dfd9111efb39a8527783f07"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:precondition_unsupported",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "precondition_unsupported"
+        }
+      }
+    },
+    {
+      "id": "extra_signers_precondition",
+      "note": "PRECOND_V2 with extra signers.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "0584a8e24878547d29dc6963e8b6b138b50d0d7e3cced8e31841059dd22689ea",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAIAAAABAAAAAAAAAAAAAAAAay+Z+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAcPrYgI6JSb4bo+EdJSEh9XmdFM8IktgjzGoFVEyeFLAAAAAAAAAABAAAAAAAAAAEAAAAAQW7c1nRtUpNXmnA5rGe88ahpjv7PgRg7uwrId9qGraMAAAAAAAAAAAdbzRUAAAAAAAAAAU5x5UQAAABAzaQj8kL/bI5xXUWmpRTYbnGEz1HysO+8hyoINFtI53/bIFZ5t1yTKYH+nW+HfE6yQCItfmorllcPm163mbBxCQ=="
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf7900000002000000010000000000000000000000006b2f99f8000000000000000000000000000000000000000000000001000000001c3eb62023a2526f86e8f8474948487d5e674533c224b608f31a81551327852c0000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "0584a8e24878547d29dc6963e8b6b138b50d0d7e3cced8e31841059dd22689ea",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAIAAAABAAAAAAAAAAAAAAAAay+Z+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAcPrYgI6JSb4bo+EdJSEh9XmdFM8IktgjzGoFVEyeFLAAAAAAAAAABAAAAAAAAAAEAAAAAQW7c1nRtUpNXmnA5rGe88ahpjv7PgRg7uwrId9qGraMAAAAAAAAAAAdbzRUAAAAAAAAAAU5x5UQAAABAzaQj8kL/bI5xXUWmpRTYbnGEz1HysO+8hyoINFtI53/bIFZ5t1yTKYH+nW+HfE6yQCItfmorllcPm163mbBxCQ==",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "cda423f242ff6c8e715d45a6a514d86e7184cf51f2b0efbc872a08345b48e77fdb205679b75c932981fe9d6f877c4eb240222d7e6a2b96570f9b5eb799b07109"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:precondition_unsupported",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "precondition_unsupported"
+        }
+      }
+    },
+    {
+      "id": "missing_max_time",
+      "note": "maxTime 0 means no upper bound.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "98a62e43e54c620d1ad0a042ff8d5a956f5480abfa5eeff2f1413b0d7d56164b",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBg6iQNYX0T1vANRRtwN2KT1Fhdm28ep4dbxOJa0vzkNHm5ZNmgxY4VLIGuwB0vFlPdq9esJHShYuwpf0twMUsA"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf7900000001000000000000000000000000000000000000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "98a62e43e54c620d1ad0a042ff8d5a956f5480abfa5eeff2f1413b0d7d56164b",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEBg6iQNYX0T1vANRRtwN2KT1Fhdm28ep4dbxOJa0vzkNHm5ZNmgxY4VLIGuwB0vFlPdq9esJHShYuwpf0twMUsA",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "60ea240d617d13d6f00d451b70376293d4585d9b6f1ea7875bc4e25ad2fce43479b964d9a0c58e152c81aec01d2f1653ddabd7ac2474a162ec297f4b70314b00"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:max_time_not_finite",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "max_time_not_finite"
+        }
+      }
+    },
+    {
+      "id": "muxed_transaction_source",
+      "note": "M_Address transaction source (R13.10).",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "679732bd3410f0a2be46b095c02e050fcf3749047942b3499b81671d7b3a3824",
+        "envelopeXdr": "AAAAAgAAAQAAAAAAAAAAB+NyaDCgtgy19SyETP/NTu1l66XBVeibJkEVYnJOceVEAAAAZAAAcEiGDd95AAAAAQAAAAAAAAAAAAAAAGsvmfgAAAAAAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAHW80VAAAAAAAAAAFOceVEAAAAQH0pgN0H+qeGSyniun99qYou4v76yhF3gmZhI59aYxIsoC+cJdTWx5+/LSWU/WWaS7gyicaPLDOEVsmFC5UImAA="
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd47200000002000001000000000000000007e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "679732bd3410f0a2be46b095c02e050fcf3749047942b3499b81671d7b3a3824",
+        "envelopeXdr": "AAAAAgAAAQAAAAAAAAAAB+NyaDCgtgy19SyETP/NTu1l66XBVeibJkEVYnJOceVEAAAAZAAAcEiGDd95AAAAAQAAAAAAAAAAAAAAAGsvmfgAAAAAAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAHW80VAAAAAAAAAAFOceVEAAAAQH0pgN0H+qeGSyniun99qYou4v76yhF3gmZhI59aYxIsoC+cJdTWx5+/LSWU/WWaS7gyicaPLDOEVsmFC5UImAA=",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "7d2980dd07faa7864b29e2ba7f7da98a2ee2fefaca1177826661239f5a63122ca02f9c25d4d6c79fbf2d2594fd659a4bb83289c68f2c338456c9850b95089800"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:source_not_ed25519",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "source_not_ed25519"
+        }
+      }
+    },
+    {
+      "id": "envelope_type_v0",
+      "note": "ENVELOPE_TYPE_TX_V0 carrying the same transaction and signature.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAONyaDCgtgy19SyETP/NTu1l66XBVeibJkEVYnJOceVEAAAAZAAAcEiGDd95AAAAAQAAAAAAAAAAAAAAAGsvmfgAAAAAAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAHW80VAAAAAAAAAAFOceVEAAAAQNss+4OsZq27ZVqUIigpnSYqrxGXjaDnDKCS0GumGwzJnqMh0J9n3/lp2kx94ekpRpJSiePwXWgRHyh5FTwkGAE="
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAONyaDCgtgy19SyETP/NTu1l66XBVeibJkEVYnJOceVEAAAAZAAAcEiGDd95AAAAAQAAAAAAAAAAAAAAAGsvmfgAAAAAAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAHW80VAAAAAAAAAAFOceVEAAAAQNss+4OsZq27ZVqUIigpnSYqrxGXjaDnDKCS0GumGwzJnqMh0J9n3/lp2kx94ekpRpJSiePwXWgRHyh5FTwkGAE=",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "db2cfb83ac66adbb655a942228299d262aaf11978da0e70ca092d06ba61b0cc99ea321d09f67dff969da4c7de1e92946925289e3f05d68111f2879153c241801"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:envelope_type_unsupported",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "envelope_type_unsupported"
+        }
+      }
+    },
+    {
+      "id": "envelope_type_fee_bump",
+      "note": "ENVELOPE_TYPE_TX_FEE_BUMP wrapping a valid inner transaction.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "f48855d88691ad47dfdb302fd918249397068c9acf1a70cb125d026a6ee9327c",
+        "envelopeXdr": "AAAABQAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAAAAAAGQAAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgBAAAAAAAAAAFOceVEAAAAQDibsJdWoSimuY27+U17PXWyQdBSK/txqHIl0PzrSBdvNOX+JLuHqQLOFfAOKa3viPyvW4/lpqjhoAk2SKpgew0="
+      },
+      "evidence": {
+        "envelopeXdr": "AAAABQAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAAAAAAGQAAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgBAAAAAAAAAAFOceVEAAAAQDibsJdWoSimuY27+U17PXWyQdBSK/txqHIl0PzrSBdvNOX+JLuHqQLOFfAOKa3viPyvW4/lpqjhoAk2SKpgew0=",
+        "transactionHash": "f48855d88691ad47dfdb302fd918249397068c9acf1a70cb125d026a6ee9327c"
+      },
+      "expected": {
+        "coreVerifier": "reject:envelope_type_unsupported",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "envelope_type_unsupported"
+        }
+      }
+    },
+    {
+      "id": "trailing_bytes",
+      "note": "A valid envelope followed by four zero bytes.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgBAAAAAA=="
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgBAAAAAA==",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "db2cfb83ac66adbb655a942228299d262aaf11978da0e70ca092d06ba61b0cc99ea321d09f67dff969da4c7de1e92946925289e3f05d68111f2879153c241801"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:decode_trailing_bytes",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "decode_trailing_bytes"
+        }
+      }
+    },
+    {
+      "id": "validity_window_exceeds_maximum",
+      "note": "maxTime is 301 s after the gateway-observed ledger close time; the maximum Validity_Window is 300 s.",
+      "submitRequest": {
+        "network": "stellar:testnet",
+        "expectedTransactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgB"
+      },
+      "evidence": {
+        "network": "stellar:testnet",
+        "networkPassphrase": "Test SDF Network ; September 2015",
+        "networkIdHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+        "signaturePayloadHex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4720000000200000000e3726830a0b60cb5f52c844cffcd4eed65eba5c155e89b26411562724e71e5440000006400007048860ddf79000000010000000000000000000000006b2f99f80000000000000001000000000000000100000000416edcd6746d5293579a7039ac67bcf1a8698efecf81183bbb0ac877da86ada30000000000000000075bcd1500000000",
+        "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAB1vNFQAAAAAAAAABTnHlRAAAAEDbLPuDrGatu2ValCIoKZ0mKq8Rl42g5wygktBrphsMyZ6jIdCfZ9/5adpMfeHpKUaSUonj8F1oER8oeRU8JBgB",
+        "signatures": [
+          {
+            "hintHex": "4e71e544",
+            "signatureHex": "db2cfb83ac66adbb655a942228299d262aaf11978da0e70ca092d06ba61b0cc99ea321d09f67dff969da4c7de1e92946925289e3f05d68111f2879153c241801"
+          }
+        ]
+      },
+      "expected": {
+        "coreVerifier": "reject:validity_window_exceeds_maximum",
+        "gateway": {
+          "httpStatus": 400,
+          "code": "STELLAR_UNSUPPORTED_ENVELOPE",
+          "reason": "validity_window_exceeds_maximum"
+        }
+      },
+      "observedLedgerCloseTime": "2026-12-26T10:36:59.000Z"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "derivation",
+  "requirements": [
+    "26.1"
+  ],
+  "description": "Expected MetaMask Stellar Snap addresses for the SEP-0005 Test 1 mnemonic. MetaMask derives Stellar accounts at m/44'/148'/i' with SLIP-0010 Ed25519, so the expectation equals the SEP-0005 accounts. The live capture from a MetaMask build has not been recorded yet; `evidence.status` stays `pending` until a reviewer records it.",
+  "mnemonicRef": "sep0005_test1",
+  "expected": [
+    {
+      "index": 0,
+      "publicKey": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+    },
+    {
+      "index": 1,
+      "publicKey": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+    },
+    {
+      "index": 2,
+      "publicKey": "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW"
+    }
+  ],
+  "evidence": {
+    "status": "pending",
+    "metamaskVersion": null,
+    "snapVersion": null,
+    "recordedBy": null,
+    "recordedOn": null
+  }
+}
