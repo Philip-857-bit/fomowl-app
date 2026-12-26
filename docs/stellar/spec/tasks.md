@@ -172,15 +172,15 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - Owner: Codex. Repository: `owllet-core`. File: `src/stellar_session.rs` (mirrors `bitcoin_session.rs`). Integration edit: `src/lib.rs` gate `all(stellar, signing-session)`.
     - Verify: CORE; `cargo test --locked --no-default-features --features stellar,signing-session`.
     - _Requirements: 3.2, 3.3, 3.6, 3.7, 15.4, 15.15, 15.20_
-  - [ ] 4.19 Implement the Stellar vault
+  - [x] 4.19 Implement the Stellar vault
     - Owner: Codex. Repository: `owllet-core`. File: `src/stellar_vault.rs` (mirrors `bitcoin_vault.rs`; AAD `owllet-wallet:v1:AES-256-GCM:stellar:{G}`). Integration edit: `src/lib.rs` gate `all(stellar, vault)`.
     - Verify: CORE; `cargo test --locked --no-default-features --features stellar,signing-session,vault`.
     - _Requirements: 3.1, 3.4, 3.5, 3.10_
-  - [ ] 4.20 Write property test for vault binding and tamper resistance
+  - [x] 4.20 Write property test for vault binding and tamper resistance
     - **Property 8: Vault binding and tamper resistance**
     - **Validates: Requirements 3.1, 3.4, 3.5**
     - File: `tests/stellar_properties.rs`. Verify: `cargo test --locked --all-features --test stellar_properties property_8`.
-  - [ ] 4.21 Run negative fixtures and the native consumer
+  - [x] 4.21 Run negative fixtures and the native consumer
     - Owner: Codex. Repository: `owllet-core`. Files: `tests/stellar_negative.rs`; Stellar self-test added to `examples/native-consumer/`.
     - Verify: `cargo test --locked --all-features --test stellar_negative`; `cargo run --locked --manifest-path examples/native-consumer/Cargo.toml -- --self-test`.
     - _Requirements: 26.2, 26.3, 26.9_
@@ -557,7 +557,7 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - Owner: Codex. Repository: `fomowl_wallet/`. Integration edits: `lib/l10n/app_*.arb`. Files: `test/stellar/l10n/arb_completeness_test.dart`, `test/stellar/l10n/error_code_mapping_test.dart`.
     - Verify: `flutter gen-l10n`; APP `test/stellar/l10n`.
     - _Requirements: 21.1, 21.2, 21.3, 21.8, 21.9_
-  - [ ] 12.8 Add modularity checks to the app
+  - [x] 12.8 Add modularity checks to the app
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `tools/module_size_report.dart`, `tools/stellar_import_boundary_check.dart`; CI steps.
     - Verify: `dart run tools/module_size_report.dart --base <base-commit>`; `dart run tools/stellar_import_boundary_check.dart`.
     - _Requirements: 25.10, 25.11, 25.12, 25.13, 25.15_
