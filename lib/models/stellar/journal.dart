@@ -5,6 +5,7 @@ enum JournalState {
   pending,
   submitted,
   unknownOutcome,
+  rejected,
   sequenceConsumed,
   unresolved,
   needsReview,
@@ -64,4 +65,9 @@ typedef TerminalRecord = ({
   TerminalOutcome outcome,
   DateTime terminalAt,
   BigInt? feeChargedStroops,
+});
+
+typedef JournalSnapshot = ({
+  List<JournalEntry> active,
+  List<TerminalRecord> archive,
 });

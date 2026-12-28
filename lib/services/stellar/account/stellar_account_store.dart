@@ -5,6 +5,8 @@ import '../../../models/stellar/network.dart';
 import '../../secure_store.dart';
 import 'stellar_public_store.dart';
 
+part 'stellar_journal_access.dart';
+
 /// The caller wipes wrappingKey after use. Never log the serialized form.
 final class StellarVaultRecord {
   final String gAddress;
