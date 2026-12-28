@@ -2640,8 +2640,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       };
     }
 
-    final family = NetworkKey.familyOf(networkKey);
-    if (!_isValidAddressForFamily(toAddress, family)) {
+    final family = _blockchain?.availableNetworkEntryForKey(networkKey)?.family;
+    if (family == null || !_isValidAddressForFamily(toAddress, family)) {
       return const <String, dynamic>{
         'ok': false,
         'error': 'Invalid settlement route.',

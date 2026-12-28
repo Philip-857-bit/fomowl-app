@@ -570,7 +570,10 @@ class StorageService implements WalletVaultStore {
       await clearTwoFactorAuthorityWallet();
     }
 
-    await stellarAccounts.deleteWallet(normalized);
+    await stellarAccounts.deleteWallet(
+      normalized,
+      knownIndex: accounts[index].derivationIndex,
+    );
     await bitcoinAccounts.deleteWallet(normalized);
 
     final wasActive = (await getWalletAddress())?.toLowerCase() == normalized;

@@ -205,6 +205,14 @@ void main() {
       expect(service.mayProbe(pub), isFalse);
       expect(service.canTransact(pub), isFalse);
       expect((await service.offlineAccount(pub))?.gAddress, address);
+      for (final blocked in [const RuntimePolicySnapshot(), stop]) {
+        policy = blocked;
+        await refresh();
+        expect(await service.offlineAccount(pub), isNull);
+      }
+      policy = enabled;
+      await refresh();
+      expect((await service.offlineAccount(pub))?.gAddress, address);
     },
   );
 

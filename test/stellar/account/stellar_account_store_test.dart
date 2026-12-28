@@ -190,6 +190,34 @@ void main() {
     expect(prefs.containsKey(publicKey), isFalse);
   });
 
+  test('corrupt manifest does not prevent scoped wallet removal', () async {
+    await storage.saveWallet(
+      address: wallet,
+      privateKey: 'fixture',
+      walletName: 'A',
+      origin: WalletOrigin.derived,
+      derivationIndex: 0,
+    );
+    await storage.saveWallet(
+      address: '0xdef',
+      privateKey: 'other',
+      walletName: 'B',
+      origin: WalletOrigin.imported,
+    );
+    await create();
+    await admit(StellarNetwork.pubnet);
+    memory.values[manifest] = '{';
+    memory.values['stellar_journal_v1_0xabc_stellar:pubnet'] = 'pending';
+    memory.values['stellar_vault_v1_0xdef_0'] = 'keep';
+    await expectLater(read(), throwsFormatException);
+    await storage.removeWalletAccount(wallet);
+    expect((await storage.getWalletAccounts()).single.address, '0xdef');
+    expect(memory.values.keys.where((k) => k.startsWith('stellar_')), [
+      'stellar_vault_v1_0xdef_0',
+    ]);
+    expect(prefs.containsKey(publicKey), isFalse);
+  });
+
   test(
     'removal cleans only this wallet and reset revokes pending work',
     () async {

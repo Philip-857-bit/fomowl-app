@@ -67,9 +67,16 @@ class StellarAdmissionService {
       );
 
   Future<StellarPublicAccount?> offlineAccount(StellarNetwork network) async {
-    if (!_visible(network)) return null;
+    bool displayAllowed() {
+      final policy = _runtime.stellarPolicy?.policy;
+      return _visible(network) &&
+          (policy == null ||
+              (policy.stellarEnabled && !policy.stellarEmergencyShutdown));
+    }
+
+    if (!displayAllowed()) return null;
     final record = await _public.read(_wallet.address, network);
-    return _visible(network) && record?.index == _wallet.derivationIndex
+    return displayAllowed() && record?.index == _wallet.derivationIndex
         ? record
         : null;
   }

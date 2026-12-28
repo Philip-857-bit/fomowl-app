@@ -233,17 +233,29 @@ class StellarAccountStore {
     return true;
   });
 
-  Future<void> deleteWallet(String wallet) {
+  Future<void> deleteWallet(String wallet, {int? knownIndex}) {
     revoke(wallet);
     return _queue.run(() async {
       try {
-        final manifest = await _manifest(wallet);
+        _Manifest manifest;
+        try {
+          manifest = await _manifest(wallet);
+        } on FormatException {
+          // Only explicit removal can bypass malformed metadata. Secure
+          // storage I/O errors still propagate, preserving retry evidence.
+          if (knownIndex == null) rethrow;
+          manifest = (removed: true, accounts: <String, dynamic>{});
+        }
         await publicStore.deleteLocked(wallet);
         if (manifest.accounts.isNotEmpty) {
           await _save(wallet, manifest.accounts, removed: true);
           for (final index in manifest.accounts.keys) {
             await _delete(_key(wallet, int.parse(index)));
           }
+        }
+        if (knownIndex != null &&
+            !manifest.accounts.containsKey('$knownIndex')) {
+          await _delete(_key(wallet, knownIndex));
         }
         for (final network in StellarNetwork.values) {
           final suffix = '${stellarIdentity(wallet)}_${network.networkKey}';
