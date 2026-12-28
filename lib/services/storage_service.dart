@@ -11,6 +11,7 @@ import '../models/chain.dart';
 import '../models/wallet_account.dart';
 import '../utils/language_utils.dart';
 import 'secure_store.dart';
+import 'stellar/account/stellar_account_store.dart';
 import 'bitcoin/bitcoin_account_store.dart';
 import 'wallet_vault_service.dart';
 import 'evm_outbound_store.dart';
@@ -25,6 +26,8 @@ class StorageService implements WalletVaultStore {
        _sharedPreferences = sharedPreferences;
 
   final SecureStore _secureStore;
+  StellarAccountStore get stellarAccounts =>
+      StellarAccountStore(_secureStore, () => _prefs);
   BitcoinAccountStore get bitcoinAccounts => BitcoinAccountStore(_secureStore);
   EvmOutboundStore get evmOutbound => EvmOutboundStore(_secureStore);
   static final Expando<WalletVaultService> _vaults = Expando();
@@ -567,6 +570,7 @@ class StorageService implements WalletVaultStore {
       await clearTwoFactorAuthorityWallet();
     }
 
+    await stellarAccounts.deleteWallet(normalized);
     await bitcoinAccounts.deleteWallet(normalized);
 
     final wasActive = (await getWalletAddress())?.toLowerCase() == normalized;
@@ -1022,9 +1026,11 @@ class StorageService implements WalletVaultStore {
   Future<void> clearAll() async {
     bitcoinAccounts.invalidateAll();
     await evmOutbound.invalidateAllAndDrain();
-    await _secureStore.deleteAll();
-    final prefs = await _prefs;
-    await prefs.clear();
+    await stellarAccounts.reset(() async {
+      await _secureStore.deleteAll();
+      final prefs = await _prefs;
+      if (!await prefs.clear()) throw StateError('Wallet reset failed');
+    });
   }
 
   Future<Map<String, dynamic>> _buildPasscodeRecord(String passcode) async {
