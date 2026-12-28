@@ -31,12 +31,16 @@ class JournalStateMachine {
     JournalState next,
     DateTime now, {
     List<RelayAttempt>? history,
+    DateTime? retryAt,
+    int? lookupMisses,
   }) => JournalEntry(
     identity: entry.identity,
     envelopeXdr: entry.envelopeXdr,
     maxTime: entry.maxTime,
     state: next,
     attempts: history ?? entry.attempts,
+    retryAt: retryAt,
+    lookupMisses: lookupMisses ?? entry.lookupMisses,
     createdAt: entry.createdAt,
     updatedAt: now,
     unresolvedSince:
@@ -52,6 +56,13 @@ class JournalStateMachine {
     identity: entry.identity,
     outcome: outcome,
     terminalAt: now,
+    alternate: alternate == null
+        ? null
+        : (
+            hash: alternate.hash,
+            successful: alternate.successful,
+            fee: alternate.feeChargedStroops,
+          ),
     feeChargedStroops: fee,
   ), alternate: alternate);
 
@@ -92,6 +103,7 @@ class JournalStateMachine {
     RelayOutcome outcome,
     DateTime now, {
     String? resultCode,
+    DateTime? retryAt,
   }) {
     if (!awaitingResponse ||
         !(state == JournalState.pending ||
@@ -114,8 +126,11 @@ class JournalStateMachine {
         outcome: outcome,
       ));
     }
-    return _change(next, now, history: history);
+    return _change(next, now, history: history, retryAt: retryAt);
   }
+
+  JournalEntry cachedMalformed(DateTime now) =>
+      holdsSource(entry) ? _change(JournalState.rejected, now) : entry;
 
   JournalEntry pendingByHash(String hash, DateTime now) {
     if (hash != entry.identity.transactionHash ||
@@ -140,6 +155,18 @@ class JournalStateMachine {
       return _finish(TerminalOutcome.expired, now);
     }
     return OpenEntry(_change(JournalState.unresolved, now));
+  }
+
+  JournalEntry retryLookup(DateTime now, DateTime retryAt) {
+    if (state != JournalState.sequenceConsumed || entry.lookupMisses >= 3) {
+      throw StateError('Invalid sequence retry');
+    }
+    return _change(
+      state,
+      now,
+      lookupMisses: entry.lookupMisses + 1,
+      retryAt: retryAt,
+    );
   }
 
   JournalEntry lookupExhausted(DateTime now) {

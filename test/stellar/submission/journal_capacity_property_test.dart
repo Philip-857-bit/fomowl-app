@@ -148,6 +148,7 @@ void main() {
       (i) => (
         identity: entry(n: i).identity,
         outcome: TerminalOutcome.confirmed,
+        alternate: null,
         terminalAt: now.subtract(Duration(seconds: i)),
         feeChargedStroops: BigInt.one,
       ),

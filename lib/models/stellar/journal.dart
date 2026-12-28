@@ -47,6 +47,8 @@ final class JournalEntry {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? unresolvedSince;
+  final DateTime? retryAt;
+  final int lookupMisses;
 
   JournalEntry({
     required this.identity,
@@ -57,12 +59,15 @@ final class JournalEntry {
     required this.createdAt,
     required this.updatedAt,
     this.unresolvedSince,
+    this.retryAt,
+    this.lookupMisses = 0,
   }) : attempts = List.unmodifiable(attempts);
 }
 
 typedef TerminalRecord = ({
   JournalIdentity identity,
   TerminalOutcome outcome,
+  ({String hash, bool successful, BigInt fee})? alternate,
   DateTime terminalAt,
   BigInt? feeChargedStroops,
 });

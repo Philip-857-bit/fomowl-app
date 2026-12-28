@@ -73,10 +73,12 @@ class JournalCodec {
   String encode(JournalEntry entry) => jsonEncode({
     ..._identity(entry.identity),
     'state': entry.state.name,
+    'misses': entry.lookupMisses,
     'maxTime': entry.maxTime.toString(),
     'envelope': entry.envelopeXdr,
     'created': _time(entry.createdAt),
     'updated': _time(entry.updatedAt),
+    if (entry.retryAt != null) 'retryAt': _time(entry.retryAt!),
     if (entry.unresolvedSince != null)
       'unresolved': _time(entry.unresolvedSince!),
     'attempts': [
@@ -114,7 +116,10 @@ class JournalCodec {
       } catch (_) {
         /* Preserve public identity for hash-only reconciliation. */
       }
+      final misses = (row['misses'] ?? 0) as int;
+      if (misses < 0 || misses > 3) throw const FormatException();
       return JournalEntry(
+        lookupMisses: misses,
         identity: _parse(row),
         envelopeXdr: envelope,
         maxTime: until,
@@ -122,6 +127,7 @@ class JournalCodec {
         attempts: attempts,
         createdAt: _date(row['created']),
         updatedAt: _date(row['updated']),
+        retryAt: row['retryAt'] == null ? null : _date(row['retryAt']),
         unresolvedSince: row['unresolved'] == null
             ? null
             : _date(row['unresolved']),
@@ -134,6 +140,8 @@ class JournalCodec {
   String compact(TerminalRecord record) => jsonEncode({
     ..._identity(record.identity),
     'outcome': record.outcome.name,
+    if (record.alternate case final alt?)
+      'alternate': [alt.hash, alt.successful, alt.fee.toString()],
     'terminal': _time(record.terminalAt),
     if (record.feeChargedStroops != null)
       'fee': record.feeChargedStroops.toString(),
@@ -146,6 +154,13 @@ class JournalCodec {
         identity: _parse(row),
         outcome: TerminalOutcome.values.byName(row['outcome']),
         terminalAt: _date(row['terminal']),
+        alternate: row['alternate'] == null
+            ? null
+            : (
+                hash: row['alternate'][0] as String,
+                successful: row['alternate'][1] as bool,
+                fee: StellarNumbers.stroops(row['alternate'][2]),
+              ),
         feeChargedStroops: row['fee'] == null
             ? null
             : StellarNumbers.stroops(row['fee']),
