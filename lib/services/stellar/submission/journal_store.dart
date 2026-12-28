@@ -15,6 +15,12 @@ class JournalStore {
     : _generation = _accounts.capture(_wallet),
       _codec = JournalCodec(network);
 
+  bool get sessionActive => identical(_generation, _accounts.capture(_wallet));
+
+  bool matchesWallet(String wallet, StellarNetwork network) =>
+      _wallet.trim().toLowerCase() == wallet.trim().toLowerCase() &&
+      _codec.network == network;
+
   static const activeBytes = 128 * 1024, archiveBytes = 512 * 1024;
   static const activeCount = 32, archiveCount = 2000;
   static const retention = Duration(days: 90);

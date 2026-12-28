@@ -22,17 +22,21 @@ typedef StellarTransactionIntent = ({
   StellarSummary summary,
 });
 
+/// History carries the base address and optional muxed ID separately.
+/// An arbitrary historical operation is never a signable operation.
+typedef HistoryAddress = ({String baseAccount, String? muxedId});
+
 typedef StellarHistoryItem = ({
   StellarNetwork network,
   String transactionHash,
   int operationIndex,
-  StellarOperation operation,
+  String operation,
   int ledger,
   DateTime closeTime,
   bool successful,
   BigInt feeChargedStroops,
-  StellarDestination source,
-  StellarDestination? destination,
+  HistoryAddress source,
+  HistoryAddress? destination,
   StellarAsset asset,
   BigInt? amountStroops,
   StellarMemoType memoType,

@@ -51,6 +51,8 @@ class StellarHttpTransport {
     requireWire(RegExp(r'^0x[0-9a-f]{40}$').hasMatch(_identity));
   }
 
+  String get walletIdentity => _identity;
+
   void dispose() {
     _closed = true;
     for (final pending in _abort) {
@@ -85,7 +87,7 @@ class StellarHttpTransport {
       encoded.length <= 16384 && !RegExp(r'S[A-Z2-7]{55}').hasMatch(encoded),
     );
     if (body['cursor'] != null) {
-      requireWire(RegExp(r'^[0-9]{1,64}$').hasMatch(body['cursor']));
+      requireWire(RegExp(r'^[0-9]{1,32}(?:-[0-9]{1,31})?$').hasMatch(body['cursor']));
     }
     if (op == 'postDestination') {
       requireWire(destination?.address == body['destination']);
