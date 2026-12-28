@@ -277,6 +277,7 @@ class _SendTokenScreenState extends State<SendTokenScreen> {
 
     // Native token decimals differ per family.
     final int nativeDecimals = switch (family) {
+      ChainFamily.stellar => 7,
       ChainFamily.bitcoin => 8,
       ChainFamily.solana => 9,
       ChainFamily.tron => 6,
@@ -763,6 +764,8 @@ class _SendTokenScreenState extends State<SendTokenScreen> {
 
   bool _isValidAddressForFamily(String address, ChainFamily family) {
     switch (family) {
+      case ChainFamily.stellar:
+        return false;
       case ChainFamily.bitcoin:
         final network = Provider.of<BlockchainService>(
           context,

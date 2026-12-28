@@ -1453,21 +1453,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// Returns the chain-ID key used by [TokenVisibilityService] for the
-  /// currently active network. Mirrors the sentinel logic in token management:
-  /// EVM uses the real chainId; Solana = -501; Tron = -195.
-  int _effectiveVisibilityChainId(BlockchainService blockchain) {
-    switch (blockchain.activeFamily) {
-      case ChainFamily.bitcoin:
-        return blockchain.activeTokenStorageChainId;
-      case ChainFamily.solana:
-        return -501;
-      case ChainFamily.tron:
-        return -195;
-      case ChainFamily.evm:
-        return blockchain.activeChain.chainId;
-    }
-  }
+  int _effectiveVisibilityChainId(BlockchainService blockchain) =>
+      blockchain.activeTokenStorageChainId;
 
   Future<void> _loadHiddenTokens(int chainId) async {
     final hidden = await _tokenVisibilityService.loadHiddenTokens(chainId);

@@ -48,21 +48,31 @@ class HomeAggregatedPortfolioSnapshot {
     final rawSections = json['sections'] as List? ?? const [];
     return HomeAggregatedPortfolioSnapshot(
       walletAddress: json['walletAddress'] as String? ?? '',
-      sections: rawSections.whereType<Map>().map((entry) {
-        final mappedEntry = entry.map((key, value) => MapEntry('$key', value));
-        final rawChainJson = mappedEntry['chain'];
-        final chainJson = rawChainJson is Map
-            ? rawChainJson.map((key, value) => MapEntry('$key', value))
-            : const <String, dynamic>{};
-        final tokensJson = entry['tokens'] as List? ?? const [];
-        return HomePortfolioSection(
-          chain: EvmChain.fromJson(chainJson),
-          tokens: tokensJson
-              .whereType<Map<String, dynamic>>()
-              .map(_tokenFromJson)
-              .toList(),
-        );
-      }).toList(),
+      sections: rawSections
+          .whereType<Map>()
+          .where((entry) {
+            final chain = entry['chain'];
+            return chain is Map && NetworkKey.isLegacyEntry(chain);
+          })
+          .map((entry) {
+            final mappedEntry = entry.map(
+              (key, value) => MapEntry('$key', value),
+            );
+            final rawChainJson = mappedEntry['chain'];
+            final chainJson = rawChainJson is Map
+                ? rawChainJson.map((key, value) => MapEntry('$key', value))
+                : const <String, dynamic>{};
+            final tokensJson = entry['tokens'] as List? ?? const [];
+            return HomePortfolioSection(
+              chain: EvmChain.fromJson(chainJson),
+              tokens: tokensJson
+                  .whereType<Map<String, dynamic>>()
+                  .where((token) => NetworkKey.isLegacyEntry(token))
+                  .map(_tokenFromJson)
+                  .toList(),
+            );
+          })
+          .toList(),
       timestamp: _parseTimestamp(json['timestamp']),
       source: json['source'] as String? ?? 'cache',
       isStale: json['isStale'] == true,

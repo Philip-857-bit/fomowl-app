@@ -995,7 +995,9 @@ class StorageService implements WalletVaultStore {
 
   Future<void> setEnabledChainFamilies(Set<ChainFamily> families) async {
     final prefs = await _prefs;
-    final encoded = jsonEncode(families.map((f) => f.wireValue).toList());
+    final legacy = families.difference({ChainFamily.stellar});
+    if (families.isNotEmpty && legacy.isEmpty) return;
+    final encoded = jsonEncode(legacy.map((f) => f.wireValue).toList());
     await prefs.setString(_keyEnabledChainFamilies, encoded);
   }
 
@@ -1007,7 +1009,10 @@ class StorageService implements WalletVaultStore {
     try {
       final list = jsonDecode(raw) as List<dynamic>;
       return list
-          .map((e) => ChainFamilyCodec.fromWireValue(e as String?))
+          .whereType<String>()
+          .map(ChainFamilyCodec.tryFromWireValue)
+          .whereType<ChainFamily>()
+          .where((family) => family != ChainFamily.stellar)
           .toSet();
     } catch (_) {
       return null;

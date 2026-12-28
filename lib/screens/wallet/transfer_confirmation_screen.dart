@@ -190,6 +190,7 @@ class _TransferConfirmationScreenState
     }
     final networkKey = _transferNetworkKey(blockchain);
     return switch (NetworkKey.familyOf(networkKey)) {
+      ChainFamily.stellar => 'Stellar',
       ChainFamily.bitcoin =>
         networkKey == 'bitcoin:testnet4' ? 'Bitcoin Testnet4' : 'Bitcoin',
       ChainFamily.solana => 'Solana',
@@ -205,6 +206,7 @@ class _TransferConfirmationScreenState
     }
     final networkKey = _transferNetworkKey(blockchain);
     return switch (NetworkKey.familyOf(networkKey)) {
+      ChainFamily.stellar => 'XLM',
       ChainFamily.bitcoin => 'BTC',
       ChainFamily.solana => 'SOL',
       ChainFamily.tron => 'TRX',
@@ -360,8 +362,8 @@ class _TransferConfirmationScreenState
 
   BigInt _estimatedNonEvmFeeBaseUnits(ChainFamily family) {
     return switch (family) {
-      ChainFamily.bitcoin => throw UnsupportedError(
-        'Bitcoin is unavailable for this operation.',
+      ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+        'This network is unavailable for this operation.',
       ),
       ChainFamily.solana => _solanaTransferFeeLamports,
       ChainFamily.tron => BigInt.zero,
@@ -371,6 +373,7 @@ class _TransferConfirmationScreenState
 
   int _nativeDecimalsForFamily(ChainFamily family) {
     return switch (family) {
+      ChainFamily.stellar => 7,
       ChainFamily.bitcoin => 8,
       ChainFamily.solana => 9,
       ChainFamily.tron => 6,
@@ -394,6 +397,7 @@ class _TransferConfirmationScreenState
     ChainFamily family,
   ) {
     return switch (family) {
+      ChainFamily.stellar => 'stellar',
       ChainFamily.bitcoin => 'bitcoin',
       ChainFamily.solana => 'solana',
       ChainFamily.tron => 'tron',
@@ -444,6 +448,8 @@ class _TransferConfirmationScreenState
     final family = NetworkKey.familyOf(networkKey);
 
     switch (family) {
+      case ChainFamily.stellar:
+        return null;
       case ChainFamily.bitcoin:
         if (!RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(hash)) return null;
         final chain = networkKey == 'bitcoin:mainnet'
@@ -578,6 +584,9 @@ class _TransferConfirmationScreenState
     try {
       final transferNetworkKey = _transferNetworkKey(blockchain);
       final activeFamily = NetworkKey.familyOf(transferNetworkKey);
+      if (activeFamily == ChainFamily.stellar) {
+        throw UnsupportedError('Use the Stellar wallet flow');
+      }
       final evmChain = activeFamily == ChainFamily.evm
           ? _evmChainForTransfer(blockchain, transferNetworkKey)
           : null;

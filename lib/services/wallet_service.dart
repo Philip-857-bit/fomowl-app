@@ -523,8 +523,8 @@ class WalletService {
     }
 
     switch (family) {
-      case ChainFamily.bitcoin:
-        throw UnsupportedError('Bitcoin is unavailable for this operation.');
+      case ChainFamily.bitcoin || ChainFamily.stellar:
+        throw UnsupportedError('This network is unavailable for this operation.');
       case ChainFamily.evm:
         final privateKey = await _storage.getPrivateKeyForAddress(
           account.address,

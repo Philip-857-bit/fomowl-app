@@ -187,6 +187,7 @@ Future<void> openSend(
   );
   await tester.pumpAndSettle();
   final address = switch (chain.activeFamily) {
+    ChainFamily.stellar => throw UnsupportedError('Separate Stellar send flow'),
     ChainFamily.evm => '0x1111111111111111111111111111111111111111',
     ChainFamily.solana => '11111111111111111111111111111111',
     ChainFamily.tron => 'T${List.filled(33, '1').join()}',

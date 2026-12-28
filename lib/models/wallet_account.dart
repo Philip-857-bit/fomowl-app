@@ -61,7 +61,7 @@ class WalletAccount {
       : getWalletAddressForFamily(family) != null;
 
   String? getWalletAddressForFamily(ChainFamily family) {
-    if (family == ChainFamily.bitcoin) return null;
+    if (!_usesLegacyMap(family)) return null;
     final mapped = addressesByFamily[family]?.trim();
     if (mapped != null && mapped.isNotEmpty) {
       return mapped;
@@ -86,6 +86,9 @@ class WalletAccount {
     'createdAt': createdAt.toIso8601String(),
   };
 
+  static bool _usesLegacyMap(ChainFamily family) =>
+      family != ChainFamily.bitcoin && family != ChainFamily.stellar;
+
   static Map<ChainFamily, String> _normalizeAddressesByFamily(
     String address,
     Map<ChainFamily, String>? addressesByFamily,
@@ -93,7 +96,7 @@ class WalletAccount {
     final normalized = <ChainFamily, String>{};
     addressesByFamily?.forEach((family, familyAddress) {
       final trimmed = familyAddress.trim();
-      if (family != ChainFamily.bitcoin && trimmed.isNotEmpty) {
+      if (_usesLegacyMap(family) && trimmed.isNotEmpty) {
         normalized[family] = trimmed;
       }
     });
@@ -111,9 +114,10 @@ class WalletAccount {
     final parsed = <ChainFamily, String>{};
     if (raw is Map) {
       raw.forEach((key, value) {
-        final family = ChainFamilyCodec.fromWireValue(key?.toString());
+        final family = ChainFamilyCodec.tryFromWireValue(key?.toString());
         final address = value?.toString().trim();
-        if (family != ChainFamily.bitcoin &&
+        if (family != null &&
+            _usesLegacyMap(family) &&
             address != null &&
             address.isNotEmpty) {
           parsed[family] = address;

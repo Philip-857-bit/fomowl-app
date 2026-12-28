@@ -77,6 +77,8 @@ class TokenDetailScreen extends StatefulWidget {
           );
           baseUrl = chain.explorerUrl;
           break;
+        case ChainFamily.stellar:
+          return null;
         case ChainFamily.bitcoin:
           final chain = BitcoinCatalog.builtInChains.firstWhere(
             (c) => c.networkKey == networkKey,
@@ -115,6 +117,8 @@ class TokenDetailScreen extends StatefulWidget {
         return '$baseUrl/address/$contract';
       case ChainFamily.tron:
         return '$baseUrl/#/token20/$contract';
+      case ChainFamily.stellar:
+        return null;
       case ChainFamily.evm:
       case ChainFamily.bitcoin:
         return '$baseUrl/token/$contract';
@@ -680,6 +684,8 @@ class _TokenDetailScreenState extends State<TokenDetailScreen> {
             orElse: () => TronCatalog.mainnet,
           );
           return chain.name;
+        case ChainFamily.stellar:
+          return 'Stellar';
         case ChainFamily.bitcoin:
           final chain = BitcoinCatalog.builtInChains.firstWhere(
             (c) => c.networkKey == networkKey,

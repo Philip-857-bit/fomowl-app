@@ -2686,8 +2686,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       tokenStandard: tokenContract == null || tokenContract.isEmpty
           ? TokenStandard.native
           : switch (family) {
-              ChainFamily.bitcoin => throw UnsupportedError(
-                'Bitcoin is unavailable for this operation.',
+              ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+                'This network is unavailable for this operation.',
               ),
               ChainFamily.solana => TokenStandard.spl,
               ChainFamily.tron => TokenStandard.trc20,
@@ -2773,16 +2773,16 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       if (confirmation == TransactionConfirmationStatus.confirmed) {
         if (!isOwlletPay) {
           final historyChainId = switch (family) {
-            ChainFamily.bitcoin => throw UnsupportedError(
-              'Bitcoin is unavailable for this operation.',
+            ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+              'This network is unavailable for this operation.',
             ),
             ChainFamily.solana => BridgeService.relaySolanaChainId,
             ChainFamily.tron => BridgeService.tronBridgeChainId,
             ChainFamily.evm => NetworkKey.evmChainIdOf(networkKey) ?? 0,
           };
           final historyNetworkName = switch (family) {
-            ChainFamily.bitcoin => throw UnsupportedError(
-              'Bitcoin is unavailable for this operation.',
+            ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+              'This network is unavailable for this operation.',
             ),
             ChainFamily.solana => 'Solana',
             ChainFamily.tron => 'TRON',
@@ -4762,8 +4762,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
     final isNative =
         token.contractAddress == null || token.contractAddress!.isEmpty;
     switch (family) {
-      case ChainFamily.bitcoin:
-        throw UnsupportedError('Bitcoin is unavailable for this operation.');
+      case ChainFamily.bitcoin || ChainFamily.stellar:
+        throw UnsupportedError('This network is unavailable for this operation.');
       case ChainFamily.solana:
         return _walletService.sendSolanaTransaction(
           fromAddress: fromAddress,
@@ -4854,7 +4854,7 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
 
   bool _isValidAddressForFamily(String address, ChainFamily family) {
     switch (family) {
-      case ChainFamily.bitcoin:
+      case ChainFamily.bitcoin || ChainFamily.stellar:
         return false;
       case ChainFamily.evm:
         return RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(address);
@@ -4867,7 +4867,7 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
 
   String? _transactionDetailsUrl(String hash, String networkKey) {
     switch (NetworkKey.familyOf(networkKey)) {
-      case ChainFamily.bitcoin:
+      case ChainFamily.bitcoin || ChainFamily.stellar:
         return null;
       case ChainFamily.solana:
         if (!RegExp(r'^[1-9A-HJ-NP-Za-km-z]{80,90}$').hasMatch(hash)) {

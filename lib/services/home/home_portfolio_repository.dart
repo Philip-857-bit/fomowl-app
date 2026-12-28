@@ -130,6 +130,8 @@ class HomePortfolioRepository {
         token.effectiveTokenStandard == TokenStandard.native;
     final symbol = token.symbol.trim().toUpperCase();
     switch (chain.family) {
+      case ChainFamily.stellar:
+        return isNative && symbol == 'XLM';
       case ChainFamily.bitcoin:
         return isNative && symbol == 'BTC';
       case ChainFamily.evm:
@@ -164,6 +166,7 @@ class HomePortfolioRepository {
 
   String _sectionNetworkKey(EvmChain chain) {
     return switch (chain.family) {
+      ChainFamily.stellar => throw UnsupportedError('Use the Stellar wallet flow'),
       ChainFamily.bitcoin => chain.networkKey,
       ChainFamily.solana => NetworkKey.solana('mainnet'),
       ChainFamily.tron => NetworkKey.tron('mainnet'),

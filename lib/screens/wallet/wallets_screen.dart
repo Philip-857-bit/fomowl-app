@@ -558,6 +558,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
   }
 
   String _familyLabel(ChainFamily family) => switch (family) {
+    ChainFamily.stellar => 'Stellar',
     ChainFamily.bitcoin => 'Bitcoin',
     ChainFamily.evm => 'EVM',
     ChainFamily.solana => 'Solana',
