@@ -50,8 +50,9 @@ class StellarTestnetSession {
     _reader.dispose();
   }
 
-  Future<JournalIdentity?> addUsdc(
+  Future<JournalIdentity?> addAsset(
     BuildContext context,
+    IssuedAsset asset,
     Future<bool> Function(StellarReview, LedgerParameters) confirm, {
     void Function(JournalIdentity identity)? onSubmitting,
     void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
@@ -60,8 +61,54 @@ class StellarTestnetSession {
   }) => _execute(
     context,
     confirm,
-    null,
+    (
+      operation: StellarOperation.changeTrust,
+      destination: null,
+      asset: asset,
+      amountOrLimit: StellarNumbers.maxI64,
+      memo: MemoInput(StellarMemoType.none, '', MemoOrigin.manual),
+    ),
     false,
+    onSubmitting: onSubmitting,
+    onProgress: onProgress,
+    keepWaiting: keepWaiting,
+  );
+
+  Future<JournalIdentity?> removeAsset(
+    BuildContext context,
+    IssuedAsset asset,
+    Future<bool> Function(StellarReview, LedgerParameters) confirm, {
+    void Function(JournalIdentity identity)? onSubmitting,
+    void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
+    onProgress,
+    bool Function()? keepWaiting,
+  }) => _execute(
+    context,
+    confirm,
+    (
+      operation: StellarOperation.changeTrust,
+      destination: null,
+      asset: asset,
+      amountOrLimit: BigInt.zero,
+      memo: MemoInput(StellarMemoType.none, '', MemoOrigin.manual),
+    ),
+    false,
+    onSubmitting: onSubmitting,
+    onProgress: onProgress,
+    keepWaiting: keepWaiting,
+  );
+
+  Future<JournalIdentity?> addUsdc(
+    BuildContext context,
+    Future<bool> Function(StellarReview, LedgerParameters) confirm, {
+    void Function(JournalIdentity identity)? onSubmitting,
+    void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
+    onProgress,
+    bool Function()? keepWaiting,
+  }) => addAsset(
+    context,
+    pinnedUsdc(target.network),
+    confirm,
     onSubmitting: onSubmitting,
     onProgress: onProgress,
     keepWaiting: keepWaiting,
@@ -74,17 +121,10 @@ class StellarTestnetSession {
     void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
     onProgress,
     bool Function()? keepWaiting,
-  }) => _execute(
+  }) => removeAsset(
     context,
+    pinnedUsdc(target.network),
     confirm,
-    (
-      operation: StellarOperation.changeTrust,
-      destination: null,
-      asset: pinnedUsdc(target.network),
-      amountOrLimit: BigInt.zero,
-      memo: MemoInput(StellarMemoType.none, '', MemoOrigin.manual),
-    ),
-    false,
     onSubmitting: onSubmitting,
     onProgress: onProgress,
     keepWaiting: keepWaiting,

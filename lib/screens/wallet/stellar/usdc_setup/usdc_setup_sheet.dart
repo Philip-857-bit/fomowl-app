@@ -1,14 +1,16 @@
 import 'dart:async';
-import 'package:google_fonts/google_fonts.dart';
-import '../../../../services/stellar/assets/stellar_trustline_policy.dart';
-import '../../../../services/stellar/transfers/stellar_testnet_session.dart';
-import '../../widgets/send/send_primary_button.dart';
-import '../review/stellar_confirmation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../models/stellar/values.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
+import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
+import '../../../../services/stellar/assets/stellar_trustline_policy.dart';
+import '../../../../services/stellar/transfers/stellar_testnet_session.dart';
 import '../../../../theme/app_chain_theme.dart';
+import '../../widgets/send/send_primary_button.dart';
+import '../review/stellar_confirmation.dart';
 import '../widgets/block_reason_banner.dart';
 import '../widgets/network_badge.dart';
 import '../widgets/stellar_ltr_text.dart';
@@ -19,44 +21,71 @@ Future<void> showUsdcSetup(
   ReceiveTarget target,
   DepositEvidence evidence,
   bool Function() current,
-) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.cardDark,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (_) => _SetupSheet(target, evidence, current),
-  );
-}
+) => showStellarAssetSetup(
+  context,
+  target,
+  evidence,
+  current,
+  asset: pinnedUsdc(target.network),
+);
 
 Future<void> showUsdcRemoval(
   BuildContext context,
   ReceiveTarget target,
   DepositEvidence evidence,
   bool Function() current,
-) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.cardDark,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (_) => _SetupSheet(target, evidence, current, remove: true),
-  );
-}
+) => showStellarAssetRemoval(
+  context,
+  target,
+  evidence,
+  current,
+  asset: pinnedUsdc(target.network),
+);
+
+Future<void> showStellarAssetSetup(
+  BuildContext context,
+  ReceiveTarget target,
+  DepositEvidence evidence,
+  bool Function() current, {
+  required IssuedAsset asset,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: AppColors.cardDark,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+  ),
+  builder: (_) => _SetupSheet(target, evidence, current, asset: asset),
+);
+
+Future<void> showStellarAssetRemoval(
+  BuildContext context,
+  ReceiveTarget target,
+  DepositEvidence evidence,
+  bool Function() current, {
+  required IssuedAsset asset,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: AppColors.cardDark,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+  ),
+  builder: (_) =>
+      _SetupSheet(target, evidence, current, asset: asset, remove: true),
+);
 
 class _SetupSheet extends StatefulWidget {
   final ReceiveTarget target;
   final DepositEvidence evidence;
   final bool Function() current;
+  final IssuedAsset asset;
   final bool remove;
   const _SetupSheet(
     this.target,
     this.evidence,
     this.current, {
+    required this.asset,
     this.remove = false,
   });
   @override
@@ -70,10 +99,7 @@ class _SetupState extends State<_SetupSheet> {
 
   Future<void> _submit() async {
     if (busy || submitted || !widget.current()) return;
-    setState(() {
-      busy = true;
-      failed = false;
-    });
+    setState(() { busy = true; failed = false; });
     final active = session = StellarTransferSession(
       widget.target,
       () => mounted && widget.current(),
@@ -89,10 +115,9 @@ class _SetupState extends State<_SetupSheet> {
           changed: reviews++ > 0,
         );
       }
-
       final result = widget.remove
-          ? await active.removeUsdc(context, confirm)
-          : await active.addUsdc(context, confirm);
+          ? await active.removeAsset(context, widget.asset, confirm)
+          : await active.addAsset(context, widget.asset, confirm);
       submitted = result != null;
     } catch (_) {
       failed = true;
@@ -109,10 +134,20 @@ class _SetupState extends State<_SetupSheet> {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       final valid = widget.remove
-          ? removalPreview(widget.target, widget.evidence, DateTime.now()) !=
-                null
-          : setupPreview(widget.target, widget.evidence, DateTime.now()) !=
-                null;
+          ? removalPreview(
+                widget.target,
+                widget.evidence,
+                DateTime.now(),
+                asset: widget.asset,
+              ) !=
+              null
+          : setupPreview(
+                widget.target,
+                widget.evidence,
+                DateTime.now(),
+                asset: widget.asset,
+              ) !=
+              null;
       if (!widget.current() || !valid) {
         timer.cancel();
         setState(() {});
@@ -135,11 +170,17 @@ class _SetupState extends State<_SetupSheet> {
       widget.target.network.networkKey,
     );
     final now = DateTime.now();
+    final code = widget.asset.code;
     final preview = !widget.remove && widget.current()
-        ? setupPreview(widget.target, widget.evidence, now)
+        ? setupPreview(widget.target, widget.evidence, now, asset: widget.asset)
         : null;
     final removal = widget.remove && widget.current()
-        ? removalPreview(widget.target, widget.evidence, now)
+        ? removalPreview(
+            widget.target,
+            widget.evidence,
+            now,
+            asset: widget.asset,
+          )
         : null;
     Widget line(String label, String value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -151,7 +192,11 @@ class _SetupState extends State<_SetupSheet> {
           Flexible(
             child: StellarLtrText(
               value,
-              style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+              style: GoogleFonts.outfit(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
           ),
         ],
@@ -177,7 +222,7 @@ class _SetupState extends State<_SetupSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    widget.remove ? 'Disable USDC' : l.stellarSetup,
+                    widget.remove ? 'Disable $code' : 'Enable $code',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -203,7 +248,7 @@ class _SetupState extends State<_SetupSheet> {
                     style: GoogleFonts.robotoMono(fontSize: 12, color: Colors.white),
                   ),
                   Divider(height: 18, color: Colors.white.withValues(alpha: 0.1)),
-                  line(l.stellarLimit, stellarAmount(BigInt.zero, l.transactionUnavailable, unit: 'USDC')),
+                  line(l.stellarLimit, stellarAmount(BigInt.zero, l.transactionUnavailable, unit: code)),
                   line(l.stellarReserve, '+${stellarAmount(removal.reclaimedReserve, l.transactionUnavailable)}'),
                   line(l.stellarFee, stellarAmount(removal.fee, l.transactionUnavailable)),
                   if (removal.shortfall != null)
@@ -213,16 +258,16 @@ class _SetupState extends State<_SetupSheet> {
                   const SizedBox(height: 16),
                   BlockReasonBanner(switch (removal.block!) {
                     TrustlineBlock.balance =>
-                      'Your USDC balance must be 0 before disabling USDC.',
+                      'Your $code balance must be 0 before disabling $code.',
                     TrustlineBlock.liabilities =>
-                      'Cancel any open USDC orders before disabling USDC.',
+                      'Cancel any open $code orders before disabling $code.',
                     TrustlineBlock.insufficientXlm => l.stellarShortfall,
                     _ => l.stellarUnknown,
                   }),
                 ] else ...[
                   const SizedBox(height: 16),
                   SendPrimaryButton(
-                    label: 'Disable USDC',
+                    label: 'Disable $code',
                     isLoading: busy,
                     gradient: chain.buttonGradient,
                     shadowColor: chain.accentColor,
@@ -235,7 +280,16 @@ class _SetupState extends State<_SetupSheet> {
             else ...[
               NetworkBadge(widget.target.network),
               const SizedBox(height: 16),
-              Text(l.stellarSetupInfo, style: GoogleFonts.outfit(fontSize: 13, color: Colors.white70)),
+              Text(
+                'Enable $code to hold and receive it on Stellar. A small XLM minimum balance stays in your wallet while $code is enabled.',
+                style: GoogleFonts.outfit(fontSize: 13, color: Colors.white70),
+              ),
+              if (preview.clawbackEnabled) ...[
+                const SizedBox(height: 12),
+                BlockReasonBanner(
+                  'Issuer notice: $code supports clawback and issuer controls per issuer policy.',
+                ),
+              ],
               const SizedBox(height: 16),
               card([
                 Text(l.stellarIssuer, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white54)),
@@ -255,7 +309,7 @@ class _SetupState extends State<_SetupSheet> {
               if (preview.shortfall == null) ...[
                 const SizedBox(height: 16),
                 SendPrimaryButton(
-                  label: l.stellarEnable,
+                  label: 'Enable $code',
                   isLoading: busy,
                   gradient: chain.buttonGradient,
                   shadowColor: chain.accentColor,

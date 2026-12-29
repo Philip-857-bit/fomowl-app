@@ -4,8 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../models/stellar/network.dart';
+import '../../../../models/stellar/values.dart';
 import '../../../../services/stellar/account/stellar_activation.dart';
 import '../../../../services/stellar/account/stellar_home_balance_service.dart';
+import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
 import '../../../../utils/value_formatter.dart';
 import '../../../../widgets/token_icon.dart';
 import '../widgets/stellar_ltr_text.dart';
@@ -38,8 +40,9 @@ class StellarHomeAssetsSection extends StatelessWidget {
       ActivationState.unactivated => '0 XLM',
       _ => l.transactionUnavailable,
     };
-    final showUsdc =
-        s.hasUsdcTrustline || s.activation == ActivationState.active;
+    final showUsdcPrompt =
+        !s.hasUsdcTrustline && s.activation == ActivationState.active;
+    final usdcAsset = pinnedUsdc(s.target.network);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -54,22 +57,41 @@ class StellarHomeAssetsSection extends StatelessWidget {
           change24h: s.xlmChange24h,
           onTap: () => _open(context, s, isUsdc: false),
         ),
-        if (showUsdc)
+        for (final item in s.issuedAssets)
+          _StellarRow(
+            symbol: item.asset.code,
+            name: item.displayName,
+            badge: badge,
+            isTestnet: isTestnet,
+            subtitle: stellarAmount(
+              item.balanceStroops,
+              l.transactionUnavailable,
+              unit: item.asset.code,
+            ),
+            usdValue: item.valueUsd,
+            change24h: item.change24h,
+            onTap: () => _open(
+              context,
+              s,
+              isUsdc: item.asset == usdcAsset,
+              issuedAsset: item.asset,
+            ),
+          ),
+        if (showUsdcPrompt)
           _StellarRow(
             symbol: 'USDC',
             name: 'USD Coin',
             badge: badge,
             isTestnet: isTestnet,
-            subtitle: s.hasUsdcTrustline
-                ? stellarAmount(
-                    s.usdcBalanceStroops,
-                    l.transactionUnavailable,
-                    unit: 'USDC',
-                  )
-                : l.stellarSetup,
-            usdValue: s.hasUsdcTrustline ? s.usdcValueUsd : null,
-            change24h: s.hasUsdcTrustline ? s.usdcChange24h : null,
-            onTap: () => _open(context, s, isUsdc: true),
+            subtitle: l.stellarSetup,
+            usdValue: null,
+            change24h: null,
+            onTap: () => _open(
+              context,
+              s,
+              isUsdc: true,
+              issuedAsset: usdcAsset,
+            ),
           ),
       ],
     );
@@ -79,12 +101,14 @@ class StellarHomeAssetsSection extends StatelessWidget {
     BuildContext context,
     StellarHomeSnapshot s, {
     required bool isUsdc,
+    IssuedAsset? issuedAsset,
   }) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => StellarAssetDetailScreen(
           target: s.target,
           isUsdc: isUsdc,
+          issuedAsset: issuedAsset,
           initialSnapshot: s,
         ),
       ),

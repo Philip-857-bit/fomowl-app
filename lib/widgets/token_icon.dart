@@ -409,6 +409,8 @@ class TokenIcon extends StatelessWidget {
       'BTC': const Color(0xFFF7931A),
       'BITCOIN': const Color(0xFFF7931A),
       'USDC': const Color(0xFF2775CA),
+      'EURC': const Color(0xFF2775CA),
+      'PYUSD': const Color(0xFF0070BA),
       'USDT': const Color(0xFF26A17B),
       'BNB': const Color(0xFFF3BA2F),
       'MATIC': const Color(0xFF8247E5),

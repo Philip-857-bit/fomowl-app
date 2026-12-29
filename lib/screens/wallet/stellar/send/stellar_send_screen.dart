@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../models/stellar/values.dart';
 import '../../../../services/blockchain_service.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
+import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
 import '../../../../services/stellar/transfers/stellar_intent_service.dart';
 import '../../../../services/stellar/transfers/stellar_memo_policy.dart';
 import '../../../../services/stellar/transfers/stellar_payment_input.dart';
@@ -36,11 +37,13 @@ class StellarSendOption extends StatelessWidget {
 class StellarSendScreen extends StatefulWidget {
   final ReceiveTarget target;
   final bool initialUsdc;
+  final IssuedAsset? initialAsset;
   final DepositEvidence? initialEvidence;
   const StellarSendScreen({
     super.key,
     required this.target,
     this.initialUsdc = false,
+    this.initialAsset,
     this.initialEvidence,
   });
   @override
@@ -55,6 +58,7 @@ class _SendState extends State<StellarSendScreen> {
   TextEditingController get memo => routing.memo;
   StellarTransferSession? session;
   DepositEvidence? evidence;
+  IssuedAsset? _selectedAsset;
   bool usdc = false, busy = false, loadingEvidence = false, _receiverSelected = false;
   int? _selectedPercentage;
   String _recipientLabel = '';
@@ -74,6 +78,9 @@ class _SendState extends State<StellarSendScreen> {
   void initState() {
     super.initState();
     usdc = widget.initialUsdc;
+    _selectedAsset =
+        widget.initialAsset ??
+        (widget.initialUsdc ? pinnedUsdc(widget.target.network) : null);
     evidence = widget.initialEvidence;
     routing.addListener(_resetRouting);
     service.runtime.addListener(_policyChanged);
@@ -139,6 +146,7 @@ class _SendState extends State<StellarSendScreen> {
         network: widget.target.network,
         address: address.text.trim(),
         usdc: usdc,
+        asset: _selectedAsset,
         amount: amount.text.trim(),
         kind: kind,
         memo: memo.text,
@@ -326,10 +334,30 @@ class _SendState extends State<StellarSendScreen> {
                         StellarTokenSelectorCard(
                           network: widget.target.network,
                           usdc: usdc,
+                          asset: _selectedAsset,
+                          evidence: evidence,
                           accentColor: chain.accentColor,
                           onSelectUsdc: (v) {
                             if (usdc == v) return;
-                            setState(() { usdc = v; amount.clear(); _selectedPercentage = null; ack = false; problem = null; });
+                            setState(() {
+                              usdc = v;
+                              _selectedAsset = v ? pinnedUsdc(widget.target.network) : null;
+                              amount.clear();
+                              _selectedPercentage = null;
+                              ack = false;
+                              problem = null;
+                            });
+                          },
+                          onSelectAsset: (next) {
+                            if (_selectedAsset == next) return;
+                            setState(() {
+                              _selectedAsset = next;
+                              usdc = next == pinnedUsdc(widget.target.network);
+                              amount.clear();
+                              _selectedPercentage = null;
+                              ack = false;
+                              problem = null;
+                            });
                           },
                         ),
                         const SizedBox(height: 24),
@@ -338,6 +366,7 @@ class _SendState extends State<StellarSendScreen> {
                           evidence: evidence,
                           network: widget.target.network,
                           usdc: usdc,
+                          asset: _selectedAsset,
                           loading: loadingEvidence,
                           selectedPercentage: _selectedPercentage,
                           accentColor: chain.accentColor,

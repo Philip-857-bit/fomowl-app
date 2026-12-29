@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../models/stellar/account.dart';
 import '../../../../models/stellar/network.dart';
+import '../../../../models/stellar/values.dart';
 import '../../../../services/stellar/account/stellar_activation.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
+import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
 import '../../../../theme/app_chain_theme.dart';
 import '../../../../widgets/token_icon.dart';
 import '../../widgets/receive/address_display_card.dart';
@@ -17,13 +20,14 @@ import '../widgets/stellar_ltr_text.dart';
 import 'stellar_receive_view_model.dart';
 
 /// Matches Owllet's `ReceiveTokenScreen` layout verbatim, with an inline
-/// XLM / USDC selector and clean plain-language banners only when needed.
+/// XLM / USDC / EURC / PYUSD / held-asset selector and plain-language banners.
 class StellarReceiveContent extends StatefulWidget {
   final ReceiveTarget target;
   final bool Function()? current;
   final DepositEvidence? evidence;
   final bool checked, busy;
   final bool initialUsdc;
+  final IssuedAsset? initialAsset;
   final VoidCallback onRefresh, onCopy;
   final ValueChanged<Rect> onShare;
 
@@ -38,6 +42,7 @@ class StellarReceiveContent extends StatefulWidget {
     required this.onCopy,
     required this.onShare,
     this.initialUsdc = false,
+    this.initialAsset,
   });
 
   @override
@@ -45,24 +50,50 @@ class StellarReceiveContent extends StatefulWidget {
 }
 
 class _StellarReceiveContentState extends State<StellarReceiveContent> {
-  late bool _selectedUsdc;
+  IssuedAsset? _selectedAsset;
+
+  IssuedAsset? _initialFor(StellarReceiveContent w) =>
+      w.initialAsset ?? (w.initialUsdc ? pinnedUsdc(w.target.network) : null);
 
   @override
   void initState() {
     super.initState();
-    _selectedUsdc = widget.initialUsdc;
+    _selectedAsset = _initialFor(widget);
   }
 
   @override
   void didUpdateWidget(covariant StellarReceiveContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialUsdc != widget.initialUsdc) {
-      _selectedUsdc = widget.initialUsdc;
+    if (oldWidget.initialUsdc != widget.initialUsdc ||
+        oldWidget.initialAsset != widget.initialAsset) {
+      _selectedAsset = _initialFor(widget);
     }
   }
 
+  List<({IssuedAsset? asset, String name})> _choices() {
+    final seen = <IssuedAsset>{};
+    final items = <({IssuedAsset? asset, String name})>[
+      (asset: null, name: 'Stellar'),
+    ];
+    for (final m in curatedStellarAssets(widget.target.network)) {
+      seen.add(m.asset);
+      items.add((asset: m.asset, name: m.displayName));
+    }
+    final acct = widget.evidence?.account;
+    if (acct is ActiveStellarAccount) {
+      for (final b in acct.balances) {
+        final asset = b.asset;
+        if (asset is IssuedAsset && seen.add(asset)) {
+          items.add((asset: asset, name: asset.code));
+        }
+      }
+    }
+    return items;
+  }
+
   Future<void> _pickAsset(String netName, Color accentColor) async {
-    final choice = await showModalBottomSheet<bool>(
+    final choices = _choices();
+    final picked = await showModalBottomSheet<({IssuedAsset? asset})>(
       context: context,
       backgroundColor: AppColors.cardDark,
       shape: const RoundedRectangleBorder(
@@ -85,31 +116,28 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                 ),
               ),
               const SizedBox(height: 12),
-              _AssetOption(
-                symbol: 'XLM',
-                name: 'Stellar',
-                network: netName,
-                selected: !_selectedUsdc,
-                accentColor: accentColor,
-                onTap: () => Navigator.pop(sheet, false),
-              ),
-              const SizedBox(height: 8),
-              _AssetOption(
-                symbol: 'USDC',
-                name: 'USD Coin',
-                network: netName,
-                badgeAsset: 'assets/images/chains/stellar.svg',
-                selected: _selectedUsdc,
-                accentColor: accentColor,
-                onTap: () => Navigator.pop(sheet, true),
-              ),
+              for (final item in choices)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _AssetOption(
+                    symbol: item.asset?.code ?? 'XLM',
+                    name: item.name,
+                    network: netName,
+                    badgeAsset: item.asset == null
+                        ? null
+                        : 'assets/images/chains/stellar.svg',
+                    selected: _selectedAsset == item.asset,
+                    accentColor: accentColor,
+                    onTap: () => Navigator.pop(sheet, (asset: item.asset)),
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
-    if (choice != null && mounted && choice != _selectedUsdc) {
-      setState(() => _selectedUsdc = choice);
+    if (picked != null && mounted && picked.asset != _selectedAsset) {
+      setState(() => _selectedAsset = picked.asset);
     }
   }
 
@@ -125,18 +153,24 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
       context,
       target.network.networkKey,
     );
-    final setup = setupPreview(target, evidence, now);
-    final removal = widget.current == null
+    final selected = _selectedAsset;
+    final symbol = selected?.code ?? 'XLM';
+    final setup = selected == null
         ? null
-        : removalPreview(target, evidence, now);
+        : setupPreview(target, evidence, now, asset: selected);
+    final removal = selected == null || widget.current == null
+        ? null
+        : removalPreview(target, evidence, now, asset: selected);
     final netName = target.network == StellarNetwork.testnet
         ? 'Stellar ${l.stellarTestnet}'
         : 'Stellar';
-    final bannerMessage = _selectedUsdc && !model.usdc
+    final readyForSelected =
+        selected == null || setup?.state == SetupState.ready;
+    final bannerMessage = selected != null && !readyForSelected
         ? switch (setup?.state) {
-            SetupState.pending => l.stellarPending,
-            SetupState.full => l.stellarFull,
-            _ => l.stellarBlocked,
+            SetupState.pending => 'Waiting for $symbol approval.',
+            SetupState.full => '$symbol balance limit reached.',
+            _ => 'Enable $symbol first before receiving $symbol at this address.',
           }
         : (widget.checked && model.activation == ActivationState.unactivated)
         ? l.stellarFirst
@@ -162,10 +196,7 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
               GestureDetector(
                 onTap: () => _pickAsset(netName, chain.accentColor),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 14,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
                     color: AppColors.cardDark,
                     borderRadius: BorderRadius.circular(18),
@@ -176,15 +207,15 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                   child: Row(
                     children: [
                       TokenIcon(
-                        tokenSymbol: _selectedUsdc ? 'USDC' : 'XLM',
+                        tokenSymbol: symbol,
                         size: 38,
-                        customChainBadgeAsset: _selectedUsdc
+                        customChainBadgeAsset: selected != null
                             ? 'assets/images/chains/stellar.svg'
                             : null,
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        _selectedUsdc ? 'USDC' : 'XLM',
+                        symbol,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
@@ -273,26 +304,15 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                   alignment: WrapAlignment.center,
                   spacing: 6,
                   children: [
-                    Text(
-                      '${l.stellarMinimum}:',
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        color: Colors.white60,
-                      ),
-                    ),
+                    Text('${l.stellarMinimum}:', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white60)),
                     StellarLtrText(
                       stellarAmount(minimum, l.transactionUnavailable),
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                      style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
                   ],
                 ),
               ],
-              if (widget.checked &&
-                  model.activation == ActivationState.activationUnknown) ...[
+              if (widget.checked && model.activation == ActivationState.activationUnknown) ...[
                 const SizedBox(height: 16),
                 ReceiveWarningBanner(
                   message: l.stellarUnknown,
@@ -304,29 +324,12 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                 TextButton.icon(
                   onPressed: widget.busy ? null : widget.onRefresh,
                   icon: widget.busy
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          Icons.refresh_rounded,
-                          size: 16,
-                          color: chain.accentColor,
-                        ),
-                  label: Text(
-                    l.stellarCheck,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Icon(Icons.refresh_rounded, size: 16, color: chain.accentColor),
+                  label: Text(l.stellarCheck, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white70, fontWeight: FontWeight.w500)),
                 ),
               ],
-              if (_selectedUsdc &&
-                  setup?.state == SetupState.absent &&
-                  widget.current != null) ...[
+              if (selected != null && setup?.state == SetupState.absent && widget.current != null) ...[
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -334,49 +337,28 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.cardDark,
                       foregroundColor: Colors.white,
-                      side: BorderSide(
-                        color: chain.accentColor.withValues(alpha: 0.4),
-                      ),
+                      side: BorderSide(color: chain.accentColor.withValues(alpha: 0.4)),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () {
                       if (widget.current!()) {
-                        showUsdcSetup(context, target, evidence!, widget.current!);
+                        showStellarAssetSetup(context, target, evidence!, widget.current!, asset: selected);
                       }
                     },
-                    child: Text(
-                      l.stellarEnable,
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                    ),
+                    child: Text('Enable $symbol', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
-              if (_selectedUsdc &&
-                  removal != null &&
-                  removal.block == null &&
-                  widget.current != null) ...[
+              if (selected != null && removal != null && removal.block == null && widget.current != null) ...[
                 const SizedBox(height: 10),
                 TextButton(
                   onPressed: () {
                     if (widget.current!()) {
-                      showUsdcRemoval(
-                        context,
-                        target,
-                        evidence!,
-                        widget.current!,
-                      );
+                      showStellarAssetRemoval(context, target, evidence!, widget.current!, asset: selected);
                     }
                   },
-                  child: Text(
-                    'Disable USDC',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white60,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  child: Text('Disable $symbol', style: GoogleFonts.outfit(color: Colors.white60, fontWeight: FontWeight.w500)),
                 ),
               ],
             ],
@@ -388,9 +370,7 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
 }
 
 class _AssetOption extends StatelessWidget {
-  final String symbol;
-  final String name;
-  final String network;
+  final String symbol, name, network;
   final String? badgeAsset;
   final bool selected;
   final Color accentColor;
@@ -407,51 +387,31 @@ class _AssetOption extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: selected ? 0.08 : 0.03),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white.withValues(alpha: selected ? 0.08 : 0.03),
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              TokenIcon(
-                tokenSymbol: symbol,
-                size: 34,
-                customChainBadgeAsset: badgeAsset,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            TokenIcon(tokenSymbol: symbol, size: 34, customChainBadgeAsset: badgeAsset),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(symbol, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text('$name · $network', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12)),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      symbol,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      '$name · $network',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white60,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected)
-                Icon(Icons.check_circle_rounded, color: accentColor, size: 20),
-            ],
-          ),
+            ),
+            if (selected) Icon(Icons.check_circle_rounded, color: accentColor, size: 20),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

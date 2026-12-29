@@ -8,6 +8,19 @@ import 'stellar_activation.dart';
 import 'stellar_receive_service.dart';
 import 'stellar_reserves.dart';
 
+typedef StellarHeldAsset = ({
+  IssuedAsset asset,
+  String displayName,
+  String? coinGeckoId,
+  BigInt balanceStroops,
+  bool authorized,
+  bool verified,
+  bool clawbackEnabled,
+  double? priceUsd,
+  double? change24h,
+  double? valueUsd,
+});
+
 class StellarHomeSnapshot {
   final ReceiveTarget target;
   final DepositEvidence? evidence;
@@ -21,6 +34,7 @@ class StellarHomeSnapshot {
   final double? xlmChange24h;
   final double? usdcPriceUsd;
   final double? usdcChange24h;
+  final List<StellarHeldAsset> issuedAssets;
   final double? totalUsd;
   final bool unavailable;
   final DateTime fetchedAt;
@@ -38,6 +52,7 @@ class StellarHomeSnapshot {
     required this.xlmChange24h,
     required this.usdcPriceUsd,
     required this.usdcChange24h,
+    this.issuedAssets = const [],
     required this.totalUsd,
     required this.unavailable,
     required this.fetchedAt,
@@ -45,6 +60,13 @@ class StellarHomeSnapshot {
 
   double? get xlmValueUsd => _usdOf(xlmBalanceStroops, xlmPriceUsd);
   double? get usdcValueUsd => _usdOf(usdcBalanceStroops, usdcPriceUsd);
+
+  StellarHeldAsset? findIssued(IssuedAsset asset) {
+    for (final item in issuedAssets) {
+      if (item.asset == asset) return item;
+    }
+    return null;
+  }
 
   static double? _usdOf(BigInt? stroops, double? priceUsd) {
     if (stroops == null || priceUsd == null || !priceUsd.isFinite) return null;
@@ -69,31 +91,52 @@ class StellarHomeSnapshot {
     BigInt? usdcBalance;
     var hasUsdc = false;
     var usdcAuth = false;
+    final held = <StellarHeldAsset>[];
+    double? total;
+
+    final xlmQuote = quotes['stellar'];
+    final usdcQuote = quotes['usd-coin'];
+
     if (account is ActiveStellarAccount) {
       final nativeMatches = account.balances.where((b) => b.asset is NativeXlm);
       if (nativeMatches.length == 1) {
         xlmBalance = nativeMatches.single.balance;
       }
       final usdcAsset = pinnedUsdc(target.network);
-      final usdcMatches = account.balances.where((b) => b.asset == usdcAsset);
-      if (usdcMatches.length == 1) {
-        hasUsdc = true;
-        usdcBalance = usdcMatches.single.balance;
-        usdcAuth =
-            usdcMatches.single.trustline?.authorization ==
-            TrustlineAuthorization.authorized;
+      for (final b in account.balances) {
+        final asset = b.asset;
+        if (asset is! IssuedAsset) continue;
+        final meta = stellarAssetMeta(target.network, asset);
+        final quote = meta == null ? null : quotes[meta.coinGeckoId];
+        final val = _usdOf(b.balance, quote?.usd);
+        final auth = b.trustline?.authorization == TrustlineAuthorization.authorized;
+        if (asset == usdcAsset) {
+          hasUsdc = true;
+          usdcBalance = b.balance;
+          usdcAuth = auth;
+        }
+        held.add((
+          asset: asset,
+          displayName: meta?.displayName ?? asset.code,
+          coinGeckoId: meta?.coinGeckoId,
+          balanceStroops: b.balance,
+          authorized: auth,
+          verified: evidence?.assets.isVerified(asset) ?? false,
+          clawbackEnabled:
+              (meta?.clawbackEnabled ?? false) ||
+              (b.trustline?.clawbackEnabled ?? false),
+          priceUsd: quote?.usd,
+          change24h: quote?.change24h,
+          valueUsd: val,
+        ));
+        if (val != null) total = (total ?? 0.0) + val;
       }
     } else if (activation == ActivationState.unactivated) {
       xlmBalance = BigInt.zero;
     }
 
-    final xlmQuote = quotes['stellar'];
-    final usdcQuote = quotes['usd-coin'];
     final xlmUsd = _usdOf(xlmBalance, xlmQuote?.usd);
-    final usdcUsd = hasUsdc ? _usdOf(usdcBalance, usdcQuote?.usd) : null;
-    final totalUsd = (xlmUsd == null && usdcUsd == null)
-        ? null
-        : (xlmUsd ?? 0.0) + (usdcUsd ?? 0.0);
+    if (xlmUsd != null) total = (total ?? 0.0) + xlmUsd;
 
     return StellarHomeSnapshot(
       target: target,
@@ -108,7 +151,8 @@ class StellarHomeSnapshot {
       xlmChange24h: xlmQuote?.change24h,
       usdcPriceUsd: usdcQuote?.usd,
       usdcChange24h: usdcQuote?.change24h,
-      totalUsd: totalUsd,
+      issuedAssets: List<StellarHeldAsset>.unmodifiable(held),
+      totalUsd: total,
       unavailable:
           evidence == null || activation == ActivationState.activationUnknown,
       fetchedAt: now,
@@ -137,8 +181,12 @@ class StellarHomeBalanceService {
   Future<StellarHomeSnapshot?> loadTarget(ReceiveTarget target) async {
     if (_disposed || !_receive.current(target, target.wallet)) return null;
     final evidenceFuture = _receive.check(target);
+    final quoteIds = <String>{
+      'stellar',
+      for (final m in curatedStellarAssets(target.network)) m.coinGeckoId,
+    }.toList();
     final quotesFuture = _prices
-        .getTokenPriceQuotes(const ['stellar', 'usd-coin'])
+        .getTokenPriceQuotes(quoteIds)
         .catchError((_) => <String, ({double usd, double? change24h})>{});
     final evidence = await evidenceFuture;
     final quotes = await quotesFuture;
@@ -153,10 +201,11 @@ class StellarHomeBalanceService {
 
   Future<List<double>> loadPriceHistory(
     bool isUsdc, {
+    String? coinGeckoId,
     String timeframe = '1D',
   }) async {
     if (_disposed) return const [];
-    final coinId = isUsdc ? 'usd-coin' : 'stellar';
+    final coinId = coinGeckoId ?? (isUsdc ? 'usd-coin' : 'stellar');
     try {
       return switch (timeframe) {
         '5M' => await _prices.getPriceHistoryRange(
@@ -177,10 +226,15 @@ class StellarHomeBalanceService {
     }
   }
 
-  Future<TokenMarketData?> loadMarketData(bool isUsdc) async {
+  Future<TokenMarketData?> loadMarketData(
+    bool isUsdc, {
+    String? coinGeckoId,
+  }) async {
     if (_disposed) return null;
     try {
-      return await _prices.getTokenMarketData(isUsdc ? 'usd-coin' : 'stellar');
+      return await _prices.getTokenMarketData(
+        coinGeckoId ?? (isUsdc ? 'usd-coin' : 'stellar'),
+      );
     } catch (_) {
       return null;
     }

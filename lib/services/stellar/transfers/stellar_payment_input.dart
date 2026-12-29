@@ -38,6 +38,7 @@ Future<StellarSummary> paymentInput({
   required StellarNetwork network,
   required String address,
   required bool usdc,
+  IssuedAsset? asset,
   required String amount,
   required StellarMemoType kind,
   required String memo,
@@ -49,7 +50,7 @@ Future<StellarSummary> paymentInput({
   return (
     operation: StellarOperation.payment,
     destination: destination,
-    asset: usdc ? pinnedUsdc(network) : StellarAsset.native,
+    asset: asset ?? (usdc ? pinnedUsdc(network) : StellarAsset.native),
     amountOrLimit: paymentUnits(amount),
     memo: paymentInputMemo(kind, memo),
   );

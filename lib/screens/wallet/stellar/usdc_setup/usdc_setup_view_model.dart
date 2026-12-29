@@ -1,4 +1,5 @@
 import '../../../../models/stellar/account.dart';
+import '../../../../models/stellar/values.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
 import '../../../../services/stellar/account/stellar_reserves.dart';
 import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
@@ -9,7 +10,10 @@ enum SetupState { absent, pending, full, ready }
 
 typedef SetupPreview = ({
   SetupState state,
+  String code,
+  String displayName,
   String issuer,
+  bool clawbackEnabled,
   BigInt? fee,
   BigInt? reserve,
   BigInt? shortfall,
@@ -18,21 +22,25 @@ typedef SetupPreview = ({
 SetupPreview? setupPreview(
   ReceiveTarget target,
   DepositEvidence? evidence,
-  DateTime now,
-) {
+  DateTime now, {
+  IssuedAsset? asset,
+}) {
   if (evidence == null) return null;
   final n = target.network;
   final a = evidence.account;
-  final asset = pinnedUsdc(n);
+  final targetAsset = asset ?? pinnedUsdc(n);
+  final meta = stellarAssetMeta(n, targetAsset);
+  final displayName = meta?.displayName ?? targetAsset.code;
+  final clawback = meta?.clawbackEnabled ?? false;
   if (a is! ActiveStellarAccount ||
       a.network != n ||
       a.accountId != target.address ||
       evidence.assets.network != n ||
-      !evidence.assets.isVerified(asset) ||
+      !evidence.assets.isVerified(targetAsset) ||
       !freshLedger(a.observedLedger, now, const Duration(seconds: 30))) {
     return null;
   }
-  final lines = a.balances.where((b) => b.asset == asset);
+  final lines = a.balances.where((b) => b.asset == targetAsset);
   if (lines.length > 1) return null;
   if (lines.isNotEmpty) {
     final line = lines.single;
@@ -45,7 +53,10 @@ SetupPreview? setupPreview(
         : SetupState.full;
     return (
       state: state,
-      issuer: asset.issuer,
+      code: targetAsset.code,
+      displayName: displayName,
+      issuer: targetAsset.issuer,
+      clawbackEnabled: clawback || line.trustline!.clawbackEnabled,
       fee: null,
       reserve: null,
       shortfall: null,
@@ -57,7 +68,7 @@ SetupPreview? setupPreview(
   if (quote == null) return null;
   final decision = StellarTrustlinePolicy(evidence.assets).change(
     account: a,
-    asset: asset,
+    asset: targetAsset,
     add: true,
     ledger: ledger,
     maximumFee: quote.maximumFee,
@@ -69,7 +80,10 @@ SetupPreview? setupPreview(
   }
   return (
     state: SetupState.absent,
-    issuer: asset.issuer,
+    code: targetAsset.code,
+    displayName: displayName,
+    issuer: targetAsset.issuer,
+    clawbackEnabled: clawback,
     fee: quote.maximumFee,
     reserve: ledger.baseReserveStroops,
     shortfall: decision.shortfall,
@@ -77,7 +91,10 @@ SetupPreview? setupPreview(
 }
 
 typedef RemovalPreview = ({
+  String code,
+  String displayName,
   String issuer,
+  bool clawbackEnabled,
   BigInt fee,
   BigInt reclaimedReserve,
   BigInt? shortfall,
@@ -87,21 +104,25 @@ typedef RemovalPreview = ({
 RemovalPreview? removalPreview(
   ReceiveTarget target,
   DepositEvidence? evidence,
-  DateTime now,
-) {
+  DateTime now, {
+  IssuedAsset? asset,
+}) {
   if (evidence == null) return null;
   final n = target.network;
   final a = evidence.account;
-  final asset = pinnedUsdc(n);
+  final targetAsset = asset ?? pinnedUsdc(n);
+  final meta = stellarAssetMeta(n, targetAsset);
+  final displayName = meta?.displayName ?? targetAsset.code;
+  final clawback = meta?.clawbackEnabled ?? false;
   if (a is! ActiveStellarAccount ||
       a.network != n ||
       a.accountId != target.address ||
       evidence.assets.network != n ||
-      !evidence.assets.isVerified(asset) ||
+      !evidence.assets.isVerified(targetAsset) ||
       !freshLedger(a.observedLedger, now, const Duration(seconds: 30))) {
     return null;
   }
-  final lines = a.balances.where((b) => b.asset == asset);
+  final lines = a.balances.where((b) => b.asset == targetAsset);
   if (lines.length != 1) return null;
   final ledger = evidence.ledger;
   if (ledger == null || freshBaseReserve(n, ledger, now) == null) return null;
@@ -109,14 +130,17 @@ RemovalPreview? removalPreview(
   if (quote == null) return null;
   final decision = StellarTrustlinePolicy(evidence.assets).change(
     account: a,
-    asset: asset,
+    asset: targetAsset,
     add: false,
     ledger: ledger,
     maximumFee: quote.maximumFee,
     now: now,
   );
   return (
-    issuer: asset.issuer,
+    code: targetAsset.code,
+    displayName: displayName,
+    issuer: targetAsset.issuer,
+    clawbackEnabled: clawback || (lines.single.trustline?.clawbackEnabled ?? false),
     fee: quote.maximumFee,
     reclaimedReserve: ledger.baseReserveStroops,
     shortfall: decision.shortfall,

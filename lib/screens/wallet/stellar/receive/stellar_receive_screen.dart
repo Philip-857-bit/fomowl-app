@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../models/stellar/values.dart';
 import '../../../../services/blockchain_service.dart';
 import '../../../../services/stellar/account/stellar_activation.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
@@ -105,10 +106,12 @@ class _OptionsState extends State<StellarReceiveOptions> {
 class StellarReceiveScreen extends StatefulWidget {
   final ReceiveTarget target;
   final bool initialUsdc;
+  final IssuedAsset? initialAsset;
   const StellarReceiveScreen({
     super.key,
     required this.target,
     this.initialUsdc = false,
+    this.initialAsset,
   });
   @override
   State<StellarReceiveScreen> createState() => _ReceiveState();
@@ -205,6 +208,7 @@ class _ReceiveState extends State<StellarReceiveScreen> {
                   current: current,
                   checked: checked,
                   initialUsdc: widget.initialUsdc,
+                  initialAsset: widget.initialAsset,
                   busy: busy,
                   evidence: evidence,
                   onRefresh: refresh,

@@ -1,4 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fomowl_wallet/models/stellar/account.dart';
+import 'package:fomowl_wallet/models/stellar/values.dart';
+import 'package:fomowl_wallet/services/stellar/assets/stellar_asset_verification.dart';
+import 'package:fomowl_wallet/services/stellar/assets/stellar_pinned_assets.dart';
 import 'package:fomowl_wallet/services/stellar/assets/stellar_trustline_policy.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/usdc_setup/usdc_setup_view_model.dart';
 import '../account/reserve_samples.dart';
@@ -73,5 +77,58 @@ void main() {
     final short = preview(xlm: 300, balance: 0)!;
     expect(short.block, TrustlineBlock.insufficientXlm);
     expect(short.shortfall, BigInt.one);
+  });
+
+  test('EURC and 5-char PYUSD previews surface clawback risk accurately', () {
+    final eurc = pinnedEurc(target.network);
+    final pyusd = pinnedPyusd(target.network);
+    final multiAssets = StellarAssetVerification(
+      target.network,
+      [usdc, eurc, pyusd],
+      report: (_) {},
+    );
+    expect(multiAssets.isVerified(eurc), isTrue);
+    expect(multiAssets.isVerified(pyusd), isTrue);
+    expect(
+      multiAssets.isVerified(IssuedAsset('PYUSD', address)),
+      isFalse,
+    );
+    final base = ActiveStellarAccount(
+      target.network,
+      address,
+      observedLedger: observed(),
+      sequence: BigInt.one,
+      subentryCount: 0,
+      numSponsoring: 0,
+      numSponsored: 0,
+      balances: [
+        (
+          asset: StellarAsset.native,
+          balance: BigInt.from(1000),
+          buyingLiabilities: BigInt.zero,
+          sellingLiabilities: BigInt.zero,
+          trustline: null,
+        ),
+      ],
+      signers: const [],
+      thresholds: (masterWeight: 1, low: 1, medium: 1, high: 1),
+    );
+    final eurcPreview = setupPreview(
+      target,
+      (account: base, assets: multiAssets, ledger: params(100), stats: null),
+      now,
+      asset: eurc,
+    )!;
+    expect(eurcPreview.code, 'EURC');
+    expect(eurcPreview.clawbackEnabled, isFalse);
+
+    final pyusdPreview = setupPreview(
+      target,
+      (account: base, assets: multiAssets, ledger: params(100), stats: null),
+      now,
+      asset: pyusd,
+    )!;
+    expect(pyusdPreview.code, 'PYUSD');
+    expect(pyusdPreview.clawbackEnabled, isTrue);
   });
 }

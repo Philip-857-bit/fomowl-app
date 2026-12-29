@@ -4,19 +4,22 @@ import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../models/stellar/account.dart';
 import '../../../../models/stellar/network.dart';
+import '../../../../models/stellar/values.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
 import '../../../../services/stellar/account/stellar_reserves.dart';
 import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
 import '../../../../services/stellar/transfers/stellar_fee_policy.dart';
-import '../../../../widgets/token_icon.dart';
 import '../../widgets/send/amount_font_fit.dart';
 import '../widgets/stellar_ltr_text.dart';
+
+export 'stellar_token_selector_card.dart';
 
 /// Exact BigInt max spendable amount in stroops. Null when unknown or stale.
 BigInt? maxSendableStroops({
   required DepositEvidence? evidence,
   required StellarNetwork network,
   required bool usdc,
+  IssuedAsset? asset,
   required DateTime now,
 }) {
   final account = evidence?.account;
@@ -24,10 +27,10 @@ BigInt? maxSendableStroops({
     return null;
   }
   if (!freshLedger(account.observedLedger, now, const Duration(seconds: 30))) return null;
-  if (usdc) {
-    final asset = pinnedUsdc(network);
-    if (!evidence.assets.isVerified(asset)) return null;
-    final lines = account.balances.where((b) => b.asset == asset);
+  final issued = asset ?? (usdc ? pinnedUsdc(network) : null);
+  if (issued != null) {
+    if (!evidence.assets.isVerified(issued)) return null;
+    final lines = account.balances.where((b) => b.asset == issued);
     if (lines.length != 1) return null;
     return lines.single.trustline?.authorization == TrustlineAuthorization.authorized
         ? spendableAsset(lines.single) : null;
@@ -55,104 +58,6 @@ String formatEditableStroops(BigInt stroops) {
   return '${negative ? '-' : ''}$whole${fraction.isEmpty ? '' : '.$fraction'}';
 }
 
-/// Matches `SendTokenScreen`'s `ASSET` card (`#13161B`, `#2A333D`, radius 14).
-class StellarTokenSelectorCard extends StatelessWidget {
-  final StellarNetwork network;
-  final bool usdc;
-  final Color accentColor;
-  final ValueChanged<bool> onSelectUsdc;
-
-  const StellarTokenSelectorCard({
-    super.key,
-    required this.network,
-    required this.usdc,
-    this.accentColor = AppColors.accentRed,
-    required this.onSelectUsdc,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final symbol = usdc ? 'USDC' : 'XLM';
-    final netName = network == StellarNetwork.testnet
-        ? 'Stellar · ${l.stellarTestnet}'
-        : 'Stellar';
-    return GestureDetector(
-      onTap: () => _openPicker(context, l, netName),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFF13161B),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF2A333D)),
-        ),
-        child: Row(
-          children: [
-            TokenIcon(
-              tokenSymbol: symbol,
-              size: 38,
-              backgroundColor: AppColors.canvasDark,
-              customChainBadgeAsset: usdc ? 'assets/images/chains/stellar.svg' : null,
-            ),
-            const SizedBox(width: 12),
-            Text(
-              symbol,
-              style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '${l.networkLabel}: $netName',
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF94A3B8)),
-              ),
-            ),
-            const SizedBox(width: 6),
-            const Icon(Icons.arrow_forward_ios, size: 12, color: Color(0xFF94A3B8)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openPicker(BuildContext context, AppLocalizations l, String netName) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cardDark,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 48, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(99))),
-              const SizedBox(height: 16),
-              Text(l.selectTokenTitle, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
-              const SizedBox(height: 12),
-              for (final item in const [(false, 'XLM', 'Stellar'), (true, 'USDC', 'USD Coin')])
-                ListTile(
-                  leading: TokenIcon(
-                    tokenSymbol: item.$2,
-                    size: 38,
-                    backgroundColor: AppColors.canvasDark,
-                    customChainBadgeAsset: item.$1 ? 'assets/images/chains/stellar.svg' : null,
-                  ),
-                  title: Text(item.$3, style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: Colors.white)),
-                  subtitle: Text('${item.$2} · $netName', style: GoogleFonts.inter(fontSize: 12, color: Colors.white54)),
-                  trailing: usdc == item.$1 ? Icon(Icons.check_rounded, color: accentColor) : null,
-                  onTap: () { Navigator.pop(sheet); onSelectUsdc(item.$1); },
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Matches `SendTokenScreen`'s exact Amount box (`64px` height, `#13161B`,
 /// `#2A333D`, fitted font size) and `25% / 50% / 75% / 100%` row.
 class StellarSendBalanceBar extends StatelessWidget {
@@ -160,6 +65,7 @@ class StellarSendBalanceBar extends StatelessWidget {
   final DepositEvidence? evidence;
   final StellarNetwork network;
   final bool usdc;
+  final IssuedAsset? asset;
   final bool loading;
   final int? selectedPercentage;
   final Color accentColor;
@@ -172,6 +78,7 @@ class StellarSendBalanceBar extends StatelessWidget {
     required this.evidence,
     required this.network,
     required this.usdc,
+    this.asset,
     required this.loading,
     this.selectedPercentage,
     this.accentColor = AppColors.accentRed,
@@ -183,16 +90,15 @@ class StellarSendBalanceBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final now = DateTime.now();
-    final max = maxSendableStroops(evidence: evidence, network: network, usdc: usdc, now: now);
-    final reserves = !usdc && evidence?.account is ActiveStellarAccount
+    final issued = asset ?? (usdc ? pinnedUsdc(network) : null);
+    final max = maxSendableStroops(evidence: evidence, network: network, usdc: usdc, asset: issued, now: now);
+    final reserves = issued == null && evidence?.account is ActiveStellarAccount
         ? StellarReserves.compute(evidence!.account, evidence?.ledger, now: now)
         : null;
-    final unit = usdc ? 'USDC' : 'XLM';
+    final unit = issued?.code ?? 'XLM';
     final availText = loading && max == null
         ? l.balanceSyncingStatus
-        : max == null
-        ? l.transactionUnavailable
-        : stellarAmount(max, l.transactionUnavailable, unit: unit);
+        : max == null ? l.transactionUnavailable : stellarAmount(max, l.transactionUnavailable, unit: unit);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,11 +127,7 @@ class StellarSendBalanceBar extends StatelessWidget {
         Container(
           height: 64,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF13161B),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF2A333D)),
-          ),
+          decoration: BoxDecoration(color: const Color(0xFF13161B), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF2A333D))),
           child: LayoutBuilder(
             builder: (context, constraints) => ValueListenableBuilder<TextEditingValue>(
               valueListenable: controller,
@@ -234,9 +136,7 @@ class StellarSendBalanceBar extends StatelessWidget {
                 final fontSize = fittedAmountFontSize(
                   amountText: value.text,
                   amountStyleFor: (size) => GoogleFonts.inter(fontSize: size, fontWeight: FontWeight.w700),
-                  suffixText: unit,
-                  suffixStyle: suffixStyle,
-                  boxWidth: constraints.maxWidth,
+                  suffixText: unit, suffixStyle: suffixStyle, boxWidth: constraints.maxWidth,
                 );
                 return Center(
                   child: TextField(
@@ -245,11 +145,9 @@ class StellarSendBalanceBar extends StatelessWidget {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     style: GoogleFonts.inter(color: Colors.white, fontSize: fontSize, fontWeight: FontWeight.w700),
                     decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: '0',
+                      border: InputBorder.none, hintText: '0',
                       hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: fontSize, fontWeight: FontWeight.w700),
-                      suffixText: unit,
-                      suffixStyle: suffixStyle,
+                      suffixText: unit, suffixStyle: suffixStyle,
                     ),
                   ),
                 );
@@ -257,12 +155,9 @@ class StellarSendBalanceBar extends StatelessWidget {
             ),
           ),
         ),
-        if (!usdc && reserves != null) ...[
+        if (issued == null && reserves != null) ...[
           const SizedBox(height: 8),
-          Text(
-            '${l.stellarReserve}: ${stellarAmount(reserves.minimum, l.transactionUnavailable)}',
-            style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
-          ),
+          Text('${l.stellarReserve}: ${stellarAmount(reserves.minimum, l.transactionUnavailable)}', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12)),
         ],
         const SizedBox(height: 16),
         Row(
@@ -272,12 +167,10 @@ class StellarSendBalanceBar extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(right: pct == 100 ? 0 : 8),
                   child: OutlinedButton(
-                    onPressed: max == null || max <= BigInt.zero
-                        ? null
-                        : () {
-                            final amount = percentageSendableStroops(max: max, percentage: pct);
-                            if (amount != null) onSelectPercentage(formatEditableStroops(amount), pct);
-                          },
+                    onPressed: max == null || max <= BigInt.zero ? null : () {
+                      final amount = percentageSendableStroops(max: max, percentage: pct);
+                      if (amount != null) onSelectPercentage(formatEditableStroops(amount), pct);
+                    },
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 40),
                       foregroundColor: selectedPercentage == pct ? Colors.white : const Color(0xFF94A3B8),

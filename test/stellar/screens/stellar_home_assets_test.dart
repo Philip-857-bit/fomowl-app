@@ -3,11 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fomowl_wallet/l10n/app_localizations.dart';
 import 'package:fomowl_wallet/l10n/owllet_delegates.dart';
+import 'package:fomowl_wallet/models/stellar/account.dart';
 import 'package:fomowl_wallet/models/stellar/network.dart';
+import 'package:fomowl_wallet/models/stellar/values.dart';
 import 'package:fomowl_wallet/screens/transaction/transaction_processing_screen.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/home/stellar_home_assets_section.dart';
+import 'package:fomowl_wallet/screens/wallet/stellar/home/stellar_managed_assets_section.dart';
 import 'package:fomowl_wallet/services/stellar/account/stellar_activation.dart';
 import 'package:fomowl_wallet/services/stellar/account/stellar_home_balance_service.dart';
+import 'package:fomowl_wallet/services/stellar/assets/stellar_asset_verification.dart';
+import 'package:fomowl_wallet/services/stellar/assets/stellar_pinned_assets.dart';
 import 'package:fomowl_wallet/services/stellar/transfers/stellar_testnet_session.dart';
 import '../account/reserve_samples.dart';
 import '../transfers/send_gate_property_test.dart' show wallet, assets;
@@ -141,6 +146,94 @@ void main() {
     );
     expect(find.text(l.viewOnExplorer), findsOneWidget);
     expect(find.text(l.closeLabel), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('multi-asset snapshot renders EURC and PYUSD in Home and Token Management', (
+    tester,
+  ) async {
+    final eurc = pinnedEurc(target.network);
+    final pyusd = pinnedPyusd(target.network);
+    final usdc = pinnedUsdc(target.network);
+    final multiAssets = StellarAssetVerification(
+      target.network,
+      [usdc, eurc, pyusd],
+      report: (_) {},
+    );
+    final account = ActiveStellarAccount(
+      target.network,
+      address,
+      observedLedger: observed(),
+      sequence: BigInt.one,
+      subentryCount: 2,
+      numSponsoring: 0,
+      numSponsored: 0,
+      balances: [
+        (
+          asset: StellarAsset.native,
+          balance: BigInt.from(100000000),
+          buyingLiabilities: BigInt.zero,
+          sellingLiabilities: BigInt.zero,
+          trustline: null,
+        ),
+        (
+          asset: eurc,
+          balance: BigInt.from(50000000),
+          buyingLiabilities: BigInt.zero,
+          sellingLiabilities: BigInt.zero,
+          trustline: (
+            limit: StellarNumbers.maxI64,
+            authorization: TrustlineAuthorization.authorized,
+            authRequired: false,
+            authRevocable: true,
+            clawbackEnabled: false,
+          ),
+        ),
+        (
+          asset: pyusd,
+          balance: BigInt.from(20000000),
+          buyingLiabilities: BigInt.zero,
+          sellingLiabilities: BigInt.zero,
+          trustline: (
+            limit: StellarNumbers.maxI64,
+            authorization: TrustlineAuthorization.authorized,
+            authRequired: false,
+            authRevocable: true,
+            clawbackEnabled: true,
+          ),
+        ),
+      ],
+      signers: const [],
+      thresholds: (masterWeight: 1, low: 1, medium: 1, high: 1),
+    );
+    final snapshot = StellarHomeSnapshot.fromEvidence(
+      target: target,
+      evidence: (account: account, assets: multiAssets, ledger: params(5000000), stats: null),
+      quotes: const {
+        'stellar': (usd: 0.4, change24h: 1.0),
+        'euro-coin': (usd: 1.1, change24h: 0.1),
+        'paypal-usd': (usd: 1.0, change24h: 0.0),
+      },
+      now: now,
+    );
+    expect(snapshot.issuedAssets.length, 2);
+    expect(snapshot.totalUsd, closeTo(4.0 + 5.5 + 2.0, 1e-9));
+    await tester.pumpWidget(
+      wrap(
+        Column(
+          children: [
+            StellarHomeAssetsSection(snapshot: snapshot),
+            StellarManagedAssetsSection(query: 'pyusd', initialSnapshot: snapshot),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('EURO COIN'), findsOneWidget);
+    expect(find.text('PAYPAL USD'), findsOneWidget);
+    expect(find.text('PayPal USD'), findsOneWidget);
+    expect(find.text('Clawback'), findsOneWidget);
+    expect(find.text('Euro Coin'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

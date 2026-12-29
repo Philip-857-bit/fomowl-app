@@ -18,6 +18,7 @@ import '../../utils/toast_utils.dart';
 import '../../utils/token_visibility_utils.dart';
 import '../../utils/token_trust_utils.dart';
 import 'helpers/token_management_query_helper.dart';
+import 'stellar/home/stellar_managed_assets_section.dart';
 import 'widgets/token_management/contract_import_card.dart';
 import 'widgets/token_management/managed_token_tile.dart';
 import 'widgets/token_management/token_management_search_bar.dart';
@@ -919,8 +920,13 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
                         : ListView.builder(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             physics: const AlwaysScrollableScrollPhysics(),
-                            itemCount: displayTokens.length,
+                            itemCount: displayTokens.length + 1,
                             itemBuilder: (context, index) {
+                              if (index == displayTokens.length) {
+                                return StellarManagedAssetsSection(
+                                  query: _query,
+                                );
+                              }
                               final token = displayTokens[index];
                               final key = _tokenKey(token);
                               final isNative = _isNativeToken(token);
