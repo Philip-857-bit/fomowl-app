@@ -2233,4 +2233,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Estimated total';
+
+  @override
+  String get stellarNoMemo => 'No memo is needed for this address.';
+
+  @override
+  String get stellarCheck => 'Check deposit requirements';
+
+  @override
+  String get stellarFirst =>
+      'Your first deposit must be XLM. Use a sender that can create a Stellar account.';
+
+  @override
+  String get stellarMinimum => 'Minimum first deposit';
+
+  @override
+  String get stellarUnknown =>
+      'Account status unavailable. Check before depositing.';
+
+  @override
+  String get stellarReady => 'This account can receive USDC on Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'USDC deposits may fail or go uncredited. Check before sending USDC.';
+
+  @override
+  String get stellarTestnet => 'Testnet';
+
+  @override
+  String get stellarCopy => 'Copy';
+
+  @override
+  String get stellarShare => 'Share';
+
+  @override
+  String get stellarReserve => 'Required reserve';
+
+  @override
+  String get stellarSpendable => 'Available to send';
+
+  @override
+  String get stellarMemo => 'Memo';
+
+  @override
+  String get stellarAddress => 'Stellar address';
+
+  @override
+  String get stellarFee => 'Network fee';
+
+  @override
+  String get stellarSetup => 'Review USDC setup';
+
+  @override
+  String get stellarIssuer => 'Issuer';
+
+  @override
+  String get stellarLimit => 'Trustline limit';
+
+  @override
+  String get stellarShortfall => 'Additional XLM needed';
+
+  @override
+  String get stellarPending => 'Waiting for issuer authorization.';
+
+  @override
+  String get stellarFull => 'The USDC trustline has no remaining capacity.';
+
+  @override
+  String get stellarSetupInfo =>
+      'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.';
 }

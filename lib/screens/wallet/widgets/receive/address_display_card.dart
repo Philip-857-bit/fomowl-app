@@ -5,12 +5,16 @@ import '../../../../constants/app_colors.dart';
 
 class AddressDisplayCard extends StatelessWidget {
   final String value;
+  final Widget? addressContent;
+  final String? copyLabel;
   final bool isInterTransfer;
   final VoidCallback onCopy;
 
   const AddressDisplayCard({
     super.key,
     required this.value,
+    this.addressContent,
+    this.copyLabel,
     required this.isInterTransfer,
     required this.onCopy,
   });
@@ -27,30 +31,36 @@ class AddressDisplayCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              value,
-              style: GoogleFonts.robotoMono(
-                fontSize: isInterTransfer ? 13 : 11,
-                color: Colors.white.withValues(alpha: 0.6),
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child:
+                addressContent ??
+                Text(
+                  value,
+                  style: GoogleFonts.robotoMono(
+                    fontSize: isInterTransfer ? 13 : 11,
+                    color: Colors.white.withValues(alpha: 0.6),
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
           ),
           const SizedBox(width: 12),
-          GestureDetector(
-            onTap: onCopy,
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.accentRed.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.copy,
-                color: AppColors.accentRed,
-                size: 18,
+          Semantics(
+            button: true,
+            label: copyLabel,
+            child: GestureDetector(
+              onTap: onCopy,
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.accentRed.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.copy,
+                  color: AppColors.accentRed,
+                  size: 18,
+                ),
               ),
             ),
           ),

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import '../l10n/owllet_delegates.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -363,12 +363,7 @@ class _OwlletAppState extends State<OwlletApp> with WidgetsBindingObserver {
             }
             return LanguageUtils.defaultLocale;
           },
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          localizationsDelegates: owlletDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             brightness: Brightness.dark,

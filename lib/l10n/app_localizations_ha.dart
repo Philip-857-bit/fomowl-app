@@ -2230,4 +2230,74 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Ƙiyasin jimilla';
+
+  @override
+  String get stellarNoMemo => 'Ba a buƙatar saƙon memo ga wannan adireshin.';
+
+  @override
+  String get stellarCheck => 'Duba sharuɗɗan ajiya';
+
+  @override
+  String get stellarFirst =>
+      'Ajiyar farko dole ta kasance XLM. Yi amfani da mai aikawa da zai iya ƙirƙirar asusun Stellar.';
+
+  @override
+  String get stellarMinimum => 'Mafi ƙarancin ajiyar farko';
+
+  @override
+  String get stellarUnknown =>
+      'Ba a san matsayin asusun ba. Bincika kafin ajiya.';
+
+  @override
+  String get stellarReady => 'Wannan asusun zai iya karɓar USDC a Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'Ajiyar USDC na iya gaza ko ta ƙi shiga asusu. Bincika kafin aikawa.';
+
+  @override
+  String get stellarTestnet => 'Cibiyar gwaji';
+
+  @override
+  String get stellarCopy => 'Kwafa';
+
+  @override
+  String get stellarShare => 'Raba';
+
+  @override
+  String get stellarReserve => 'Ajiyar da ake buƙata';
+
+  @override
+  String get stellarSpendable => 'Abin da za a iya aikawa';
+
+  @override
+  String get stellarMemo => 'Saƙon memo';
+
+  @override
+  String get stellarAddress => 'Adireshin Stellar';
+
+  @override
+  String get stellarFee => 'Kuɗin cibiyar';
+
+  @override
+  String get stellarSetup => 'Duba saitin USDC';
+
+  @override
+  String get stellarIssuer => 'Mai bayarwa';
+
+  @override
+  String get stellarLimit => 'Iyakar layin amana';
+
+  @override
+  String get stellarShortfall => 'Ƙarin XLM da ake buƙata';
+
+  @override
+  String get stellarPending => 'Ana jiran izinin mai bayarwa.';
+
+  @override
+  String get stellarFull => 'Layin amana na USDC ya cika.';
+
+  @override
+  String get stellarSetupInfo =>
+      'Layin amana yana ba asusun damar riƙe USDC. Ajiyar za ta zauna a asusunka muddin layin yana buɗe.';
 }

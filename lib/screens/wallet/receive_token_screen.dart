@@ -14,6 +14,7 @@ import '../../models/chain.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/toast_utils.dart';
 import 'widgets/send/send_header.dart';
+import 'stellar/receive/stellar_receive_screen.dart';
 import 'widgets/send/token_selector_card.dart';
 import 'widgets/receive/receive_warning_banner.dart';
 import 'widgets/receive/bitcoin_receive_format_selector.dart';
@@ -342,6 +343,7 @@ class _ReceiveTokenScreenState extends State<ReceiveTokenScreen> {
                   blockchain: blockchain,
                 ),
               ),
+              StellarReceiveOptions(blockchain.activeWalletAddress),
               const SizedBox(height: 24),
 
               if (blockchain.activeFamily == ChainFamily.bitcoin)

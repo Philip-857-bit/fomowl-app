@@ -2124,4 +2124,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => '预估总计';
+
+  @override
+  String get stellarNoMemo => '此地址无需填写备注。';
+
+  @override
+  String get stellarCheck => '查看充值要求';
+
+  @override
+  String get stellarFirst => '首次充值必须使用 XLM。请使用支持创建 Stellar 账户的发送服务。';
+
+  @override
+  String get stellarMinimum => '首次最低充值额';
+
+  @override
+  String get stellarUnknown => '无法获取账户状态，请在充值前确认。';
+
+  @override
+  String get stellarReady => '此账户可以通过 Stellar 接收 USDC。';
+
+  @override
+  String get stellarBlocked => 'USDC 充值可能失败或无法到账。发送前请确认。';
+
+  @override
+  String get stellarTestnet => '测试网';
+
+  @override
+  String get stellarCopy => '复制';
+
+  @override
+  String get stellarShare => '分享';
+
+  @override
+  String get stellarReserve => '所需储备金';
+
+  @override
+  String get stellarSpendable => '可发送余额';
+
+  @override
+  String get stellarMemo => '备注';
+
+  @override
+  String get stellarAddress => 'Stellar 地址';
+
+  @override
+  String get stellarFee => '网络费用';
+
+  @override
+  String get stellarSetup => '查看 USDC 设置';
+
+  @override
+  String get stellarIssuer => '发行方';
+
+  @override
+  String get stellarLimit => '信任线限额';
+
+  @override
+  String get stellarShortfall => '还需的 XLM';
+
+  @override
+  String get stellarPending => '等待发行方授权。';
+
+  @override
+  String get stellarFull => 'USDC 信任线已达到限额。';
+
+  @override
+  String get stellarSetupInfo => '信任线允许此账户持有 USDC。信任线开启期间，储备金将保留在账户中。';
 }

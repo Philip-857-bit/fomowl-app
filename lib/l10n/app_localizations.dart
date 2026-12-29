@@ -4159,6 +4159,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimated total'**
   String get transactionEstimatedTotal;
+
+  /// No description provided for @stellarNoMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'No memo is needed for this address.'**
+  String get stellarNoMemo;
+
+  /// No description provided for @stellarCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check deposit requirements'**
+  String get stellarCheck;
+
+  /// No description provided for @stellarFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first deposit must be XLM. Use a sender that can create a Stellar account.'**
+  String get stellarFirst;
+
+  /// No description provided for @stellarMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum first deposit'**
+  String get stellarMinimum;
+
+  /// No description provided for @stellarUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status unavailable. Check before depositing.'**
+  String get stellarUnknown;
+
+  /// No description provided for @stellarReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This account can receive USDC on Stellar.'**
+  String get stellarReady;
+
+  /// No description provided for @stellarBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'USDC deposits may fail or go uncredited. Check before sending USDC.'**
+  String get stellarBlocked;
+
+  /// No description provided for @stellarTestnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Testnet'**
+  String get stellarTestnet;
+
+  /// No description provided for @stellarCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get stellarCopy;
+
+  /// No description provided for @stellarShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get stellarShare;
+
+  /// No description provided for @stellarReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Required reserve'**
+  String get stellarReserve;
+
+  /// No description provided for @stellarSpendable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to send'**
+  String get stellarSpendable;
+
+  /// No description provided for @stellarMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo'**
+  String get stellarMemo;
+
+  /// No description provided for @stellarAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stellar address'**
+  String get stellarAddress;
+
+  /// No description provided for @stellarFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Network fee'**
+  String get stellarFee;
+
+  /// No description provided for @stellarSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Review USDC setup'**
+  String get stellarSetup;
+
+  /// No description provided for @stellarIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer'**
+  String get stellarIssuer;
+
+  /// No description provided for @stellarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Trustline limit'**
+  String get stellarLimit;
+
+  /// No description provided for @stellarShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional XLM needed'**
+  String get stellarShortfall;
+
+  /// No description provided for @stellarPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for issuer authorization.'**
+  String get stellarPending;
+
+  /// No description provided for @stellarFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The USDC trustline has no remaining capacity.'**
+  String get stellarFull;
+
+  /// No description provided for @stellarSetupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.'**
+  String get stellarSetupInfo;
 }
 
 class _AppLocalizationsDelegate
