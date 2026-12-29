@@ -4,9 +4,9 @@ These files are version-controlled copies of the Kiro spec `stellar-native-integ
 
 | File | Source | SHA-256 at copy |
 | --- | --- | --- |
-| `requirements.md` | `.kiro/specs/stellar-native-integration/requirements.md` (Revision 9) | `5c769aa1f5d228f8e2ea557e117aef9ebb1ede6618bd2b8caf937db498b390c0` |
+| `requirements.md` | `.kiro/specs/stellar-native-integration/requirements.md` (Revision 10) | `95e80bd26153eb44008c7c964fa7c46bd19369c5932a84375f510633d0d308c9` |
 | `design.md` | `.kiro/specs/stellar-native-integration/design.md` (design revision 7) | `91dd999e451b8590e97c6c5451a78e3b5497af537a421e377005da54b46e7511` |
-| `tasks.md` | `.kiro/specs/stellar-native-integration/tasks.md` | `bad26086c6fedf77bce10c8b0edd90677a80833684143e3d56d952a89abc6ef1` |
+| `tasks.md` | `.kiro/specs/stellar-native-integration/tasks.md` | `2f3e880b7aaa7430bc86181dec4a529d53d995380b12ec5564020c5963c673c6` |
 
 - Task checklist refreshed after independent review of core commit `0a81844` (tasks 4.1 through 4.5 and 4.23).
 - Copied: 2026-12-26 by Kiro, when completing the contract-freeze checkpoint (task 3), before any implementation.

@@ -46,11 +46,16 @@ function identityCases() {
         { kind: 'native', code: 'XLM', issuer: null, displayName: 'Stellar Lumens', decimals: 7, logoRef: 'xlm' },
         { kind: 'credit_alphanum4', code: 'USDC', issuer: counterfeit, displayName: 'USD Coin', decimals: 7, logoRef: 'usdc' },
       ],
+      // Verified_Asset needs both the Pinned_Issuer and gateway approval (glossary, R8.4, R8.5).
+      // The gateway lists only a counterfeit USDC, so no USDC is verified on this network.
       expected: {
-        verifiedUsdcIssuer: testnetIssuer,
         gatewayUsdcEntry: 'unverified',
         diagnostic: 'pinned_issuer_mismatch',
-        trustlineIssuerUsed: testnetIssuer,
+        pinnedUsdcVerified: false,
+        pinnedUsdcReason: 'pinned_issuer_not_approved_by_gateway',
+        onlyVerifiableUsdcIssuer: testnetIssuer,
+        addTrustlineDecision: 'block',
+        sendDecision: 'block',
       },
     },
     {

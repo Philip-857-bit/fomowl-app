@@ -9,6 +9,13 @@ class AppLocalizationsYo extends AppLocalizations {
   AppLocalizationsYo([String locale = 'yo']) : super(locale);
 
   @override
+  String get accountSearch => 'À ń wá àwọn àkọọ́lẹ̀ míì…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'A dá ìmúpadàbọ̀sípò dúró fún ìgbà díẹ̀. Àwọn àkọọ́lẹ̀ kan lè má hàn.';
+
+  @override
   String get appName => 'Owllet';
 
   @override

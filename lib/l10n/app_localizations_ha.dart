@@ -9,6 +9,13 @@ class AppLocalizationsHa extends AppLocalizations {
   AppLocalizationsHa([String locale = 'ha']) : super(locale);
 
   @override
+  String get accountSearch => 'Ana neman ƙarin asusu…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'An dakatar da dawo da asusu na ɗan lokaci. Wasu asusu na iya ɓacewa.';
+
+  @override
   String get appName => 'Owllet';
 
   @override

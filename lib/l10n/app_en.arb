@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "accountSearch": "Searching for additional accounts…",
+  "accountRecoveryPaused": "Account recovery paused. Some accounts may be missing.",
   "appName": "Owllet",
   "welcomeTitle": "Hi, Welcome Owlian",
   "welcomeSubtitle": "Create your secured wallet, back it up and jump right into the Owllet ecosystem",

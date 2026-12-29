@@ -6,7 +6,7 @@ This specification adds native Stellar support to the Owllet self-custody wallet
 
 This is the master requirements document. It is a planning artifact. No code, dependency, workflow, deployment, secret or live transaction is created or touched by this document.
 
-Current revision: 9 (2026-12-26). Revision 2 addressed the six findings in Codex's review, `fomowl_wallet/docs/stellar/requirements-review.md`; later revisions are listed in the revision history at the end of this document, which records every changed requirement.
+Current revision: 10 (2026-12-28). Revision 2 addressed the six findings in Codex's review, `fomowl_wallet/docs/stellar/requirements-review.md`; later revisions are listed in the revision history at the end of this document, which records every changed requirement.
 
 ### Ownership
 
@@ -457,11 +457,11 @@ Content from external sources was rephrased for compliance with licensing restri
 2. WHEN the user confirms the same Transaction_Intent more than once, THE Owllet_App SHALL reuse its Intent_ID and SHALL create at most one Signed_Envelope.
 3. WHEN a Signed_Envelope is ready, THE Owllet_App SHALL atomically persist the exact envelope bytes, expected Transaction_Hash, Intent_ID, Stellar_Network_Key, source, sequence number, Validity_Window and pending state in the Submission_Journal before the first network call for that envelope.
 4. IF persisting the Submission_Journal entry fails, THEN THE Owllet_App SHALL discard the Signed_Envelope without submitting it.
-5. WHILE a Submission_Journal entry for a source account is pending or in Unknown_Outcome and is not Envelope_Inert, THE Owllet_App SHALL hold the Source_Lock and SHALL block new transactions from that source account on that Stellar_Network.
+5. WHILE a Submission_Journal entry for a source account is pending, in Unknown_Outcome or rejected and is not Envelope_Inert, THE Owllet_App SHALL hold the Source_Lock and SHALL block new transactions from that source account on that Stellar_Network.
 6. THE Owllet_App SHALL retry submission only with the identical persisted envelope bytes, a bounded number of times defined in the Shared_Contract.
 7. THE Owllet_App SHALL never automatically sign a replacement transaction after a crash, timeout, missing hash, consumed sequence number, provider lag or missing history.
 8. IF a submission request times out, returns a transport error or returns a result that is not a Definitive_Rejection, THEN THE Owllet_App SHALL keep the entry in Unknown_Outcome.
-9. WHEN the Stellar_Gateway reports a Definitive_Rejection for the expected Transaction_Hash, classified with the entry's Uncertain_Relay history, THE Owllet_App SHALL mark the entry rejected and SHALL release the Source_Lock.
+9. WHEN the Stellar_Gateway reports a Definitive_Rejection for the expected Transaction_Hash, classified with the entry's Uncertain_Relay history, THE Owllet_App SHALL mark the entry rejected, SHALL keep the Source_Lock while the entry is not Envelope_Inert, and SHALL release the Source_Lock as soon as an observation proves the entry Envelope_Inert.
 10. WHEN a ledger observation shows the expected Transaction_Hash succeeded, THE Owllet_App SHALL mark the entry confirmed and SHALL release the Source_Lock.
 11. WHEN a ledger observation shows the expected Transaction_Hash was applied and failed, THE Owllet_App SHALL mark the entry failed, SHALL report that the fee was charged and SHALL release the Source_Lock.
 12. WHEN a single account observation reports a closed ledger whose close time is later than the entry's `maxTime` together with an account sequence number below the entry's sequence at that ledger, THE Owllet_App SHALL mark the entry expired and SHALL release the Source_Lock.
@@ -908,3 +908,11 @@ These changes came from Antigravity's conditional acceptance of Shared_Contract 
 | Current balances independent of history loading | R17.12, R19.26 (new) |
 | Ankr Stellar RPC as an optional secondary candidate, subject to existing-key compatibility and free-tier access | R20.17 (new); B24 extended |
 | Live verification gates separated from offline prerequisites | No criterion changed; B19, B22 and B24 now name the live functionality each one gates |
+
+### Revision 10 (2026-12-28): Source_Lock for rejected but executable entries
+
+R16.9 required releasing the Source_Lock on a Definitive_Rejection, while R16.35, the design's Source_Lock rule and Property 24 keep a rejected entry observed and the lock held until the entry is Envelope_Inert. Releasing the lock early would let a new transaction read the same sequence number while the rejected envelope could still be applied before its `maxTime`. Kiro's independent review of tasks 10.14–11.7 resolved this in favor of the design. The lock is held for at most the Validity_Window (300 seconds) plus one observation. No Shared_Contract change.
+
+| Source | Requirements changed |
+| --- | --- |
+| Rejected entries keep the Source_Lock until Envelope_Inert, aligned with R16.35 and Property 24 | R16.5, R16.9 |

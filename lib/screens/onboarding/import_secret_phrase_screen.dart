@@ -101,17 +101,11 @@ class _ImportSecretPhraseScreenState extends State<ImportSecretPhraseScreen> {
     });
 
     try {
-      // Import wallet from mnemonic and discover additional used accounts.
-      final imported = await _walletService.importWalletsFromMnemonic(
+      // Other used accounts are discovered in the background.
+      await _walletService.importWalletsFromMnemonic(
         phrase,
         walletName: walletName,
       );
-
-      if (imported.isNotEmpty && imported.first['discoveryPartial'] == 'true') {
-        ToastUtils.showInfo(
-          'Wallet restored. Account discovery was incomplete; retry when network data is available.',
-        );
-      }
 
       // Refresh blockchain cache independently so refresh failures do not fail import.
       if (mounted) {

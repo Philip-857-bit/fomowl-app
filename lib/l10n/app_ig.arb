@@ -1,5 +1,7 @@
 {
   "@@locale": "ig",
+  "accountSearch": "A na-achọ akaụntụ ndị ọzọ…",
+  "accountRecoveryPaused": "A kwụsịtụrụ iweghachi akaụntụ. Ụfọdụ akaụntụ nwere ike ghara ịpụta.",
   "appName": "Owllet",
   "welcomeTitle": "Nnọọ, I loola Owlian",
   "welcomeSubtitle": "Mepụta obere akpa gị echedoro, detuo ya ma banye n'ime usoro Owllet",

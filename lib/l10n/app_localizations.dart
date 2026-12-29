@@ -110,6 +110,18 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @accountSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for additional accounts…'**
+  String get accountSearch;
+
+  /// No description provided for @accountRecoveryPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Account recovery paused. Some accounts may be missing.'**
+  String get accountRecoveryPaused;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:

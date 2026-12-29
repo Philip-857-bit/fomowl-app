@@ -1,5 +1,7 @@
 {
   "@@locale": "fr",
+  "accountSearch": "Recherche d’autres comptes…",
+  "accountRecoveryPaused": "Récupération en pause. Certains comptes peuvent manquer.",
   "appName": "Owllet",
   "welcomeTitle": "Bonjour, Bienvenue Owlian",
   "welcomeSubtitle": "Créez votre portefeuille sécurisé, sauvegardez-le et plongez dans l'écosystème Owllet",

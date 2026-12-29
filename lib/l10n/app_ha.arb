@@ -1,5 +1,7 @@
 {
   "@@locale": "ha",
+  "accountSearch": "Ana neman ƙarin asusu…",
+  "accountRecoveryPaused": "An dakatar da dawo da asusu na ɗan lokaci. Wasu asusu na iya ɓacewa.",
   "appName": "Owllet",
   "welcomeTitle": "Sannu, Barka da zuwa Owlian",
   "welcomeSubtitle": "Ƙirƙiri walat ɗinka mai tsaro, yi ajiyar sa sannan ka fara amfani da tsarin Owllet",
