@@ -114,6 +114,7 @@ class StellarPublicStore {
   Future<void> admit(
     String wallet, {
     required Object generation,
+    bool Function()? stillValid,
     required int index,
     required String gAddress,
     required PolicyAdmissionRecord admission,
@@ -134,6 +135,9 @@ class StellarPublicStore {
       'policyStage': admission.policyStage,
     };
     _queue.check(wallet, generation);
+    if (stillValid?.call() == false) {
+      throw StateError('Stellar session changed');
+    }
     final saved = await prefs.setString(
       _key(wallet),
       jsonEncode({
@@ -148,6 +152,9 @@ class StellarPublicStore {
       throw StateError('Stellar metadata write failed');
     }
     _queue.check(wallet, generation);
+    if (stillValid?.call() == false) {
+      throw StateError('Stellar session changed');
+    }
   });
 
   /// Called inside the same queue as custody removal.

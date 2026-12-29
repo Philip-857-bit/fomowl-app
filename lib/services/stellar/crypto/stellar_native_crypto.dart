@@ -35,6 +35,23 @@ final class StellarNativeCrypto {
     );
   }
 
+  Future<void> verifyVault(
+    String address,
+    String encryptedVault,
+    Uint8List key,
+  ) async {
+    final signer = await vault.openStellarVault(
+      address: address,
+      encryptedVault: encryptedVault,
+      wrappingKey: key,
+    );
+    try {
+      await signer.lock();
+    } finally {
+      signer.dispose();
+    }
+  }
+
   /// Opens a single-purpose signer for exactly one authorized transaction.
   Future<SignedStellarDto> sign({
     required bool Function() authorizationStillValid,
