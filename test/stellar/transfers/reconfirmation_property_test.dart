@@ -1,3 +1,4 @@
+import 'package:fomowl_wallet/services/stellar/network/codecs/contract_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fomowl_wallet/models/stellar/account.dart';
 import 'package:fomowl_wallet/models/stellar/network.dart';
@@ -45,6 +46,19 @@ StellarReview sample(int mask) {
 }
 
 void main() {
+  test('intent IDs are distinct and satisfy the frozen submit schema', () {
+    final seen = <String>{};
+    for (var i = 0; i < 256; i++) {
+      final id = StellarIntentService.newId();
+      expect(seen.add(id), isTrue);
+      validateRequest('postSubmit', {
+        'intentId': id,
+        'walletAddress': '0x${'a' * 40}',
+        'expectedTransactionHash': 'b' * 64,
+        'envelopeXdr': 'AQ==',
+      });
+    }
+  });
   test(
     'Property 17: every combination of changed fields invalidates confirmation',
     () {

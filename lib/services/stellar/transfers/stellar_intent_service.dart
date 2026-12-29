@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 import '../../../models/stellar/account.dart';
 import '../../../models/stellar/transaction.dart';
@@ -64,7 +63,15 @@ bool needsReconfirmation(StellarReview a, StellarReview b) {
 class StellarIntentService {
   static String newId() {
     final random = Random.secure();
-    return base64UrlEncode(List.generate(24, (_) => random.nextInt(256)));
+    final bytes = List.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    String group(int start, int end) => bytes
+        .sublist(start, end)
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join();
+    return '${group(0, 4)}-${group(4, 6)}-${group(6, 8)}-'
+        '${group(8, 10)}-${group(10, 16)}';
   }
 
   /// Call only within SourceLock. Preserve the confirmed expiry across refreshes.
