@@ -36,6 +36,10 @@ class BridgeStepTx {
   final String? solanaTransferTo;
   final BigInt? solanaTransferAmount;
   final String? solanaTokenMint;
+  final String? stellarTo;
+  final String? stellarMemo;
+  final BigInt? stellarAmount;
+  final String? stellarAsset;
 
   const BridgeStepTx({
     required this.stepId,
@@ -52,11 +56,22 @@ class BridgeStepTx {
     this.solanaTransferTo,
     this.solanaTransferAmount,
     this.solanaTokenMint,
+    this.stellarTo,
+    this.stellarMemo,
+    this.stellarAmount,
+    this.stellarAsset,
   });
 
   bool get isSolana => instructionsJson != null;
   bool get isTron => tronTransactionJson != null;
   bool get isSolanaTransfer => solanaTransferTo != null;
+  bool get isStellarTransfer =>
+      stellarTo != null &&
+      stellarTo!.isNotEmpty &&
+      stellarMemo != null &&
+      stellarMemo!.isNotEmpty &&
+      stellarAmount != null &&
+      stellarAmount! > BigInt.zero;
 }
 
 /// Blockhash + resolved lookup tables needed to compile a Solana-origin step.
@@ -373,6 +388,11 @@ class BridgeService {
   /// 0x Cross Chain provider-specific id (999999999993).
   static const int tronBridgeChainId = 728126428;
 
+  /// Internal bridge identifier for Stellar pubnet.
+  static const int stellarBridgeChainId = 1480000000;
+
+  static const String stellarNativeCurrency = 'XLM';
+
   /// Relay represents native SOL with the system program address.
   static const String solanaNativeCurrency = '11111111111111111111111111111111';
 
@@ -405,6 +425,7 @@ class BridgeService {
     final useSameChainEvmSwap =
         isSameChain &&
         originChainId != tronBridgeChainId &&
+        originChainId != stellarBridgeChainId &&
         originChainId != relaySolanaChainId &&
         originChainId != 1399811149;
     final routeKind = isSameChain ? 'swap' : 'bridge';
@@ -1081,6 +1102,30 @@ class BridgeService {
               value: BigInt.zero,
               chainId: (data['chainId'] as num?)?.toInt() ?? tronBridgeChainId,
               tronTransactionJson: jsonEncode(data['transaction']),
+            ),
+          );
+          continue;
+        }
+
+        if (data['chainType']?.toString() == 'stellar-transfer') {
+          final to = data['to']?.toString().trim() ?? '';
+          final memo = data['memo']?.toString().trim() ?? '';
+          final amount = _parseBigInt(data['amount']);
+          if (to.isEmpty || memo.isEmpty || amount == null || amount <= BigInt.zero) {
+            continue;
+          }
+          parsed.add(
+            BridgeStepTx(
+              stepId: stepId,
+              description: description,
+              to: to,
+              data: '0x',
+              value: BigInt.zero,
+              chainId: (data['chainId'] as num?)?.toInt() ?? stellarBridgeChainId,
+              stellarTo: to,
+              stellarMemo: memo,
+              stellarAmount: amount,
+              stellarAsset: data['asset']?.toString(),
             ),
           );
           continue;

@@ -24,6 +24,7 @@ import '../../widgets/token_detail/token_info_table.dart';
 import '../history/stellar_history_screen.dart';
 import '../receive/stellar_receive_screen.dart';
 import '../send/stellar_send_screen.dart';
+import '../swap/stellar_swap_sheet.dart';
 import '../usdc_setup/usdc_setup_sheet.dart';
 import '../usdc_setup/usdc_setup_view_model.dart';
 import '../widgets/block_reason_banner.dart';
@@ -188,6 +189,10 @@ class _StellarAssetDetailScreenState extends State<StellarAssetDetailScreen> {
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => StellarSendScreen(target: widget.target, initialUsdc: widget.isUsdc, initialAsset: issued, initialEvidence: s?.evidence),
         )),
+      ),
+      TokenActionData(
+        icon: Icons.swap_horiz_rounded, label: 'Swap',
+        onTap: () => showStellarSwapSheet(context, target: widget.target, evidence: s?.evidence, current: _current, initialAsset: issued),
       ),
       TokenActionData(
         icon: Icons.history_rounded, label: l.history,
