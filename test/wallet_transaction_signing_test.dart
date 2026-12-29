@@ -9,9 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hex/hex.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
-import 'package:web3dart/crypto.dart' as web3_crypto;
-import 'package:eth_sig_util/eth_sig_util.dart';
+import 'package:web3dart/web3dart.dart' as web3_crypto;
 
 import 'package:fomowl_wallet/services/wallet_service.dart';
 import 'package:fomowl_wallet/services/storage_service.dart';
@@ -195,7 +195,8 @@ Future<String> _referenceTransaction(
       chainId: 1,
       fetchChainIdFromNetworkId: false,
     );
-    return '0x${maxFeePerGasWei == null ? '' : '02'}${HEX.encode(bytes)}';
+    // web3dart 3.x already prepends the EIP-2718 0x02 type byte for EIP-1559.
+    return '0x${HEX.encode(bytes)}';
   } finally {
     await client.dispose();
   }
@@ -272,16 +273,23 @@ void main() {
     },
   };
 
+  // Golden signatures captured from eth_sig_util 0.0.9 (TypedDataVersion.V4)
+  // before removing eth_sig_util (which pinned pointycastle ^3.0.1).
+  const expectedEip712Signatures = <String, String>{
+    'Order':
+        '0x886f8af699f8438c130150999afa56e4d52f5518cd9b361ba072b19844f842771af1be836cce2aa79d7b7605062a081a1d48f9b6f51eb018fb5f6050fab844891b',
+    'OrderCancellations':
+        '0x937d93f79bc3e0a67e47067f8dd702f3c6b8ac95e0ce0607046b395e8f0d2b6e5d3d58dc190b1987cd618d52419c6b457a502a1ce94ad42c2248aca7307a609e1b',
+    'PermitTransferFrom':
+        '0x4e1aebd31fff5a0c88549260b2fcf9fa83602ea0fc552e8d194282db897814320fb90bff1240fb7240d1ecd6788ed16efc36b0bb43918072e422fdfa3835b9d61b',
+  };
+
   for (final data in [cowOrder, cancellation, permit]) {
     test(
       'Rust EIP-712 matches legacy bytes for ${data['primaryType']}',
       () async {
         final json = jsonEncode(data);
-        final reference = EthSigUtil.signTypedData(
-          privateKey: _key,
-          jsonData: json,
-          version: TypedDataVersion.V4,
-        );
+        final reference = expectedEip712Signatures[data['primaryType']]!;
         final signature = await NativeCrypto.signTypedData(
           privateKeyHex: _key,
           jsonData: json,

@@ -1,3 +1,5 @@
+import 'blockchain/legacy_native_token.dart';
+import 'stellar/account/stellar_network_selection.dart';
 import 'blockchain/bitcoin_catalog.dart';
 import 'bitcoin/bitcoin_wallet_vault_service.dart';
 import 'bitcoin/bitcoin_wallet_service.dart';
@@ -34,6 +36,8 @@ import 'blockchain/network_address.dart';
 /// Manages active chain, custom chains, and all blockchain interactions.
 /// Now delegates core RPC and Price logic to specialized services.
 class BlockchainService extends ChangeNotifier {
+  final stellarSelection = StellarNetworkSelection();
+
   // Dependencies
   RpcService? _rpcService;
   TokenPriceService? _priceService;
@@ -182,6 +186,7 @@ class BlockchainService extends ChangeNotifier {
       .firstWhere((chain) => chain.networkKey == activeNetworkKey);
 
   String get activeNetworkName => switch (activeFamily) {
+    ChainFamily.stellar => 'Stellar',
     ChainFamily.bitcoin => _activeBitcoinChain.name,
     ChainFamily.solana => _activeSolanaChain.name,
     ChainFamily.tron => _activeTronChain.name,
@@ -189,6 +194,7 @@ class BlockchainService extends ChangeNotifier {
   };
 
   String get activeNetworkSymbol => switch (activeFamily) {
+    ChainFamily.stellar => 'XLM',
     ChainFamily.bitcoin => _activeBitcoinChain.symbol,
     ChainFamily.solana => _activeSolanaChain.symbol,
     ChainFamily.tron => _activeTronChain.symbol,
@@ -203,6 +209,7 @@ class BlockchainService extends ChangeNotifier {
   );
 
   String? get activeNetworkCoinGeckoId => switch (activeFamily) {
+    ChainFamily.stellar => 'stellar',
     ChainFamily.bitcoin => _activeBitcoinChain.coinGeckoId,
     ChainFamily.solana => _activeSolanaChain.coinGeckoId,
     ChainFamily.tron => _activeTronChain.coinGeckoId,
@@ -210,6 +217,7 @@ class BlockchainService extends ChangeNotifier {
   };
 
   String? get activeNetworkExplorerUrl => switch (activeFamily) {
+    ChainFamily.stellar => null,
     ChainFamily.bitcoin => _activeBitcoinChain.explorerUrl,
     ChainFamily.solana => _activeSolanaChain.explorerUrl,
     ChainFamily.tron => _activeTronChain.explorerUrl,
@@ -217,6 +225,7 @@ class BlockchainService extends ChangeNotifier {
   };
 
   String? get activeNetworkLogoUrl => switch (activeFamily) {
+    ChainFamily.stellar => null,
     ChainFamily.bitcoin => _activeBitcoinChain.logoUrl,
     ChainFamily.solana => _activeSolanaChain.logoUrl,
     ChainFamily.tron => _activeTronChain.logoUrl,
@@ -329,7 +338,8 @@ class BlockchainService extends ChangeNotifier {
       (key == 'bitcoin:mainnet' ||
           key == 'bitcoin:testnet4' && _bitcoinTestnetEnabled);
   bool _familyAvailable(ChainFamily family) =>
-      family != ChainFamily.bitcoin || _bitcoinAvailable;
+      family != ChainFamily.stellar &&
+      (family != ChainFamily.bitcoin || _bitcoinAvailable);
 
   bool _ensureActiveNetworkSupportedByWallet() {
     if (_activeWalletSupportedFamilies.contains(activeFamily) &&
@@ -372,6 +382,8 @@ class BlockchainService extends ChangeNotifier {
   bool _activateDefaultNetworkForFamily(ChainFamily family) {
     final before = activeNetworkKey;
     switch (family) {
+      case ChainFamily.stellar:
+        return false;
       case ChainFamily.bitcoin:
         if (!_bitcoinAvailable) return false;
         _activeNetworkKeyOverride = NetworkKey.bitcoin('mainnet');
@@ -494,6 +506,8 @@ class BlockchainService extends ChangeNotifier {
     int evmFallbackChainId,
   ) {
     switch (NetworkKey.familyOf(networkKey)) {
+      case ChainFamily.stellar:
+        throw UnsupportedError('Use the Stellar wallet flow');
       case ChainFamily.bitcoin:
         return BitcoinLegacyUiIds.forNetworkKey(networkKey);
       case ChainFamily.solana:
@@ -538,62 +552,6 @@ class BlockchainService extends ChangeNotifier {
     );
     if (hasNative) return tokens;
     return [nativeToken, ...tokens];
-  }
-
-  Token _nativeTokenForNetwork(
-    int chainId,
-    String networkKey, {
-    double balance = 0.0,
-  }) {
-    final family = NetworkKey.familyOf(networkKey);
-    if (family == ChainFamily.solana) {
-      return Token(
-        symbol: 'SOL',
-        name: 'Solana',
-        balance: balance,
-        valueUsd: 0.0,
-        changePercent24h: 0.0,
-        decimals: 9,
-        imageUrl: BlockchainCatalog.iconUrlForSymbol('SOL'),
-        coinGeckoId: 'solana',
-        isCertified: true,
-        networkKey: networkKey,
-        tokenStandard: TokenStandard.native,
-      );
-    }
-    if (family == ChainFamily.tron) {
-      return Token(
-        symbol: 'TRX',
-        name: 'Tron',
-        balance: balance,
-        valueUsd: 0.0,
-        changePercent24h: 0.0,
-        decimals: 6,
-        imageUrl: BlockchainCatalog.iconUrlForSymbol('TRX'),
-        coinGeckoId: 'tron',
-        isCertified: true,
-        networkKey: networkKey,
-        tokenStandard: TokenStandard.native,
-      );
-    }
-    final chain = allChains.firstWhere(
-      (candidate) => candidate.chainId == chainId,
-      orElse: () => _activeChain,
-    );
-    return Token(
-      symbol: chain.symbol,
-      name: chain.name,
-      balance: balance,
-      valueUsd: 0.0,
-      changePercent24h: 0.0,
-      decimals: 18,
-      imageUrl:
-          chain.logoUrl ?? BlockchainCatalog.iconUrlForSymbol(chain.symbol),
-      coinGeckoId: chain.coinGeckoId,
-      isCertified: true,
-      networkKey: NetworkKey.evm(chain.chainId),
-      tokenStandard: TokenStandard.native,
-    );
   }
 
   List<Token> get tokens {
@@ -653,7 +611,7 @@ class BlockchainService extends ChangeNotifier {
       return false;
     }
     switch (NetworkKey.familyOf(networkKey)) {
-      case ChainFamily.bitcoin:
+      case ChainFamily.bitcoin || ChainFamily.stellar:
         return true;
       case ChainFamily.evm:
         return !RegExp(r'^0x[a-fA-F0-9]{40}$').hasMatch(address);
@@ -668,8 +626,8 @@ class BlockchainService extends ChangeNotifier {
   }) {
     if (isNative) return TokenStandard.native;
     return switch (activeFamily) {
-      ChainFamily.bitcoin => throw UnsupportedError(
-        'Bitcoin is unavailable for this operation.',
+      ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+        'This network is unavailable for this operation.',
       ),
       ChainFamily.solana => TokenStandard.spl,
       ChainFamily.tron => TokenStandard.trc20,
@@ -695,6 +653,7 @@ class BlockchainService extends ChangeNotifier {
       valueUsd: 0.0,
       changePercent24h: 0.0,
       decimals: switch (activeFamily) {
+        ChainFamily.stellar => 7,
         ChainFamily.bitcoin => 8,
         ChainFamily.solana => 9,
         ChainFamily.tron => 6,
@@ -932,7 +891,9 @@ class BlockchainService extends ChangeNotifier {
       if (jsonStr != null) {
         final list = jsonDecode(jsonStr) as List;
         _customChains = list
-            .map((e) => EvmChain.fromJson(e as Map<String, dynamic>))
+            .whereType<Map<String, dynamic>>()
+            .where(EvmChain.isEvmEntry)
+            .map(EvmChain.fromJson)
             .map(_normalizeCustomChain)
             .toList();
       } else {
@@ -974,10 +935,11 @@ class BlockchainService extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final networkKey = prefs.getString(_keyActiveNetworkKey);
-      final family = NetworkKey.familyOf(networkKey);
+      final family = NetworkKey.tryFamilyOf(networkKey);
       // Load preference before deciding whether a saved Bitcoin choice is valid.
       final saved = await _storageService.getEnabledChainFamilies();
       _enabledFamilies = saved ?? {ChainFamily.evm};
+      if (family == null || family == ChainFamily.stellar) return;
       if (family == ChainFamily.bitcoin) {
         _activeNetworkKeyOverride = '';
         if ((networkKey == 'bitcoin:mainnet' ||
@@ -1062,7 +1024,8 @@ class BlockchainService extends ChangeNotifier {
   }
 
   void setActiveNetworkKey(String networkKey) {
-    final family = NetworkKey.familyOf(networkKey);
+    final family = NetworkKey.tryFamilyOf(networkKey);
+    if (family == null || family == ChainFamily.stellar) return;
     if (family == ChainFamily.bitcoin) {
       if (!isBitcoinNetworkAvailable(networkKey) ||
           !_activeWalletSupportedFamilies.contains(ChainFamily.bitcoin)) {
@@ -1132,8 +1095,9 @@ class BlockchainService extends ChangeNotifier {
   }
 
   Future<void> setEnabledFamilies(Set<ChainFamily> families) async {
-    if (families.isEmpty) return;
-    _enabledFamilies = Set.of(families);
+    final legacy = families.difference({ChainFamily.stellar});
+    if (legacy.isEmpty) return;
+    _enabledFamilies = legacy;
     if (!_enabledFamilies.contains(ChainFamily.bitcoin) &&
         _pendingBitcoinNetworkKey != null) {
       _clearPendingBitcoinNetwork();
@@ -1144,6 +1108,7 @@ class BlockchainService extends ChangeNotifier {
     if (!_enabledFamilies.contains(activeFamily)) {
       final firstFamily = _enabledFamilies.first;
       final defaultKey = switch (firstFamily) {
+        ChainFamily.stellar => NetworkKey.stellar('pubnet'),
         ChainFamily.bitcoin => NetworkKey.bitcoin('mainnet'),
         ChainFamily.solana => NetworkKey.solana('mainnet-beta'),
         ChainFamily.tron => NetworkKey.tron('mainnet'),
@@ -2213,7 +2178,9 @@ class BlockchainService extends ChangeNotifier {
       // Balance discovery is useful on its own. Publish it before optional
       // metadata and price enrichment so a slow/free-tier provider cannot
       // keep the wallet row spinner active.
-      final fallbackNativeToken = _nativeTokenForNetwork(
+      final fallbackNativeToken = legacyNativeToken(
+        allChains,
+        _activeChain,
         requestedChainId,
         effectiveNetworkKey,
       );
@@ -2289,7 +2256,9 @@ class BlockchainService extends ChangeNotifier {
         }
         if (applyGuard?.call() == false) return previousTokens;
       }
-      final nativeTokenWithBalance = _nativeTokenForNetwork(
+      final nativeTokenWithBalance = legacyNativeToken(
+        allChains,
+        _activeChain,
         requestedChainId,
         effectiveNetworkKey,
         balance: resolvedFallbackNativeBalance,
@@ -2983,14 +2952,22 @@ class BlockchainService extends ChangeNotifier {
           _asTrimmedString(data['networkKey']) ??
           NetworkKey.evm(_toInt(data['chainId']) ?? _activeChain.chainId);
 
-      final tokens = list.map((entry) {
-        final e = _asMap(entry) ?? const <String, dynamic>{};
+      if (!NetworkKey.isLegacyEntry(data, fallback: payloadNetworkKey)) {
+        return null;
+      }
+      final entries = list.map(_asMap).whereType<Map<String, dynamic>>();
+      final tokens = entries.where((e) {
+        return NetworkKey.isLegacyEntry(e, fallback: payloadNetworkKey);
+      }).map((e) {
         final contractAddress = _asTrimmedString(e['contractAddress']);
         final entryNetworkKey =
             _asTrimmedString(e['networkKey']) ?? payloadNetworkKey;
         final isActiveNativeToken =
             contractAddress == null && entryNetworkKey == activeNetworkKey;
         final defaultStandard = switch (NetworkKey.familyOf(entryNetworkKey)) {
+          ChainFamily.stellar => throw UnsupportedError(
+            'Use the Stellar wallet flow',
+          ),
           ChainFamily.bitcoin =>
             contractAddress == null
                 ? 'native'
@@ -3190,6 +3167,7 @@ class BlockchainService extends ChangeNotifier {
         if (chainId != null) {
           final tokens = (v as List)
               .whereType<Map>()
+              .where((e) => NetworkKey.isLegacyEntry(e))
               .map(
                 (e) => CustomTokenDefinition.fromJson(
                   Map<String, dynamic>.from(e),
@@ -3264,8 +3242,8 @@ class BlockchainService extends ChangeNotifier {
         : _networkKeyForTokenStorageChainId(chainId);
     final family = NetworkKey.familyOf(networkKey);
     final tokenStandard = switch (family) {
-      ChainFamily.bitcoin => throw UnsupportedError(
-        'Bitcoin is unavailable for this operation.',
+      ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+        'This network is unavailable for this operation.',
       ),
       ChainFamily.solana =>
         token.tokenStandard == TokenStandard.erc20
@@ -3699,6 +3677,7 @@ class BlockchainService extends ChangeNotifier {
 
       final parsedCustom = custom
           .whereType<Map<String, dynamic>>()
+          .where(EvmChain.isEvmEntry)
           .map(EvmChain.fromJson)
           .map(_normalizeCustomChain)
           .where((c) => c.isCustom)

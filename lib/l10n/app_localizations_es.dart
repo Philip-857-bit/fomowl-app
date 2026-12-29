@@ -9,6 +9,13 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get accountSearch => 'Buscando más cuentas…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'Recuperación en pausa. Es posible que falten cuentas.';
+
+  @override
   String get appName => 'Owllet';
 
   @override
@@ -2257,4 +2264,178 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Total estimado';
+
+  @override
+  String get stellarNoMemo => 'Esta dirección no necesita memo.';
+
+  @override
+  String get stellarCheck => 'Consultar requisitos de depósito';
+
+  @override
+  String get stellarFirst =>
+      'El primer depósito debe ser en XLM. Usa un servicio que pueda crear una cuenta de Stellar.';
+
+  @override
+  String get stellarMinimum => 'Depósito mínimo inicial';
+
+  @override
+  String get stellarUnknown =>
+      'Estado de la cuenta no disponible. Verifícalo antes de depositar.';
+
+  @override
+  String get stellarReady => 'Esta cuenta puede recibir USDC en Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'Los depósitos de USDC podrían fallar o no acreditarse. Verifica antes de enviar USDC.';
+
+  @override
+  String get stellarTestnet => 'Red de prueba';
+
+  @override
+  String get stellarCopy => 'Copiar';
+
+  @override
+  String get stellarShare => 'Compartir';
+
+  @override
+  String get stellarReserve => 'Reserva obligatoria';
+
+  @override
+  String get stellarSpendable => 'Disponible para enviar';
+
+  @override
+  String get stellarMemo => 'Memo';
+
+  @override
+  String get stellarAddress => 'Dirección de Stellar';
+
+  @override
+  String get stellarFee => 'Comisión de red';
+
+  @override
+  String get stellarSetup => 'Revisar configuración de USDC';
+
+  @override
+  String get stellarIssuer => 'Emisor';
+
+  @override
+  String get stellarLimit => 'Límite de la línea de confianza';
+
+  @override
+  String get stellarShortfall => 'XLM adicional necesario';
+
+  @override
+  String get stellarPending => 'Esperando autorización del emisor.';
+
+  @override
+  String get stellarFull => 'La línea de confianza de USDC está llena.';
+
+  @override
+  String get stellarSetupInfo =>
+      'Una línea de confianza permite mantener USDC. La reserva permanece en tu cuenta mientras la línea esté abierta.';
+
+  @override
+  String get stellarEnable => 'Activar USDC';
+
+  @override
+  String get stellarDelay =>
+      'La estimación de la comisión falta o está desactualizada. La confirmación puede tardar más.';
+
+  @override
+  String get stellarHigh => 'Acepto la comisión de red elevada.';
+
+  @override
+  String get stellarDuplicate =>
+      'Una transacción similar aún podría completarse. Consulta el historial antes de continuar.';
+
+  @override
+  String get stellarChanged => 'Los datos cambiaron. Revísalos de nuevo.';
+
+  @override
+  String get stellarSubmitted =>
+      'Guardada para su envío. Confirmación pendiente.';
+
+  @override
+  String get stellarCheckHistory =>
+      'Consulta el historial antes de volver a intentarlo.';
+
+  @override
+  String get stellarWithout => 'Sin memo';
+
+  @override
+  String get stellarPublic =>
+      'Los memos son públicos. Nunca escribas contraseñas ni frases de recuperación.';
+
+  @override
+  String get stellarMuxed =>
+      'Una dirección M incluye datos de enrutamiento. Quita el memo para continuar.';
+
+  @override
+  String get stellarAcknowledge =>
+      'Confirmé que el destinatario acepta pagos sin memo.';
+
+  @override
+  String get stellarActivation =>
+      'Este pago crea una cuenta de Stellar. El saldo mínimo queda bloqueado en la cuenta del destinatario.';
+
+  @override
+  String get stellarInvalid => 'Comprueba la dirección, el importe y el memo.';
+
+  @override
+  String get stellarMissingMemo => 'El destinatario requiere un memo.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'El destino no puede recibir este pago. Comprueba la cuenta y la línea de confianza.';
+
+  @override
+  String get stellarOlder => 'Transacciones anteriores';
+
+  @override
+  String get stellarLimited => 'Podrían faltar transacciones anteriores.';
+
+  @override
+  String get stellarJournal =>
+      'No se pueden leer los registros locales. Conserva la billetera y contacta con soporte antes de volver a enviar.';
+
+  @override
+  String get stellarReview =>
+      'Marcar como revisada y detener las comprobaciones automáticas';
+
+  @override
+  String get stellarUnresolved => 'Resultado sin resolver';
+
+  @override
+  String get stellarActivated => 'Activación de cuenta';
+
+  @override
+  String get stellarSequence => 'Número de secuencia';
+
+  @override
+  String get stellarRetryScan =>
+      'No se pudieron verificar algunas cuentas Stellar. Volveremos a intentarlo.';
+
+  @override
+  String get stellarLimitedScan =>
+      'No se pudo consultar el historial anterior de Stellar. Puedes añadir cuentas manualmente.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Las transacciones de Stellar pendientes pueden completarse después de borrar los registros locales. ¿Continuar?';
+
+  @override
+  String get stellarRejected => 'Rechazada';
+
+  @override
+  String get stellarExpired => 'Caducada';
+
+  @override
+  String get stellarSuperseded => 'Sustituida por otra transacción';
+
+  @override
+  String get stellarTrustline => 'Cambio de línea de confianza';
+
+  @override
+  String get stellarOperation => 'Operación';
 }

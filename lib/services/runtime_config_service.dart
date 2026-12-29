@@ -67,6 +67,9 @@ class RuntimePolicySnapshot {
     this.billsEnabled = true,
     this.shopEnabled = true,
     this.legacySystemEnabled = true,
+    this.stellarEnabled = false,
+    this.stellarTestnetEnabled = false,
+    this.stellarEmergencyShutdown = false,
     this.bitcoinEnabled = true,
     this.bitcoinTestnetEnabled = false,
     this.bitcoinRolloutStage = 'default',
@@ -97,6 +100,9 @@ class RuntimePolicySnapshot {
   final bool billsEnabled;
   final bool shopEnabled;
   final bool legacySystemEnabled;
+  final bool stellarEnabled;
+  final bool stellarTestnetEnabled;
+  final bool stellarEmergencyShutdown;
   final bool bitcoinEnabled;
   final bool bitcoinTestnetEnabled;
   final String bitcoinRolloutStage;
@@ -187,6 +193,9 @@ class RuntimePolicySnapshot {
       other.billsEnabled == billsEnabled &&
       other.shopEnabled == shopEnabled &&
       other.legacySystemEnabled == legacySystemEnabled &&
+      other.stellarEnabled == stellarEnabled &&
+      other.stellarTestnetEnabled == stellarTestnetEnabled &&
+      other.stellarEmergencyShutdown == stellarEmergencyShutdown &&
       other.bitcoinEnabled == bitcoinEnabled &&
       other.bitcoinTestnetEnabled == bitcoinTestnetEnabled &&
       other.bitcoinRolloutStage == bitcoinRolloutStage &&
@@ -219,6 +228,9 @@ class RuntimePolicySnapshot {
     billsEnabled,
     shopEnabled,
     legacySystemEnabled,
+    stellarEnabled,
+    stellarTestnetEnabled,
+    stellarEmergencyShutdown,
     bitcoinEnabled,
     bitcoinTestnetEnabled,
     bitcoinRolloutStage,
@@ -253,6 +265,9 @@ class RuntimePolicySnapshot {
         'billsEnabled': billsEnabled,
         'shopEnabled': shopEnabled,
         'legacySystemEnabled': legacySystemEnabled,
+        'stellarEnabled': stellarEnabled,
+        'stellarTestnetEnabled': stellarTestnetEnabled,
+        'stellarEmergencyShutdown': stellarEmergencyShutdown,
         'bitcoinEnabled': bitcoinEnabled,
         'bitcoinTestnetEnabled': bitcoinTestnetEnabled,
         'bitcoinRolloutStage': bitcoinRolloutStage,
@@ -304,6 +319,11 @@ class RuntimePolicySnapshot {
     }
 
     return RuntimePolicySnapshot(
+      stellarEnabled: features['stellarEnabled'] == true,
+      stellarTestnetEnabled: features['stellarTestnetEnabled'] == true,
+      stellarEmergencyShutdown:
+          features.containsKey('stellarEmergencyShutdown') &&
+          features['stellarEmergencyShutdown'] != false,
       bitcoinEnabled:
           features.containsKey('bitcoinEnabled') &&
               features['bitcoinEnabled'] != null
@@ -432,6 +452,13 @@ class RuntimeConfigService extends ChangeNotifier {
   bool _refreshFailed = false;
   Future<void>? _refreshFuture;
   DateTime? _lastRefreshedAt;
+  // Stellar checks its own freshness without extending the global cache TTL.
+  ({RuntimePolicySnapshot policy, DateTime checkedAt})? _stellarCache;
+  ({RuntimePolicySnapshot policy, DateTime checkedAt})? get stellarPolicy {
+    final live = _lastRefreshedAt;
+    return live == null ? _stellarCache : (policy: _snapshot, checkedAt: live);
+  }
+
   bool get hasPolicy => _hasPolicy;
   bool get refreshing => _refreshing;
   bool get refreshFailed => _refreshFailed;
@@ -474,11 +501,13 @@ class RuntimeConfigService extends ChangeNotifier {
       final persistedAt = DateTime.tryParse(
         decoded['persistedAt']?.toString() ?? '',
       )?.toUtc();
-      if (persistedAt == null ||
-          DateTime.now().toUtc().difference(persistedAt) > _persistTtl) {
+      if (persistedAt == null || _lastRefreshedAt != null) return;
+      final hydrated = RuntimePolicySnapshot.fromJson(decoded);
+      _stellarCache = (policy: hydrated, checkedAt: persistedAt);
+      if (DateTime.now().toUtc().difference(persistedAt) > _persistTtl) {
+        notifyListeners();
         return;
       }
-      final hydrated = RuntimePolicySnapshot.fromJson(decoded);
       final hydratedEtag = prefs.getString(_etagKey);
       final changed =
           !_hasPolicy || hydrated != _snapshot || hydratedEtag != _etag;

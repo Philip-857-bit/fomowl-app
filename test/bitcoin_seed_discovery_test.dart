@@ -50,13 +50,37 @@ class IndexDiscovery extends Fake implements BitcoinSeedDiscoveryApi {
   final calls = <int>[];
   final identities = <String>[];
   bool outage = false;
+  Future<void> Function()? onIndexThree;
   @override
   Future<bool> hasActivity(Uint8List seed, String identity, int index) async {
     expect(seed, hasLength(64));
     calls.add(index);
     identities.add(identity);
     if (outage) throw const BitcoinNetworkException(500);
+    if (index == 3) await onIndexThree?.call();
     return index == 3;
+  }
+}
+
+class InterruptedMigration extends WalletService {
+  InterruptedMigration(StorageService storage)
+    : super(
+        storageService: storage,
+        bitcoinDiscoveryEnabled: () => false,
+        seedAccountActivityChecker:
+            ({
+              required evmAddress,
+              required solanaAddress,
+              required tronAddress,
+              required derivationIndex,
+            }) async => derivationIndex == 1,
+      );
+
+  int attempts = 0;
+  @override
+  Future<void> migrateWalletVaults() async {
+    if (++attempts == 2) throw StateError('Interrupted after save');
+    await super.migrateWalletVaults();
   }
 }
 
@@ -68,6 +92,49 @@ void main() {
     WalletVaultService.unlock();
   });
   tearDown(WalletVaultService.lockAll);
+
+  test(
+    'parallel checkpoint updates preserve other groups and respect reset',
+    () async {
+      final storage = StorageService(secureStore: MemoryStore());
+      await Future.wait([
+        storage.setPendingSeedDiscovery('a', {'from': 1}),
+        storage.setPendingSeedDiscovery('b', {'from': 2}),
+      ]);
+      expect(
+        (await storage.getPendingSeedDiscoveries()).keys,
+        unorderedEquals(['a', 'b']),
+      );
+      await Future.wait([
+        storage.setPendingSeedDiscovery('a', null),
+        storage.setPendingSeedDiscovery('b', {'from': 3}),
+      ]);
+      expect(await storage.getPendingSeedDiscoveries(), {
+        'b': {'from': 3},
+      });
+      await Future.wait([
+        storage.setPendingSeedDiscovery('b', {'from': 4}),
+        storage.clearAll(),
+      ]);
+      expect(await storage.getPendingSeedDiscoveries(), isEmpty);
+    },
+  );
+
+  test(
+    'retries provisioning a persisted account before completing recovery',
+    () async {
+      final storage = StorageService(secureStore: MemoryStore());
+      final service = InterruptedMigration(storage);
+      await service.importWalletsFromMnemonic(mnemonic);
+      await service.resumeSeedAccountDiscovery();
+      expect(service.attempts, 3);
+      expect(
+        (await storage.getWalletAccounts()).map((a) => a.derivationIndex),
+        [0, 1],
+      );
+      expect(await storage.getPendingSeedDiscoveries(), isEmpty);
+    },
+  );
   test(
     'native BIP86-only past activity is discoverable even when its balance is zero',
     () async {
@@ -126,16 +193,23 @@ void main() {
             }) async => false,
       );
       final imported = await service.importWalletsFromMnemonic(mnemonic);
-      expect(imported, hasLength(2));
+      expect(imported, hasLength(1));
+      await service.resumeSeedAccountDiscovery();
       final wallets = await storage.getWalletAccounts();
+      expect(await storage.getWalletAddress(), imported.first['address']);
+      expect(await storage.getCurrentDerivationIndex(), 0);
+      expect(await storage.getPendingSeedDiscoveries(), isEmpty);
       expect(wallets.map((wallet) => wallet.derivationIndex), [0, 3]);
       expect(discovery.calls, [1, 2, 3, 4, 5, 6, 7, 8]);
       expect(discovery.identities.toSet(), {imported.first['address']!});
-      expect(imported.first.containsKey('discoveryPartial'), isFalse);
+      for (final index in [1, 2, 4]) {
+        await service.createAdditionalWallet();
+        expect(await storage.getCurrentDerivationIndex(), index);
+      }
     },
   );
   test(
-    'provider outage preserves the root account and reports incomplete discovery',
+    'provider outage keeps the search pending and a retry finishes it',
     () async {
       final storage = StorageService(
         secureStore: MemoryStore(),
@@ -156,8 +230,75 @@ void main() {
       );
       final imported = await service.importWalletsFromMnemonic(mnemonic);
       expect(imported, hasLength(1));
-      expect(imported.single['discoveryPartial'], 'true');
+      await service.resumeSeedAccountDiscovery();
+      expect(imported, hasLength(1));
       expect((await storage.getWalletAccounts()).single.derivationIndex, 0);
+      expect(
+        (await storage.getPendingSeedDiscoveries()).values.single['from'],
+        1,
+      );
+
+      expect(WalletService.discoveryStatus.value, SeedDiscoveryStatus.paused);
+      discovery.outage = false;
+      await service.resumeSeedAccountDiscovery();
+      expect(WalletService.discoveryStatus.value, SeedDiscoveryStatus.idle);
+      expect(
+        (await storage.getWalletAccounts()).map((w) => w.derivationIndex),
+        [0, 3],
+      );
+      expect(await storage.getPendingSeedDiscoveries(), isEmpty);
     },
   );
+
+  Future<(StorageService, WalletService, IndexDiscovery)> setUpImport() async {
+    final storage = StorageService(
+      secureStore: MemoryStore(),
+      sharedPreferences: await SharedPreferences.getInstance(),
+    );
+    final discovery = IndexDiscovery();
+    final service = WalletService(
+      storageService: storage,
+      bitcoinSeedDiscovery: discovery,
+      bitcoinDiscoveryEnabled: () => true,
+      seedAccountActivityChecker:
+          ({
+            required evmAddress,
+            required solanaAddress,
+            required tronAddress,
+            required derivationIndex,
+          }) async => false,
+    );
+    return (storage, service, discovery);
+  }
+
+  test('a wallet removed during a check is not recreated', () async {
+    final (storage, service, discovery) = await setUpImport();
+    discovery.onIndexThree = storage.clearAll;
+    await service.importWalletsFromMnemonic(mnemonic);
+    await service.resumeSeedAccountDiscovery();
+    expect(await storage.getWalletAccounts(), isEmpty);
+    expect(await storage.getPendingSeedDiscoveries(), isEmpty);
+  });
+
+  test('locking pauses the search and unlocking finishes it', () async {
+    final (storage, service, discovery) = await setUpImport();
+    discovery.onIndexThree = WalletVaultService.lockAll;
+    await service.importWalletsFromMnemonic(mnemonic);
+    await service.resumeSeedAccountDiscovery();
+    expect(await storage.getWalletAccounts(), hasLength(1));
+    expect(discovery.calls.last, 3);
+    expect(
+      (await storage.getPendingSeedDiscoveries()).values.single['from'],
+      3,
+    );
+
+    discovery.onIndexThree = null;
+    WalletVaultService.unlock();
+    await service.resumeSeedAccountDiscovery();
+    expect((await storage.getWalletAccounts()).map((w) => w.derivationIndex), [
+      0,
+      3,
+    ]);
+    expect(await storage.getPendingSeedDiscoveries(), isEmpty);
+  });
 }

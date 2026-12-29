@@ -32,6 +32,9 @@ class FirebasePushMessagingClient implements PushMessagingClient {
     if (messaging == null) {
       return const Stream<String>.empty();
     }
+    // firebase_messaging 17.2 register()/onRegistered emits an FID rather than
+    // an FCM registration token; keep onTokenRefresh for the backend push contract.
+    // ignore: deprecated_member_use
     return messaging.onTokenRefresh;
   }
 
@@ -77,6 +80,9 @@ class FirebasePushMessagingClient implements PushMessagingClient {
       return null;
     }
     try {
+      // firebase_messaging 17.2 register()/onRegistered emits an FID rather than
+      // an FCM registration token; keep getToken() for the backend push contract.
+      // ignore: deprecated_member_use
       return await messaging.getToken();
     } catch (_) {
       return null;

@@ -25,7 +25,9 @@ pub(crate) fn sign_digest_with_recovery_id(
 #[cfg(test)]
 mod tests {
     use super::{sign_personal_message, sign_typed_data};
-    use ethers_core::types::{transaction::eip712::TypedData, Signature};
+    use alloy_dyn_abi::eip712::TypedData;
+    use secp256k1::ecdsa::{RecoverableSignature, RecoveryId};
+    use secp256k1::Message;
 
     #[test]
     fn personal_sign_decodes_eip_1193_hex_data_before_signing() {
@@ -74,15 +76,20 @@ mod tests {
         assert!(signature.starts_with("0x"));
         assert_eq!(signature.len(), 132);
 
-        let parsed_signature: Signature = signature.parse().expect("signature parse");
         let typed_data: TypedData =
             serde_json::from_str(typed_data_json).expect("typed data parse");
-        let recovered = parsed_signature
-            .recover_typed_data(&typed_data)
+        let digest = typed_data.eip712_signing_hash().expect("typed data hash");
+        let sig_bytes = hex::decode(signature.trim_start_matches("0x")).expect("sig bytes");
+        let rec_id = RecoveryId::try_from(i32::from(sig_bytes[64]) - 27).expect("recovery id");
+        let recoverable =
+            RecoverableSignature::from_compact(&sig_bytes[..64], rec_id).expect("recoverable");
+        let pubkey = recoverable
+            .recover_ecdsa(Message::from_digest(digest.0))
             .expect("recover typed data");
+        let recovered = owllet_core::accounts::evm_address_from_public_key(&pubkey);
 
         assert_eq!(
-            format!("{:#x}", recovered),
+            recovered.to_lowercase(),
             "0xb7334f8beed03edeae7c3e9730b49166c2f76329"
         );
     }

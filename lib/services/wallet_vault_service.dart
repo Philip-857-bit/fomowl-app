@@ -69,6 +69,7 @@ class WalletVaultService {
   // Custody starts locked; bootstrap or successful user authentication opens it.
   static bool _locked = true;
   static bool get isLocked => _locked;
+  static int get generation => _generation;
 
   static void unlock() {
     BitcoinWalletVaultService.unlock();

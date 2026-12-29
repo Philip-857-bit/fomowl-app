@@ -1,0 +1,43 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "derivation",
+  "requirements": [
+    "2.4",
+    "2.5"
+  ],
+  "description": "Account index bounds for m/44'/148'/i' using the SEP-0005 Test 1 mnemonic.",
+  "mnemonicRef": "sep0005_test1",
+  "valid": [
+    {
+      "index": 0,
+      "path": "m/44'/148'/0'",
+      "publicKey": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+    },
+    {
+      "index": 2147483647,
+      "path": "m/44'/148'/2147483647'",
+      "publicKey": "GDFBFRFJ32FAS747QDP3IQBL4JQHJNSVPUYDD2VL74GY7XIPFPX4CNS4"
+    }
+  ],
+  "invalid": [
+    {
+      "index": -1,
+      "reason": "negative"
+    },
+    {
+      "index": 2147483648,
+      "reason": "not_representable_as_hardened_index"
+    },
+    {
+      "index": "1",
+      "reason": "not_an_integer"
+    },
+    {
+      "index": 1.5,
+      "reason": "not_an_integer"
+    }
+  ]
+}

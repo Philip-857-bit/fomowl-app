@@ -7,11 +7,13 @@ import '../../../../l10n/app_localizations.dart';
 class SendPrimaryButton extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isLoading;
+  final String label;
 
   const SendPrimaryButton({
     super.key,
     required this.onPressed,
     this.isLoading = false,
+    this.label = 'Send',
   });
 
   @override
@@ -46,7 +48,7 @@ class SendPrimaryButton extends StatelessWidget {
                   ),
                 )
               : Text(
-                  'Send',
+                  label,
                   style: GoogleFonts.outfit(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,

@@ -1,0 +1,256 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "assets",
+  "requirements": [
+    "8.4",
+    "8.5",
+    "8.6",
+    "8.7",
+    "8.12",
+    "8.13",
+    "8.14",
+    "8.15",
+    "10.2",
+    "10.4",
+    "10.10",
+    "24.5",
+    "26.10"
+  ],
+  "description": "Asset identity is (network, code, issuer). USDC is verified only with the compiled Pinned_Issuer for the active network. Pinned issuer values await independent sign-off (B7).",
+  "pinnedIssuers": [
+    {
+      "network": "stellar:pubnet",
+      "code": "USDC",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "signOff": {
+        "status": "pending",
+        "blocker": "B7"
+      }
+    },
+    {
+      "network": "stellar:testnet",
+      "code": "USDC",
+      "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "signOff": {
+        "status": "pending",
+        "blocker": "B7"
+      }
+    }
+  ],
+  "identity": [
+    {
+      "id": "native_xlm",
+      "network": "stellar:testnet",
+      "asset": "native",
+      "expected": {
+        "verified": true
+      }
+    },
+    {
+      "id": "pinned_usdc",
+      "network": "stellar:testnet",
+      "asset": {
+        "code": "USDC",
+        "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+      },
+      "expected": {
+        "verified": true
+      }
+    },
+    {
+      "id": "counterfeit_usdc_same_code",
+      "network": "stellar:testnet",
+      "asset": {
+        "code": "USDC",
+        "issuer": "GAVXVW5MCK7Q66RIBWZZKZEDQTRXWCZUP4DIIFXCCENGW2P6W4OA34RH"
+      },
+      "expected": {
+        "verified": false,
+        "display": "read_only_unverified_full_issuer",
+        "addTrustlineDecision": "block",
+        "sendDecision": "block"
+      }
+    },
+    {
+      "id": "pubnet_issuer_on_testnet",
+      "network": "stellar:testnet",
+      "asset": {
+        "code": "USDC",
+        "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+      },
+      "expected": {
+        "verified": false,
+        "reason": "issuer_pinned_for_other_network"
+      }
+    },
+    {
+      "id": "lowercase_code_is_different_asset",
+      "network": "stellar:testnet",
+      "asset": {
+        "code": "usdc",
+        "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+      },
+      "expected": {
+        "verified": false,
+        "reason": "asset_code_is_case_sensitive"
+      }
+    },
+    {
+      "id": "gateway_list_disagrees_with_pinned_issuer",
+      "network": "stellar:testnet",
+      "gatewayAssets": [
+        {
+          "kind": "native",
+          "code": "XLM",
+          "issuer": null,
+          "displayName": "Stellar Lumens",
+          "decimals": 7,
+          "logoRef": "xlm"
+        },
+        {
+          "kind": "credit_alphanum4",
+          "code": "USDC",
+          "issuer": "GAVXVW5MCK7Q66RIBWZZKZEDQTRXWCZUP4DIIFXCCENGW2P6W4OA34RH",
+          "displayName": "USD Coin",
+          "decimals": 7,
+          "logoRef": "usdc"
+        }
+      ],
+      "expected": {
+        "gatewayUsdcEntry": "unverified",
+        "diagnostic": "pinned_issuer_mismatch",
+        "pinnedUsdcVerified": false,
+        "pinnedUsdcReason": "pinned_issuer_not_approved_by_gateway",
+        "onlyVerifiableUsdcIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "addTrustlineDecision": "block",
+        "sendDecision": "block"
+      }
+    },
+    {
+      "id": "qr_deep_link_unverified_asset",
+      "network": "stellar:testnet",
+      "source": "deep_link",
+      "asset": {
+        "code": "USDC",
+        "issuer": "GAVXVW5MCK7Q66RIBWZZKZEDQTRXWCZUP4DIIFXCCENGW2P6W4OA34RH"
+      },
+      "expected": {
+        "addTrustlineDecision": "block",
+        "reason": "asset_not_verified"
+      }
+    }
+  ],
+  "trustlines": [
+    {
+      "id": "destination_trustline_unauthorized",
+      "trustline": {
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        "status": "present",
+        "authorization": "unauthorized"
+      },
+      "expected": {
+        "sendDecision": "block",
+        "reason": "destination_trustline_unauthorized"
+      }
+    },
+    {
+      "id": "destination_trustline_maintain_liabilities_only",
+      "trustline": {
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        "status": "present",
+        "authorization": "authorized_to_maintain_liabilities"
+      },
+      "expected": {
+        "sendDecision": "block",
+        "reason": "destination_trustline_unauthorized"
+      }
+    },
+    {
+      "id": "destination_trustline_full",
+      "trustline": {
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        "status": "present",
+        "authorization": "authorized",
+        "receiveCapacityStroops": "0"
+      },
+      "amountStroops": "10000000",
+      "expected": {
+        "sendDecision": "block",
+        "reason": "destination_trustline_full"
+      }
+    },
+    {
+      "id": "destination_trustline_absent",
+      "trustline": {
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        "status": "absent"
+      },
+      "expected": {
+        "sendDecision": "block",
+        "reason": "destination_trustline_absent"
+      }
+    },
+    {
+      "id": "destination_trustline_unavailable",
+      "trustline": {
+        "asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        },
+        "status": "unavailable"
+      },
+      "expected": {
+        "sendDecision": "block",
+        "reason": "destination_preflight_unavailable"
+      }
+    },
+    {
+      "id": "own_trustline_created_at_max_limit",
+      "expected": {
+        "limitStroops": "9223372036854775807"
+      }
+    }
+  ],
+  "issuerDestinations": [
+    {
+      "id": "usdc_to_issuer_g_address",
+      "destination": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "asset": {
+        "code": "USDC",
+        "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+      },
+      "expected": {
+        "sendDecision": "block",
+        "reason": "payment_to_asset_issuer"
+      }
+    },
+    {
+      "id": "usdc_to_issuer_m_address",
+      "destination": "MBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLEAAAAAAAAAAAAFJC4",
+      "destinationBaseAccount": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "asset": {
+        "code": "USDC",
+        "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+      },
+      "expected": {
+        "sendDecision": "block",
+        "reason": "payment_to_asset_issuer"
+      }
+    }
+  ]
+}

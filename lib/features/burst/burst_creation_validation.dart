@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:web3dart/crypto.dart';
+import 'package:web3dart/web3dart.dart';
 
 /// Independently checks the factory call and approval against the user's draft.
 void validateBurstCreation({

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import '../models/token.dart';
@@ -82,7 +83,7 @@ class TokenApprovalService {
       final ownerAddr = EthereumAddress.fromHex(ownerAddress);
       final approvalAmount = BigInt.two.pow(256) - BigInt.one;
       final approvalData = await NativeCrypto.encodeErc20Approve(
-        spenderAddress: spenderAddr.hex,
+        spenderAddress: spenderAddr.with0x,
         amount: approvalAmount,
       );
       final gasPrice = await client.getGasPrice().timeout(
@@ -145,8 +146,8 @@ class TokenApprovalService {
       }
 
       final allowanceData = await NativeCrypto.encodeErc20Allowance(
-        ownerAddress: ownerAddr.hex,
-        spenderAddress: spenderAddr.hex,
+        ownerAddress: ownerAddr.with0x,
+        spenderAddress: spenderAddr.with0x,
       );
       final allowanceRaw = await client
           .callRaw(contract: tokenAddr, data: allowanceData)
@@ -174,7 +175,7 @@ class TokenApprovalService {
       // allowance means a tampered/compromised spender can move at most this
       // one swap's amount, not drain the entire balance forever.
       final data = await NativeCrypto.encodeErc20Approve(
-        spenderAddress: spenderAddr.hex,
+        spenderAddress: spenderAddr.with0x,
         amount: requiredAmount,
       );
 

@@ -1,0 +1,114 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "derivation",
+  "requirements": [
+    "2.1",
+    "2.2",
+    "2.3",
+    "26.1",
+    "26.3"
+  ],
+  "description": "Published SEP-0005 Test 1 and Test 2 vectors. Generation fails unless the independent node:crypto BIP-39/SLIP-0010 implementation and the pinned SDK both reproduce every published public key. Secret keys are never written.",
+  "curve": "ed25519",
+  "derivation": "SLIP-0010, hardened components only",
+  "vectors": [
+    {
+      "id": "sep0005_test1",
+      "mnemonic": "illness spike retreat truth genius clock brain pass fit cave bargain toe",
+      "bip39Passphrase": "",
+      "bip39SeedHex": "e4a5a632e70943ae7f07659df1332160937fad82587216a4c64315a0fb39497ee4a01f76ddab4cba68147977f3a147b6ad584c41808e8238a07f6cc4b582f186",
+      "coinTypePath": "m/44'/148'",
+      "coinTypeKeyHex": "e0eec84fe165cd427cb7bc9b6cfdef0555aa1cb6f9043ff1fe986c3c8ddd22e3",
+      "accounts": [
+        {
+          "index": 0,
+          "path": "m/44'/148'/0'",
+          "publicKey": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+        },
+        {
+          "index": 1,
+          "path": "m/44'/148'/1'",
+          "publicKey": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+        },
+        {
+          "index": 2,
+          "path": "m/44'/148'/2'",
+          "publicKey": "GAY5PRAHJ2HIYBYCLZXTHID6SPVELOOYH2LBPH3LD4RUMXUW3DOYTLXW"
+        },
+        {
+          "index": 3,
+          "path": "m/44'/148'/3'",
+          "publicKey": "GAOD5NRAEORFE34G5D4EOSKIJB6V4Z2FGPBCJNQI6MNICVITE6CSYIAE"
+        },
+        {
+          "index": 4,
+          "path": "m/44'/148'/4'",
+          "publicKey": "GBCUXLFLSL2JE3NWLHAWXQZN6SQC6577YMAU3M3BEMWKYPFWXBSRCWV4"
+        },
+        {
+          "index": 5,
+          "path": "m/44'/148'/5'",
+          "publicKey": "GBRQY5JFN5UBG5PGOSUOL4M6D7VRMAYU6WW2ZWXBMCKB7GPT3YCBU2XZ"
+        },
+        {
+          "index": 6,
+          "path": "m/44'/148'/6'",
+          "publicKey": "GBY27SJVFEWR3DUACNBSMJB6T4ZPR4C7ZXSTHT6GMZUDL23LAM5S2PQX"
+        },
+        {
+          "index": 7,
+          "path": "m/44'/148'/7'",
+          "publicKey": "GAY7T23Z34DWLSTEAUKVBPHHBUE4E3EMZBAQSLV6ZHS764U3TKUSNJOF"
+        },
+        {
+          "index": 8,
+          "path": "m/44'/148'/8'",
+          "publicKey": "GDJTCF62UUYSAFAVIXHPRBR4AUZV6NYJR75INVDXLLRZLZQ62S44443R"
+        },
+        {
+          "index": 9,
+          "path": "m/44'/148'/9'",
+          "publicKey": "GBTVYYDIYWGUQUTKX6ZMLGSZGMTESJYJKJWAATGZGITA25ZB6T5REF44"
+        }
+      ]
+    },
+    {
+      "id": "sep0005_test2",
+      "mnemonic": "resource asthma orphan phone ice canvas fire useful arch jewel impose vague theory cushion top",
+      "bip39Passphrase": "",
+      "bip39SeedHex": "7b36d4e725b48695c3ffd2b4b317d5552cb157c1a26c46d36a05317f0d3053eb8b3b6496ba39ebd9312d10e3f9937b47a6790541e7c577da027a564862e92811",
+      "coinTypePath": "m/44'/148'",
+      "coinTypeKeyHex": "2e5d4e6b54a4b96c5e887c9ec92f619a3c134d8b1059dcef15c1a9b228ae3751",
+      "accounts": [
+        {
+          "index": 0,
+          "path": "m/44'/148'/0'",
+          "publicKey": "GAVXVW5MCK7Q66RIBWZZKZEDQTRXWCZUP4DIIFXCCENGW2P6W4OA34RH"
+        },
+        {
+          "index": 1,
+          "path": "m/44'/148'/1'",
+          "publicKey": "GDFCYVCICATX5YPJUDS22KM2GW5QU2KKSPPPT2IC5AQIU6TP3BZSLR5K"
+        },
+        {
+          "index": 2,
+          "path": "m/44'/148'/2'",
+          "publicKey": "GAUA3XK3SGEQFNCBM423WIM5WCZ4CR4ZDPDFCYSFLCTODGGGJMPOHAAE"
+        },
+        {
+          "index": 3,
+          "path": "m/44'/148'/3'",
+          "publicKey": "GAH3S77QXTAPZ77REY6LGFIJ2XWVXFOKXHCFLA6HQTL3POLVZJDHHUDM"
+        },
+        {
+          "index": 4,
+          "path": "m/44'/148'/4'",
+          "publicKey": "GCSCZVGV2Y3EQ2RATJ7TE6PVWTW5OH5SMG754AF6W6YM3KJF7RMNPB4Y"
+        }
+      ]
+    }
+  ]
+}

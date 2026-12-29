@@ -167,13 +167,13 @@ class _HistoryTransactionDetailsSheetState
                 if (receipt?.from != null)
                   HistoryDetailRow(
                     label: l.historyFromLabel,
-                    value: receipt!.from!.hexEip55,
+                    value: receipt!.from!.eip55With0x,
                     monospace: true,
                   ),
                 if (receipt?.to != null)
                   HistoryDetailRow(
                     label: l.historyToLabel,
-                    value: receipt!.to!.hexEip55,
+                    value: receipt!.to!.eip55With0x,
                     monospace: true,
                   ),
                 if (fee != null)

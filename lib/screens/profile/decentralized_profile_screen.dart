@@ -429,6 +429,8 @@ class _DecentralizedProfileScreenState
       return;
     }
 
+    final warn = await _walletService.stellarSafety.removalWarning();
+    if (!mounted) return;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -442,7 +444,7 @@ class _DecentralizedProfileScreenState
           ),
         ),
         content: Text(
-          l.confirmClearLocalData,
+          warn ? '${l.confirmClearLocalData}\n\n${l.stellarRemoveWarning}' : l.confirmClearLocalData,
           style: GoogleFonts.outfit(color: Colors.white70),
         ),
         actions: [

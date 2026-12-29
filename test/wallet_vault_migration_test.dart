@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hex/hex.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:eth_sig_util/eth_sig_util.dart';
 import 'package:web3dart/web3dart.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -256,13 +255,11 @@ void main() {
         'domain': {},
         'message': {'amount': '123'},
       });
+      // Golden signature captured from eth_sig_util 0.0.9 (TypedDataVersion.V4)
+      // before removing eth_sig_util (which pinned pointycastle ^3.0.1).
       expect(
         await wallet.signTypedDataForAddress(created['address'], data),
-        EthSigUtil.signTypedData(
-          privateKey: key,
-          jsonData: data,
-          version: TypedDataVersion.V4,
-        ),
+        '0x2c8934c21742e39aad00485e8e32320565b6c0cc0a8119b8643cf7645ac1ff753ff5f7c8cdc651fe3aa925dc7ab1d58c237285ba875728d1e8e42ad1e3a256451b',
       );
       final account = (await wallet.getWalletAccounts()).single;
       expect(

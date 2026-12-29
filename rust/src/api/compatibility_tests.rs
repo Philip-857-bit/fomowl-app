@@ -24,11 +24,10 @@ use crate::api::bip32::{
 use crate::api::bip39::{mnemonic_to_seed, validate_mnemonic};
 use crate::api::secp256k1_api::{sign_personal_message, sign_typed_data};
 
+use alloy_dyn_abi::eip712::TypedData;
 use ed25519_dalek::{Signature as DalekSignature, Verifier, VerifyingKey};
-use ethers_core::types::transaction::eip712::TypedData;
-use ethers_core::types::Signature as EthersSignature;
 use secp256k1::ecdsa::{RecoverableSignature, RecoveryId};
-use secp256k1::{Message, Secp256k1};
+use secp256k1::Message;
 use sha2::{Digest as Sha2Digest, Sha256};
 use sha3::Keccak256;
 use solana_keypair::Keypair;
@@ -620,13 +619,20 @@ fn test_evm_eip191_personal_signing_and_recovery() {
     assert_eq!(signature_hex.len(), 132); // 65 bytes in hex = 130 chars + "0x"
 
     // Verify and recover signer
-    let signature: EthersSignature = signature_hex.parse().expect("valid ethers signature");
-    let recovered_address = signature
-        .recover(message)
+    let sig_bytes = hex::decode(signature_hex.trim_start_matches("0x")).expect("sig bytes");
+    let rec_id = RecoveryId::try_from(i32::from(sig_bytes[64]) - 27).expect("recovery id");
+    let recoverable =
+        RecoverableSignature::from_compact(&sig_bytes[..64], rec_id).expect("recoverable sig");
+    let mut prefixed = format!("\x19Ethereum Signed Message:\n{}", message.len()).into_bytes();
+    prefixed.extend_from_slice(message.as_bytes());
+    let digest: [u8; 32] = Keccak256::digest(&prefixed).into();
+    let pubkey = recoverable
+        .recover_ecdsa(Message::from_digest(digest))
         .expect("recover signer from EIP-191");
+    let recovered_address = owllet_core::accounts::evm_address_from_public_key(&pubkey);
 
     assert_eq!(
-        format!("{:#x}", recovered_address).to_lowercase(),
+        recovered_address.to_lowercase(),
         expected_address.to_lowercase(),
         "Recovered EVM signer must match expected address"
     );
@@ -679,15 +685,22 @@ fn test_evm_eip712_typed_data_signing_and_recovery() {
     assert!(signature_hex.starts_with("0x"));
     assert_eq!(signature_hex.len(), 132);
 
-    let signature: EthersSignature = signature_hex.parse().expect("parse typed data signature");
     let typed_data: TypedData =
         serde_json::from_str(typed_data_json).expect("parse typed data struct");
-    let recovered_address = signature
-        .recover_typed_data(&typed_data)
+    let digest = typed_data
+        .eip712_signing_hash()
+        .expect("encode typed data hash");
+    let sig_bytes = hex::decode(signature_hex.trim_start_matches("0x")).expect("sig bytes");
+    let rec_id = RecoveryId::try_from(i32::from(sig_bytes[64]) - 27).expect("recovery id");
+    let recoverable =
+        RecoverableSignature::from_compact(&sig_bytes[..64], rec_id).expect("recoverable sig");
+    let pubkey = recoverable
+        .recover_ecdsa(Message::from_digest(digest.0))
         .expect("recover typed data signer");
+    let recovered_address = owllet_core::accounts::evm_address_from_public_key(&pubkey);
 
     assert_eq!(
-        format!("{:#x}", recovered_address).to_lowercase(),
+        recovered_address.to_lowercase(),
         expected_address.to_lowercase(),
         "Recovered EIP-712 signer must match expected address"
     );
@@ -756,8 +769,8 @@ fn test_tron_raw_hash_signing_and_recovery() {
         RecoverableSignature::from_compact(&compact_bytes, recovery_id).expect("recoverable sig");
 
     let msg = Message::from_digest(raw_hash_bytes.into());
-    let recovered_pubkey = Secp256k1::new()
-        .recover_ecdsa(msg, &recoverable_sig)
+    let recovered_pubkey = recoverable_sig
+        .recover_ecdsa(msg)
         .expect("recover secp256k1 public key");
 
     // Derive TRON address from recovered public key and assert exact match

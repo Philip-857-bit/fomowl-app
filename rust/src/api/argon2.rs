@@ -1,8 +1,6 @@
-use argon2::{
-    password_hash::{PasswordHasher, SaltString},
-    Argon2, Params,
-};
+use argon2::{Argon2, Params};
 use base64::{engine::general_purpose, Engine as _};
+use zeroize::Zeroizing;
 
 /// Derive passcode hash using Argon2id
 pub fn derive_passcode_hash_argon2(
@@ -11,14 +9,12 @@ pub fn derive_passcode_hash_argon2(
     iterations: u32,
     memory_power_of_2: u32,
 ) -> Result<String, String> {
+    let passcode = Zeroizing::new(passcode);
+
     // Decode salt
     let salt_bytes = general_purpose::STANDARD
         .decode(&salt_base64)
         .map_err(|e| format!("Failed to decode salt: {}", e))?;
-
-    // Create a SaltString safely
-    let salt = SaltString::encode_b64(&salt_bytes)
-        .map_err(|e| format!("Invalid salt length/format: {}", e))?;
 
     // Configure Argon2id
     let memory_kib = 1u32
@@ -29,16 +25,12 @@ pub fn derive_passcode_hash_argon2(
 
     let argon2 = Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params);
 
-    // Hash the passcode
-    let password_hash = argon2
-        .hash_password(passcode.as_bytes(), &salt)
+    // Hash the passcode into a 32-byte digest matching the previous PHC hash output
+    let mut hash_bytes = Zeroizing::new([0u8; 32]);
+    argon2
+        .hash_password_into(passcode.as_bytes(), &salt_bytes, &mut *hash_bytes)
         .map_err(|e| format!("Argon2 hashing failed: {}", e))?;
 
-    // Extract the raw hash bytes
-    let hash_bytes = password_hash
-        .hash
-        .ok_or_else(|| "Failed to extract hash bytes".to_string())?;
-
     // Return as Base64 encoded string to match the Dart implementation
-    Ok(general_purpose::STANDARD.encode(hash_bytes.as_bytes()))
+    Ok(general_purpose::STANDARD.encode(*hash_bytes))
 }

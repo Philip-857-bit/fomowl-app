@@ -8,8 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hex/hex.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
-import 'package:web3dart/crypto.dart' as crypto;
+import 'package:web3dart/web3dart.dart' as crypto;
 import 'package:fomowl_wallet/models/evm_outbound_transaction.dart';
 import 'package:fomowl_wallet/models/evm_fee_quote.dart';
 import 'package:fomowl_wallet/services/evm_outbound_store.dart';
@@ -55,7 +56,8 @@ Future<String> reference(EvmTransactionFields fields) async {
       chainId: fields.chainId,
       fetchChainIdFromNetworkId: false,
     );
-    return '0x${fields.type == EvmTransactionType.dynamicFee ? '02' : ''}${HEX.encode(bytes)}';
+    // web3dart 3.x already prepends the EIP-2718 0x02 type byte for EIP-1559.
+    return '0x${HEX.encode(bytes)}';
   } finally {
     await client.dispose();
   }

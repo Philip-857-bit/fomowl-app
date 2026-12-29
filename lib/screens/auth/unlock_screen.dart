@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/storage_service.dart';
+import '../../services/wallet_service.dart';
 import '../../services/wallet_vault_service.dart';
 import '../../services/biometric_service.dart';
 import '../../widgets/mobile_scaffold.dart';
@@ -144,6 +145,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
     _navigated = true;
     await _storage.resetFailedAttempts();
     WalletVaultService.unlock();
+    unawaited(WalletService().resumeSeedAccountDiscovery());
     if (!mounted) return;
     if (_returnToPrevious) {
       Navigator.pop(context, true);

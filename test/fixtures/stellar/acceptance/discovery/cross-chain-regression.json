@@ -1,0 +1,272 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "discovery",
+  "requirements": [
+    "18.26",
+    "18.27",
+    "18.31",
+    "26.19"
+  ],
+  "description": "Discovery_Exclusion and save-guard regression cases for EVM, Solana, TRON and Bitcoin.",
+  "limits": {
+    "maxAccounts": 20,
+    "gap": 5
+  },
+  "cases": [
+    {
+      "id": "regression_evm_removed_not_restored",
+      "requirements": [
+        "18.26",
+        "26.19"
+      ],
+      "description": "A removed index with evm activity is never restored by discovery.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "evm": "used"
+        }
+      },
+      "exclusions": [
+        1
+      ],
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_evm_never_removed_unchanged",
+      "requirements": [
+        "26.19"
+      ],
+      "description": "Without exclusions the guard does not change the evm discovery result.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "evm": "used"
+        },
+        "1": {
+          "evm": "used"
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          1
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_solana_removed_not_restored",
+      "requirements": [
+        "18.26",
+        "26.19"
+      ],
+      "description": "A removed index with solana activity is never restored by discovery.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "solana": "used"
+        },
+        "1": {
+          "solana": "used"
+        }
+      },
+      "exclusions": [
+        1
+      ],
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_solana_never_removed_unchanged",
+      "requirements": [
+        "26.19"
+      ],
+      "description": "Without exclusions the guard does not change the solana discovery result.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "solana": "used"
+        },
+        "1": {
+          "solana": "used"
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          1
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_tron_removed_not_restored",
+      "requirements": [
+        "18.26",
+        "26.19"
+      ],
+      "description": "A removed index with tron activity is never restored by discovery.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "tron": "used"
+        },
+        "1": {
+          "tron": "used"
+        }
+      },
+      "exclusions": [
+        1
+      ],
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_tron_never_removed_unchanged",
+      "requirements": [
+        "26.19"
+      ],
+      "description": "Without exclusions the guard does not change the tron discovery result.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "tron": "used"
+        },
+        "1": {
+          "tron": "used"
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          1
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_bitcoin_removed_not_restored",
+      "requirements": [
+        "18.26",
+        "26.19"
+      ],
+      "description": "A removed index with bitcoin activity is never restored by discovery.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "bitcoin": "used"
+        },
+        "1": {
+          "bitcoin": "used"
+        }
+      },
+      "exclusions": [
+        1
+      ],
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    },
+    {
+      "id": "regression_bitcoin_never_removed_unchanged",
+      "requirements": [
+        "26.19"
+      ],
+      "description": "Without exclusions the guard does not change the bitcoin discovery result.",
+      "stellarAdmitted": true,
+      "evidence": {
+        "0": {
+          "bitcoin": "used"
+        },
+        "1": {
+          "bitcoin": "used"
+        }
+      },
+      "stellarAddresses": {
+        "0": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+        "1": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX"
+      },
+      "expected": {
+        "restoredIndexes": [
+          0,
+          1
+        ],
+        "pendingRechecks": [],
+        "lastIndexChecked": 6,
+        "stellarRequestsMade": true,
+        "messages": []
+      }
+    }
+  ]
+}

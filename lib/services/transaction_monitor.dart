@@ -35,6 +35,9 @@ class TransactionMonitor {
         ? networkKey!.trim()
         : blockchain.activeNetworkKey;
     final family = NetworkKey.familyOf(effectiveNetworkKey);
+    if (family == ChainFamily.stellar) {
+      throw UnsupportedError('Stellar requires journal reconciliation');
+    }
 
     if (family == ChainFamily.bitcoin) {
       final confirmed = await _bitcoin.wait(

@@ -1,0 +1,377 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "memo",
+  "requirements": [
+    "11.1",
+    "11.3",
+    "11.4",
+    "11.5",
+    "11.6",
+    "11.7",
+    "11.8",
+    "11.9",
+    "11.10",
+    "11.11",
+    "11.12",
+    "11.13",
+    "11.17",
+    "11.18",
+    "26.3",
+    "26.4"
+  ],
+  "description": "Memo vectors encoded by the pinned SDK. Valid vectors include the XDR Memo and a signed testnet payment carrying it. Invalid vectors record whether the SDK also rejects them; `owlletRuleStricterThanSdk` marks Owllet rules the SDK does not enforce.",
+  "cases": [
+    {
+      "id": "text_28_bytes",
+      "input": {
+        "type": "text",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "utf8Bytes": 28,
+      "valid": true,
+      "displayValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "memoXdrBase64": "AAAAAQAAABxhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh",
+      "paymentEnvelope": {
+        "transactionHash": "3d1ca63b739bcf66202e324229de445b6bdfa7430c270dc36fac0810363a4b23",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAABxhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQKcbEInwtzv1WvmLYMMlMZsJU/lJx3FIwJ+HkITrY8lOzZIcVpECmfInDTowCxTScZIcZpNN/jAn2GwyC0jJDQs="
+      }
+    },
+    {
+      "id": "text_29_bytes",
+      "input": {
+        "type": "text",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "valid": false,
+      "reason": "text_exceeds_28_bytes"
+    },
+    {
+      "id": "text_multibyte_28_bytes",
+      "input": {
+        "type": "text",
+        "value": "€€€€€€€€€a"
+      },
+      "utf8Bytes": 28,
+      "valid": true,
+      "displayValue": "€€€€€€€€€a",
+      "memoXdrBase64": "AAAAAQAAABzigqzigqzigqzigqzigqzigqzigqzigqzigqxh",
+      "paymentEnvelope": {
+        "transactionHash": "0749c173741e1bcd6dea312eaf74036a2ba0602e7f2e6266624853cacec50e20",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAABzigqzigqzigqzigqzigqzigqzigqzigqzigqxhAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQP2Xxpqx4kq9S3nkIlYG+fYg/67j9iXJ7tU7RqGPQz8bpYo3vTU3hCfc5yAyU2dw4Z/xTIDd9fuEGtpsyE/WvAQ="
+      },
+      "note": "Nine 3-byte euro signs plus one ASCII byte."
+    },
+    {
+      "id": "text_multibyte_29_bytes",
+      "input": {
+        "type": "text",
+        "value": "€€€€€€€€€ab"
+      },
+      "valid": false,
+      "reason": "text_exceeds_28_bytes"
+    },
+    {
+      "id": "text_emoji_28_bytes",
+      "input": {
+        "type": "text",
+        "value": "🦉🦉🦉🦉🦉🦉🦉"
+      },
+      "utf8Bytes": 28,
+      "valid": true,
+      "displayValue": "🦉🦉🦉🦉🦉🦉🦉",
+      "memoXdrBase64": "AAAAAQAAABzwn6aJ8J+mifCfponwn6aJ8J+mifCfponwn6aJ",
+      "paymentEnvelope": {
+        "transactionHash": "5900c3960508717b206f1b1e874ad6a47009a48056ff2480b2d465620077716f",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAABzwn6aJ8J+mifCfponwn6aJ8J+mifCfponwn6aJAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQCGez31hk3IB52XfdrpOtdtbPICYQI//taeLiSSnA5PU/+isSILTnZa+Q4qnmmnHXx2mIxHzLsuPdr4E3NocYwI="
+      },
+      "note": "Seven 4-byte code points."
+    },
+    {
+      "id": "text_untrimmed_whitespace",
+      "input": {
+        "type": "text",
+        "value": "  deposit 7  "
+      },
+      "utf8Bytes": 13,
+      "valid": true,
+      "displayValue": "  deposit 7  ",
+      "memoXdrBase64": "AAAAAQAAAA0gIGRlcG9zaXQgNyAgAAAA",
+      "paymentEnvelope": {
+        "transactionHash": "07da702ba5d7dc6751c57a8defb00fd007dbb74c1f9e03c6fbb44f4d101cf769",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAAA0gIGRlcG9zaXQgNyAgAAAAAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQCXqlnQk25bpunKZkNe1l7Tx14ErRx0satze7fAGdD5k9iKTqf8BKLZLZTXsfxJcO45XVa1eZnD9eb1lg3HSggM="
+      },
+      "note": "Leading and trailing spaces are preserved and shown visibly."
+    },
+    {
+      "id": "text_nfc",
+      "input": {
+        "type": "text",
+        "value": "café"
+      },
+      "utf8Bytes": 5,
+      "valid": true,
+      "displayValue": "café",
+      "memoXdrBase64": "AAAAAQAAAAVjYWbDqQAAAA==",
+      "paymentEnvelope": {
+        "transactionHash": "061cd1f511569d52d6ae3ff8ab2a163c7d88b32c042e0401722caeba13b75740",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAAAVjYWbDqQAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAAJiWgAAAAAAAAAABTnHlRAAAAED7C9MEvxfmtsjRlXLE+HwBeoXcQvzFWrieTsSF+TmtHooYWqIbo9jFG6jxED3rdHMLqHawLmD119aK1xrvfH0P"
+      },
+      "note": "Precomposed e-acute (2 bytes)."
+    },
+    {
+      "id": "text_nfd",
+      "input": {
+        "type": "text",
+        "value": "café"
+      },
+      "utf8Bytes": 6,
+      "valid": true,
+      "displayValue": "café",
+      "memoXdrBase64": "AAAAAQAAAAZjYWZlzIEAAA==",
+      "paymentEnvelope": {
+        "transactionHash": "22d503af585a986c1dbe8c943bba4c5c4e91174957ab25719c978e74c3b3db3a",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAAAZjYWZlzIEAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAAJiWgAAAAAAAAAABTnHlRAAAAEBGa+Ygungs4MOtZHFmcbAzpP5nepeoS7wTG4EI2VMRQC8ucF/wwaOAUTBPdNbByvlohDZfM3k9dzjApihqH4cK"
+      },
+      "note": "Decomposed e plus combining acute (3 bytes); no normalization, so the encoding differs from text_nfc."
+    },
+    {
+      "id": "text_empty",
+      "input": {
+        "type": "text",
+        "value": ""
+      },
+      "utf8Bytes": 0,
+      "valid": true,
+      "displayValue": "",
+      "memoXdrBase64": "AAAAAQAAAAA=",
+      "paymentEnvelope": {
+        "transactionHash": "570ad7adb16a18ab877c68509be31f780a46c77ab669c76185172324bd310b87",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAQW7c1nRtUpNXmnA5rGe88ahpjv7PgRg7uwrId9qGraMAAAAAAAAAAACYloAAAAAAAAAAAU5x5UQAAABA8b2mC05PeDbJQXMDEdDwS0bQOgN6yPWy/RdYQ/O4/uHXzE+/p49AvOtTqbaofqU/XBM91ccO9ke8cXF6g9wtBw=="
+      },
+      "note": "Valid encoding, but blocked when the destination requires a memo (R12.3)."
+    },
+    {
+      "id": "text_00042",
+      "input": {
+        "type": "text",
+        "value": "00042"
+      },
+      "utf8Bytes": 5,
+      "valid": true,
+      "displayValue": "00042",
+      "memoXdrBase64": "AAAAAQAAAAUwMDA0MgAAAA==",
+      "paymentEnvelope": {
+        "transactionHash": "99d7e1879e7778dbf70756cd6678c4619bd985f1c64a3d77df07a7137c913cab",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAQAAAAUwMDA0MgAAAAAAAAEAAAAAAAAAAQAAAABBbtzWdG1Sk1eacDmsZ7zxqGmO/s+BGDu7Csh32oatowAAAAAAAAAAAJiWgAAAAAAAAAABTnHlRAAAAEB7ZufTEFDcH3HzR4KBC/7OZL0ijaSFrKtC7iQrHYBjQ5TIPckbu0FPBoma8SzjmkzfomW2KlWTDq54famW8RgP"
+      },
+      "note": "Distinct from id 42 (R11.10)."
+    },
+    {
+      "id": "id_42",
+      "input": {
+        "type": "id",
+        "value": "42"
+      },
+      "valid": true,
+      "displayValue": "42",
+      "memoXdrBase64": "AAAAAgAAAAAAAAAq",
+      "paymentEnvelope": {
+        "transactionHash": "a13219ad8a935815a2072e99e29c58f4bd83a93f545b0de083ef2de8d005f761",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAgAAAAAAAAAqAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQDpmf+J2MYJFCiXqLQh3zcyb0ZfWZw3nlztWc33ulYjjTHTljX3XccHys8gO3ErX/jM379uWHUHEBO0JNS4GNQg="
+      }
+    },
+    {
+      "id": "id_0",
+      "input": {
+        "type": "id",
+        "value": "0"
+      },
+      "valid": true,
+      "displayValue": "0",
+      "memoXdrBase64": "AAAAAgAAAAAAAAAA",
+      "paymentEnvelope": {
+        "transactionHash": "556aa6b6fe4413bd2a4a7a87d0d8aafaf25aac072bd344caedd2d86b9d027d81",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAgAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQLZHIf2YyOwMuvQCRonkXCn2hUoR+1u+t3ocSDX28MfJrL9ENr079HfriDOz7NB0X1/Ut3vBv18cNirVqXOL4AQ="
+      },
+      "note": "Distinct from memo none (R11.9)."
+    },
+    {
+      "id": "id_leading_zeros",
+      "input": {
+        "type": "id",
+        "value": "00042"
+      },
+      "valid": true,
+      "displayValue": "42",
+      "memoXdrBase64": "AAAAAgAAAAAAAAAq",
+      "paymentEnvelope": {
+        "transactionHash": "a13219ad8a935815a2072e99e29c58f4bd83a93f545b0de083ef2de8d005f761",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAgAAAAAAAAAqAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQDpmf+J2MYJFCiXqLQh3zcyb0ZfWZw3nlztWc33ulYjjTHTljX3XccHys8gO3ErX/jM379uWHUHEBO0JNS4GNQg="
+      },
+      "note": "Parsed as 42 and displayed without leading zeros (R11.13)."
+    },
+    {
+      "id": "id_u64_max",
+      "input": {
+        "type": "id",
+        "value": "18446744073709551615"
+      },
+      "valid": true,
+      "displayValue": "18446744073709551615",
+      "memoXdrBase64": "AAAAAv//////////",
+      "paymentEnvelope": {
+        "transactionHash": "3cf5b0f4567b7c6a2455e66933dcb19bcf1c46a1572cb1cc138591f0ece4ee21",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAv//////////AAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQINYbFGeHLuAbM0RxYxn+HkFH34BTPnj2VqX8rwb6MdeDz1RCnWV4BcOUFpePjMYBks0w/Plq56g6z78dP9IhQ8="
+      }
+    },
+    {
+      "id": "id_u64_max_plus_one",
+      "input": {
+        "type": "id",
+        "value": "18446744073709551616"
+      },
+      "valid": false,
+      "reason": "id_out_of_range"
+    },
+    {
+      "id": "id_empty",
+      "input": {
+        "type": "id",
+        "value": ""
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "id_negative",
+      "input": {
+        "type": "id",
+        "value": "-1"
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "id_plus_sign",
+      "input": {
+        "type": "id",
+        "value": "+1"
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "id_whitespace",
+      "input": {
+        "type": "id",
+        "value": " 42"
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "id_fraction",
+      "input": {
+        "type": "id",
+        "value": "42.0"
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "id_hex",
+      "input": {
+        "type": "id",
+        "value": "0x2a"
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "id_exponent",
+      "input": {
+        "type": "id",
+        "value": "1e3"
+      },
+      "valid": false,
+      "reason": "id_not_decimal"
+    },
+    {
+      "id": "hash_63_chars",
+      "input": {
+        "type": "hash",
+        "value": "f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAb"
+      },
+      "valid": false,
+      "reason": "hash_not_64_hex"
+    },
+    {
+      "id": "hash_64_chars_mixed_case",
+      "input": {
+        "type": "hash",
+        "value": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAb"
+      },
+      "valid": true,
+      "displayValue": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fab",
+      "memoXdrBase64": "AAAAAz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz+r",
+      "paymentEnvelope": {
+        "transactionHash": "ce10526ab4555bbb8e3b4554bbd9aed18daae58679efcd3f07cb0c62186210e3",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAAAz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz+rAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQKpGQhws/PlBMkHAp09xJF/ICUia3QG2Y0DA4iAnDt4TBKx5f0W5jv7NuRbwb1t+zaDSQJZvIoD24xpspA/rXg0="
+      },
+      "note": "Case-insensitive input, lowercase display (R11.11, R11.13)."
+    },
+    {
+      "id": "hash_65_chars",
+      "input": {
+        "type": "hash",
+        "value": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAba"
+      },
+      "valid": false,
+      "reason": "hash_not_64_hex"
+    },
+    {
+      "id": "hash_non_hex",
+      "input": {
+        "type": "hash",
+        "value": "gf3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAb"
+      },
+      "valid": false,
+      "reason": "hash_not_64_hex"
+    },
+    {
+      "id": "return_63_chars",
+      "input": {
+        "type": "return",
+        "value": "f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAb"
+      },
+      "valid": false,
+      "reason": "hash_not_64_hex"
+    },
+    {
+      "id": "return_64_chars_mixed_case",
+      "input": {
+        "type": "return",
+        "value": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAb"
+      },
+      "valid": true,
+      "displayValue": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fab",
+      "memoXdrBase64": "AAAABD8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz+r",
+      "paymentEnvelope": {
+        "transactionHash": "b4456044282db498841d28fe1d3954c05ec502baa41099b950958d3cc884e00a",
+        "envelopeXdr": "AAAAAgAAAADjcmgwoLYMtfUshEz/zU7tZeulwVXomyZBFWJyTnHlRAAAAGQAAHBIhg3feQAAAAEAAAAAAAAAAAAAAABrL5n4AAAABD8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz+rAAAAAQAAAAAAAAABAAAAAEFu3NZ0bVKTV5pwOaxnvPGoaY7+z4EYO7sKyHfahq2jAAAAAAAAAAAAmJaAAAAAAAAAAAFOceVEAAAAQAHSkLEoUcEC2ySlbiwzCWInvnfLna5o/EOqJE444rJf5WcCiZMOqChm7H3+YCq2FP63ew14PO7RJmeoQkkXBgs="
+      }
+    },
+    {
+      "id": "return_65_chars",
+      "input": {
+        "type": "return",
+        "value": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3fAba"
+      },
+      "valid": false,
+      "reason": "hash_not_64_hex"
+    }
+  ]
+}

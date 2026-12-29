@@ -1,0 +1,766 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "submission",
+  "requirements": [
+    "16.1",
+    "16.3",
+    "16.5",
+    "16.6",
+    "16.9",
+    "16.12",
+    "16.13",
+    "16.15",
+    "16.17",
+    "16.25",
+    "16.28",
+    "16.34",
+    "16.35",
+    "26.8"
+  ],
+  "description": "Event scripts for the journal model. Relay cap: 1 initial attempt plus 3 retries of identical bytes before maxTime. A confirmed non-relay (202 in_flight, pre-relay 503) frees its attempt slot; an attempt whose outcome is unknown counts. A replacement is never signed automatically.",
+  "entry": {
+    "networkKey": "stellar:testnet",
+    "source": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6",
+    "sequence": "123456789012345",
+    "maxTime": "1798281720",
+    "transactionHash": "bf07cba88ea363357ec02f799b46821c102fc73489f0bfbcd76d41cfe7bb722f",
+    "envelopeRef": "envelopes/canonical-testnet.json#payment_xlm"
+  },
+  "limits": {
+    "maxRelayAttempts": 4,
+    "retryBackoffSeconds": [
+      2,
+      4,
+      8
+    ],
+    "escalationSeconds": 604800
+  },
+  "cases": [
+    {
+      "id": "double_tap",
+      "requirements": [
+        "16.1",
+        "16.2"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "confirm",
+          "intentId": "A"
+        },
+        {
+          "t": 0.2,
+          "event": "confirm",
+          "intentId": "A"
+        }
+      ],
+      "expected": {
+        "journalEntries": 1,
+        "signings": 1,
+        "relayAttempts": 1,
+        "secondTap": "ignored_same_intent"
+      }
+    },
+    {
+      "id": "concurrent_sends_same_source",
+      "requirements": [
+        "16.5",
+        "16.32"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "confirm",
+          "intentId": "A"
+        },
+        {
+          "t": 1,
+          "event": "confirm",
+          "intentId": "B"
+        }
+      ],
+      "expected": {
+        "intentB": "blocked_source_locked",
+        "signings": 1,
+        "lockHeldBy": "A"
+      }
+    },
+    {
+      "id": "crash_before_attempt_record",
+      "requirements": [
+        "16.3",
+        "16.34"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "persist_entry"
+        },
+        {
+          "t": 0.1,
+          "event": "crash"
+        },
+        {
+          "t": 5,
+          "event": "restart"
+        }
+      ],
+      "expected": {
+        "stateAfterRestart": "pending",
+        "attemptsAfterRestart": 0,
+        "nextStep": "relay_attempt_1",
+        "relayAttempts": 1
+      }
+    },
+    {
+      "id": "crash_after_relay_status_pending",
+      "requirements": [
+        "16.16",
+        "16.34"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 0.5,
+          "event": "relay_sent"
+        },
+        {
+          "t": 0.6,
+          "event": "crash"
+        },
+        {
+          "t": 5,
+          "event": "restart"
+        },
+        {
+          "t": 5.1,
+          "event": "transaction_status",
+          "status": "pending"
+        }
+      ],
+      "expected": {
+        "stateAfterRestart": "unknown_outcome",
+        "finalState": "submitted",
+        "relayAttempts": 1,
+        "resentBytes": false
+      }
+    },
+    {
+      "id": "crash_after_relay_status_not_found",
+      "requirements": [
+        "16.6",
+        "16.34"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 0.6,
+          "event": "crash"
+        },
+        {
+          "t": 5,
+          "event": "restart"
+        },
+        {
+          "t": 5.1,
+          "event": "transaction_status",
+          "status": "not_found"
+        },
+        {
+          "t": 5.2,
+          "event": "attempt_recorded",
+          "n": 2,
+          "outcome": null
+        },
+        {
+          "t": 5.5,
+          "event": "submit_response",
+          "status": "accepted"
+        }
+      ],
+      "expected": {
+        "finalState": "submitted",
+        "relayAttempts": 2,
+        "resentBytes": "identical",
+        "reSigned": false
+      }
+    },
+    {
+      "id": "lost_response_counts_across_restart",
+      "requirements": [
+        "16.6",
+        "16.34"
+      ],
+      "note": "Attempts with outcome null count conservatively, including across restarts. After four attempts only observation continues.",
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 0.5,
+          "event": "response_lost"
+        },
+        {
+          "t": 2,
+          "event": "attempt_recorded",
+          "n": 2,
+          "outcome": null
+        },
+        {
+          "t": 2.5,
+          "event": "response_lost"
+        },
+        {
+          "t": 3,
+          "event": "crash"
+        },
+        {
+          "t": 10,
+          "event": "restart"
+        },
+        {
+          "t": 10.1,
+          "event": "transaction_status",
+          "status": "not_found"
+        },
+        {
+          "t": 10.2,
+          "event": "attempt_recorded",
+          "n": 3,
+          "outcome": null
+        },
+        {
+          "t": 10.5,
+          "event": "submit_response",
+          "status": "unknown",
+          "relayAttempted": true
+        },
+        {
+          "t": 18.5,
+          "event": "attempt_recorded",
+          "n": 4,
+          "outcome": null
+        },
+        {
+          "t": 19,
+          "event": "submit_response",
+          "status": "unknown",
+          "relayAttempted": true
+        },
+        {
+          "t": 30,
+          "event": "transaction_status",
+          "status": "not_found"
+        }
+      ],
+      "expected": {
+        "relayAttempts": 4,
+        "furtherRelays": "none",
+        "state": "unknown_outcome",
+        "autoReplacement": "never"
+      }
+    },
+    {
+      "id": "in_flight_is_not_an_attempt",
+      "requirements": [
+        "16.25"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 0.5,
+          "event": "submit_response",
+          "httpStatus": 202,
+          "status": "in_flight",
+          "retryAfterSeconds": 2
+        },
+        {
+          "t": 2.5,
+          "event": "transaction_status",
+          "status": "pending"
+        }
+      ],
+      "expected": {
+        "relayAttemptsCounted": 0,
+        "finalState": "submitted",
+        "note": "A confirmed non-relay frees the recorded attempt slot."
+      }
+    },
+    {
+      "id": "coordination_unavailable_is_not_an_attempt",
+      "requirements": [
+        "16.37",
+        "16.38"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 0.1,
+          "event": "submit_response",
+          "httpStatus": 503,
+          "code": "STELLAR_COORDINATION_UNAVAILABLE",
+          "retryAfterSeconds": 5
+        },
+        {
+          "t": 5.1,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 5.5,
+          "event": "submit_response",
+          "status": "accepted"
+        }
+      ],
+      "expected": {
+        "relayAttemptsCounted": 1,
+        "finalState": "submitted"
+      }
+    },
+    {
+      "id": "late_success_after_timeout",
+      "requirements": [
+        "16.7",
+        "16.9"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 15,
+          "event": "submit_response",
+          "httpStatus": 504,
+          "code": "STELLAR_PROVIDER_TIMEOUT"
+        },
+        {
+          "t": 20,
+          "event": "transaction_status",
+          "status": "not_found"
+        },
+        {
+          "t": 25,
+          "event": "transaction_status",
+          "status": "success",
+          "ledger": 1000125
+        }
+      ],
+      "expected": {
+        "states": [
+          "pending",
+          "unknown_outcome",
+          "confirmed"
+        ],
+        "relayAttempts": 1
+      }
+    },
+    {
+      "id": "bad_auth_after_uncertain_relay_is_not_definitive",
+      "requirements": [
+        "16.9"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "attempt_recorded",
+          "n": 1,
+          "outcome": null
+        },
+        {
+          "t": 15,
+          "event": "submit_response",
+          "httpStatus": 504,
+          "code": "STELLAR_PROVIDER_TIMEOUT"
+        },
+        {
+          "t": 17,
+          "event": "attempt_recorded",
+          "n": 2,
+          "outcome": null
+        },
+        {
+          "t": 17.5,
+          "event": "submit_response",
+          "status": "rejected",
+          "resultCode": "txBAD_AUTH",
+          "class": "auth"
+        }
+      ],
+      "expected": {
+        "state": "unknown_outcome",
+        "definitiveRejection": false,
+        "nextStep": "reconcile_status_and_sequence"
+      }
+    },
+    {
+      "id": "different_transaction_consumed_sequence",
+      "requirements": [
+        "16.13",
+        "16.15"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "submit_response",
+          "status": "unknown",
+          "relayAttempted": true
+        },
+        {
+          "t": 30,
+          "event": "transaction_status",
+          "status": "not_found"
+        },
+        {
+          "t": 30.1,
+          "event": "account_sequence",
+          "coherent": true,
+          "sequence": "123456789012345",
+          "closeTimeOffsetFromMaxTime": -90
+        },
+        {
+          "t": 31,
+          "event": "sequence_lookup",
+          "result": "found",
+          "transactionHash": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+          "successful": true
+        }
+      ],
+      "expected": {
+        "states": [
+          "unknown_outcome",
+          "seq_consumed",
+          "superseded"
+        ],
+        "originalMarkedFailed": false,
+        "lockReleased": true,
+        "showOtherTransaction": true
+      }
+    },
+    {
+      "id": "superseded_entry_releases_lock",
+      "requirements": [
+        "16.15",
+        "16.32"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "entry_state",
+          "state": "superseded"
+        },
+        {
+          "t": 1,
+          "event": "confirm",
+          "intentId": "B"
+        }
+      ],
+      "expected": {
+        "intentB": "allowed",
+        "freshSequenceReadBeforeSigning": true
+      }
+    },
+    {
+      "id": "coherent_expiry",
+      "requirements": [
+        "16.12"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "submit_response",
+          "status": "unknown",
+          "relayAttempted": true
+        },
+        {
+          "t": 130,
+          "event": "transaction_status",
+          "status": "not_found"
+        },
+        {
+          "t": 130.1,
+          "event": "account_sequence",
+          "coherent": true,
+          "sequence": "123456789012344",
+          "closeTimeOffsetFromMaxTime": 5
+        }
+      ],
+      "expected": {
+        "finalState": "expired",
+        "lockReleased": true
+      }
+    },
+    {
+      "id": "stale_account_new_ledger_race",
+      "requirements": [
+        "16.12",
+        "16.35"
+      ],
+      "note": "The account read comes from an older ledger than the header whose close time is past maxTime. The gateway must return STELLAR_OBSERVATION_INCOHERENT; an unrelated newer timestamp never proves expiry.",
+      "events": [
+        {
+          "t": 0,
+          "event": "submit_response",
+          "status": "unknown",
+          "relayAttempted": true
+        },
+        {
+          "t": 130,
+          "event": "provider_reads",
+          "account": {
+            "sequence": "123456789012344",
+            "readAtLedger": 1000140
+          },
+          "ledgerHeader": {
+            "sequence": 1000143,
+            "closeTimeOffsetFromMaxTime": 5
+          }
+        },
+        {
+          "t": 130.1,
+          "event": "account_sequence",
+          "coherent": false,
+          "sequence": "123456789012344",
+          "closeTimeOffsetFromMaxTime": 5
+        }
+      ],
+      "expected": {
+        "state": "unknown_outcome",
+        "expired": false,
+        "lockReleased": false,
+        "reason": "account_read_not_bound_to_ledger_close_time"
+      }
+    },
+    {
+      "id": "unresolved_escalates_to_needs_review",
+      "requirements": [
+        "16.27",
+        "16.28",
+        "16.14"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "entry_state",
+          "state": "seq_consumed"
+        },
+        {
+          "t": 1,
+          "event": "sequence_lookup",
+          "result": "not_found_in_coverage",
+          "scanExhausted": true
+        },
+        {
+          "t": 60,
+          "event": "recheck",
+          "result": "no_new_evidence"
+        },
+        {
+          "t": 604800,
+          "event": "recheck",
+          "result": "no_new_evidence"
+        }
+      ],
+      "expected": {
+        "states": [
+          "seq_consumed",
+          "unresolved",
+          "needs_review"
+        ],
+        "lockReleased": true,
+        "escalationAfterSeconds": 604800
+      }
+    },
+    {
+      "id": "needs_review_late_failure",
+      "requirements": [
+        "16.29",
+        "16.31"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "entry_state",
+          "state": "needs_review"
+        },
+        {
+          "t": 10,
+          "event": "transaction_status",
+          "status": "failed",
+          "ledger": 1000125,
+          "feeChargedStroops": "100"
+        }
+      ],
+      "expected": {
+        "finalState": "failed",
+        "feeCharged": "100"
+      }
+    },
+    {
+      "id": "duplicate_intent_warning",
+      "requirements": [
+        "16.35"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "entry_state",
+          "state": "unresolved",
+          "summary": "same_destination_asset_amount_memo"
+        },
+        {
+          "t": 5,
+          "event": "confirm",
+          "intentId": "B",
+          "summary": "same_destination_asset_amount_memo"
+        }
+      ],
+      "expected": {
+        "intentB": "duplicate_intent_warning_requires_explicit_confirmation"
+      }
+    },
+    {
+      "id": "unreadable_envelope_bytes",
+      "requirements": [
+        "16.17"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "restart",
+          "envelopeBytes": "unreadable"
+        },
+        {
+          "t": 0.1,
+          "event": "transaction_status",
+          "status": "not_found"
+        },
+        {
+          "t": 0.2,
+          "event": "account_sequence",
+          "coherent": true,
+          "sequence": "123456789012344",
+          "closeTimeOffsetFromMaxTime": -100
+        }
+      ],
+      "expected": {
+        "relayAttempts": 0,
+        "reSigned": false,
+        "reconcileWith": [
+          "transactionHash",
+          "sequence"
+        ],
+        "state": "unknown_outcome"
+      }
+    },
+    {
+      "id": "reconciliation_during_rollout_pause",
+      "requirements": [
+        "16.18",
+        "19.18"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "policy",
+          "stellarEnabled": false
+        },
+        {
+          "t": 1,
+          "event": "transaction_status",
+          "status": "success",
+          "ledger": 1000125
+        }
+      ],
+      "expected": {
+        "finalState": "confirmed",
+        "newSendsAllowed": false
+      }
+    },
+    {
+      "id": "reconciliation_during_full_maintenance",
+      "requirements": [
+        "19.18",
+        "19.19"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "policy",
+          "maintenance": "full"
+        },
+        {
+          "t": 1,
+          "event": "transaction_status",
+          "status": "pending"
+        },
+        {
+          "t": 2,
+          "event": "account_sequence",
+          "coherent": true,
+          "sequence": "123456789012344",
+          "closeTimeOffsetFromMaxTime": -60
+        }
+      ],
+      "expected": {
+        "statusChecksAllowed": true,
+        "relayAllowed": false,
+        "state": "submitted"
+      }
+    },
+    {
+      "id": "emergency_shutdown_stops_reconciliation",
+      "requirements": [
+        "19.25",
+        "22.11"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "event": "policy",
+          "stellarEmergencyShutdown": true
+        },
+        {
+          "t": 1,
+          "event": "transaction_status",
+          "httpStatus": 503,
+          "code": "STELLAR_EMERGENCY_SHUTDOWN"
+        }
+      ],
+      "expected": {
+        "state": "unchanged",
+        "lockHeld": true,
+        "automaticRequests": "halted"
+      }
+    }
+  ]
+}

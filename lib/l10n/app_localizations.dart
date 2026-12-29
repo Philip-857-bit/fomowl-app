@@ -110,6 +110,18 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @accountSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for additional accounts…'**
+  String get accountSearch;
+
+  /// No description provided for @accountRecoveryPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Account recovery paused. Some accounts may be missing.'**
+  String get accountRecoveryPaused;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
@@ -4147,6 +4159,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimated total'**
   String get transactionEstimatedTotal;
+
+  /// No description provided for @stellarNoMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'No memo is needed for this address.'**
+  String get stellarNoMemo;
+
+  /// No description provided for @stellarCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check deposit requirements'**
+  String get stellarCheck;
+
+  /// No description provided for @stellarFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first deposit must be XLM. Use a sender that can create a Stellar account.'**
+  String get stellarFirst;
+
+  /// No description provided for @stellarMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum first deposit'**
+  String get stellarMinimum;
+
+  /// No description provided for @stellarUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status unavailable. Check before depositing.'**
+  String get stellarUnknown;
+
+  /// No description provided for @stellarReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This account can receive USDC on Stellar.'**
+  String get stellarReady;
+
+  /// No description provided for @stellarBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'USDC deposits may fail or go uncredited. Check before sending USDC.'**
+  String get stellarBlocked;
+
+  /// No description provided for @stellarTestnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Testnet'**
+  String get stellarTestnet;
+
+  /// No description provided for @stellarCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get stellarCopy;
+
+  /// No description provided for @stellarShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get stellarShare;
+
+  /// No description provided for @stellarReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Required reserve'**
+  String get stellarReserve;
+
+  /// No description provided for @stellarSpendable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to send'**
+  String get stellarSpendable;
+
+  /// No description provided for @stellarMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo'**
+  String get stellarMemo;
+
+  /// No description provided for @stellarAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stellar address'**
+  String get stellarAddress;
+
+  /// No description provided for @stellarFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Network fee'**
+  String get stellarFee;
+
+  /// No description provided for @stellarSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Review USDC setup'**
+  String get stellarSetup;
+
+  /// No description provided for @stellarIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer'**
+  String get stellarIssuer;
+
+  /// No description provided for @stellarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Trustline limit'**
+  String get stellarLimit;
+
+  /// No description provided for @stellarShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional XLM needed'**
+  String get stellarShortfall;
+
+  /// No description provided for @stellarPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for issuer authorization.'**
+  String get stellarPending;
+
+  /// No description provided for @stellarFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The USDC trustline has no remaining capacity.'**
+  String get stellarFull;
+
+  /// No description provided for @stellarSetupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.'**
+  String get stellarSetupInfo;
+
+  /// No description provided for @stellarEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable USDC'**
+  String get stellarEnable;
+
+  /// No description provided for @stellarDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee estimates are unavailable or stale. Confirmation may take longer.'**
+  String get stellarDelay;
+
+  /// No description provided for @stellarHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the high network fee.'**
+  String get stellarHigh;
+
+  /// No description provided for @stellarDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar transaction may still settle. Check history before proceeding.'**
+  String get stellarDuplicate;
+
+  /// No description provided for @stellarChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Details changed. Review again.'**
+  String get stellarChanged;
+
+  /// No description provided for @stellarSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for submission. Confirmation is pending.'**
+  String get stellarSubmitted;
+
+  /// No description provided for @stellarCheckHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Check transaction history before trying again.'**
+  String get stellarCheckHistory;
+
+  /// No description provided for @stellarWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'No memo'**
+  String get stellarWithout;
+
+  /// No description provided for @stellarPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos are public. Never enter a password or recovery phrase.'**
+  String get stellarPublic;
+
+  /// No description provided for @stellarMuxed.
+  ///
+  /// In en, this message translates to:
+  /// **'An M-address includes routing information. Remove the memo to continue.'**
+  String get stellarMuxed;
+
+  /// No description provided for @stellarAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked that the recipient accepts payments without a memo.'**
+  String get stellarAcknowledge;
+
+  /// No description provided for @stellarActivation.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment creates a Stellar account. The minimum balance stays locked in the recipient’s account.'**
+  String get stellarActivation;
+
+  /// No description provided for @stellarInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the address, amount and memo.'**
+  String get stellarInvalid;
+
+  /// No description provided for @stellarMissingMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'The recipient requires a memo.'**
+  String get stellarMissingMemo;
+
+  /// No description provided for @stellarRecipientBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination cannot receive this payment. Check its account and trustline.'**
+  String get stellarRecipientBlocked;
+
+  /// No description provided for @stellarOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older transactions'**
+  String get stellarOlder;
+
+  /// No description provided for @stellarLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Older transactions may be missing.'**
+  String get stellarLimited;
+
+  /// No description provided for @stellarJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local transaction records cannot be read. Keep this wallet and contact support before sending again.'**
+  String get stellarJournal;
+
+  /// No description provided for @stellarReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as reviewed and stop automatic checks'**
+  String get stellarReview;
+
+  /// No description provided for @stellarUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unresolved'**
+  String get stellarUnresolved;
+
+  /// No description provided for @stellarActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account activation'**
+  String get stellarActivated;
+
+  /// No description provided for @stellarSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence number'**
+  String get stellarSequence;
+
+  /// No description provided for @stellarRetryScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Some Stellar accounts could not be checked. We will retry.'**
+  String get stellarRetryScan;
+
+  /// No description provided for @stellarLimitedScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier Stellar history could not be checked. You can add accounts manually.'**
+  String get stellarLimitedScan;
+
+  /// No description provided for @stellarRemoveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Stellar transactions may still complete after local records are erased. Continue?'**
+  String get stellarRemoveWarning;
+
+  /// No description provided for @stellarRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get stellarRejected;
+
+  /// No description provided for @stellarExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stellarExpired;
+
+  /// No description provided for @stellarSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by another transaction'**
+  String get stellarSuperseded;
+
+  /// No description provided for @stellarTrustline.
+  ///
+  /// In en, this message translates to:
+  /// **'Trustline change'**
+  String get stellarTrustline;
+
+  /// No description provided for @stellarOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get stellarOperation;
 }
 
 class _AppLocalizationsDelegate

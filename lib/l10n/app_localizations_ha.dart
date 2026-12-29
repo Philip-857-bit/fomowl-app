@@ -9,6 +9,13 @@ class AppLocalizationsHa extends AppLocalizations {
   AppLocalizationsHa([String locale = 'ha']) : super(locale);
 
   @override
+  String get accountSearch => 'Ana neman ƙarin asusu…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'An dakatar da dawo da asusu na ɗan lokaci. Wasu asusu na iya ɓacewa.';
+
+  @override
   String get appName => 'Owllet';
 
   @override
@@ -2223,4 +2230,175 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Ƙiyasin jimilla';
+
+  @override
+  String get stellarNoMemo => 'Ba a buƙatar saƙon memo ga wannan adireshin.';
+
+  @override
+  String get stellarCheck => 'Duba sharuɗɗan ajiya';
+
+  @override
+  String get stellarFirst =>
+      'Ajiyar farko dole ta kasance XLM. Yi amfani da mai aikawa da zai iya ƙirƙirar asusun Stellar.';
+
+  @override
+  String get stellarMinimum => 'Mafi ƙarancin ajiyar farko';
+
+  @override
+  String get stellarUnknown =>
+      'Ba a san matsayin asusun ba. Bincika kafin ajiya.';
+
+  @override
+  String get stellarReady => 'Wannan asusun zai iya karɓar USDC a Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'Ajiyar USDC na iya gaza ko ta ƙi shiga asusu. Bincika kafin aikawa.';
+
+  @override
+  String get stellarTestnet => 'Cibiyar gwaji';
+
+  @override
+  String get stellarCopy => 'Kwafa';
+
+  @override
+  String get stellarShare => 'Raba';
+
+  @override
+  String get stellarReserve => 'Ajiyar da ake buƙata';
+
+  @override
+  String get stellarSpendable => 'Abin da za a iya aikawa';
+
+  @override
+  String get stellarMemo => 'Saƙon memo';
+
+  @override
+  String get stellarAddress => 'Adireshin Stellar';
+
+  @override
+  String get stellarFee => 'Kuɗin cibiyar';
+
+  @override
+  String get stellarSetup => 'Duba saitin USDC';
+
+  @override
+  String get stellarIssuer => 'Mai bayarwa';
+
+  @override
+  String get stellarLimit => 'Iyakar layin amana';
+
+  @override
+  String get stellarShortfall => 'Ƙarin XLM da ake buƙata';
+
+  @override
+  String get stellarPending => 'Ana jiran izinin mai bayarwa.';
+
+  @override
+  String get stellarFull => 'Layin amana na USDC ya cika.';
+
+  @override
+  String get stellarSetupInfo =>
+      'Layin amana yana ba asusun damar riƙe USDC. Ajiyar za ta zauna a asusunka muddin layin yana buɗe.';
+
+  @override
+  String get stellarEnable => 'Kunna USDC';
+
+  @override
+  String get stellarDelay =>
+      'Ba a samu sabon kiyasin kuɗin cibiyar ba. Tabbatarwa na iya ɗaukar lokaci.';
+
+  @override
+  String get stellarHigh => 'Na amince da kuɗin cibiyar mai yawa.';
+
+  @override
+  String get stellarDuplicate =>
+      'Wata ma’amala makamanciya na iya kammala. Duba tarihi kafin ci gaba.';
+
+  @override
+  String get stellarChanged => 'Bayanai sun canza. Sake dubawa.';
+
+  @override
+  String get stellarSubmitted => 'An adana don aikawa. Ana jiran tabbaci.';
+
+  @override
+  String get stellarCheckHistory => 'Duba tarihin ma’amala kafin sake gwadawa.';
+
+  @override
+  String get stellarWithout => 'Ba memo';
+
+  @override
+  String get stellarPublic =>
+      'Kowa zai iya ganin memo. Kada a saka kalmar sirri ko kalmomin dawo da asusu.';
+
+  @override
+  String get stellarMuxed =>
+      'Adireshin M yana da bayanan isarwa. Cire memo kafin ci gaba.';
+
+  @override
+  String get stellarAcknowledge =>
+      'Na tabbatar mai karɓa yana karɓar kuɗi ba tare da memo ba.';
+
+  @override
+  String get stellarActivation =>
+      'Wannan biyan zai buɗe asusun Stellar. Za a riƙe mafi ƙarancin kuɗi a asusun mai karɓa.';
+
+  @override
+  String get stellarInvalid => 'Duba adireshi, adadi da memo.';
+
+  @override
+  String get stellarMissingMemo => 'Mai karɓa yana buƙatar memo.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'Ba za a iya karɓar wannan kuɗi ba. Duba asusun da layin amana.';
+
+  @override
+  String get stellarOlder => 'Tsofaffin ma’amaloli';
+
+  @override
+  String get stellarLimited => 'Wasu tsofaffin ma’amaloli na iya ɓacewa.';
+
+  @override
+  String get stellarJournal =>
+      'Ba a iya karanta bayanan gida ba. Riƙe walat ɗin kuma tuntuɓi tallafi kafin sake aikawa.';
+
+  @override
+  String get stellarReview => 'Na duba, daina bincike ta atomatik';
+
+  @override
+  String get stellarUnresolved => 'Ba a tabbatar da sakamako ba';
+
+  @override
+  String get stellarActivated => 'Kunna asusu';
+
+  @override
+  String get stellarSequence => 'Lambar jeri';
+
+  @override
+  String get stellarRetryScan =>
+      'Ba a iya duba wasu asusun Stellar ba. Za mu sake gwadawa.';
+
+  @override
+  String get stellarLimitedScan =>
+      'Ba a iya bincika tsohon tarihin Stellar ba. Za ka iya ƙara asusu da kanka.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Ma’amalolin Stellar masu jira na iya kammala bayan share bayanan na’ura. A ci gaba?';
+
+  @override
+  String get stellarRejected => 'An ƙi';
+
+  @override
+  String get stellarExpired => 'Lokaci ya ƙare';
+
+  @override
+  String get stellarSuperseded => 'Wata ma’amala ta maye gurbinta';
+
+  @override
+  String get stellarTrustline => 'Canjin layin amana';
+
+  @override
+  String get stellarOperation => 'Aiki';
 }

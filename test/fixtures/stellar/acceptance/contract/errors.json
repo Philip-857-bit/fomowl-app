@@ -1,0 +1,627 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "contract",
+  "kind": "conformance",
+  "contract": {
+    "schemaVersion": "stellar.wallet.v1",
+    "openapi": "backend/docs/contracts/stellar/v1/openapi.yaml",
+    "revision": "1.0.0-draft.3"
+  },
+  "requirements": [
+    "19.4",
+    "19.6",
+    "19.9",
+    "19.24",
+    "19.25",
+    "26.6"
+  ],
+  "description": "Gateway error bodies and the exact legacy middleware bodies (B18).",
+  "validator": "fomowl_wallet/tools/stellar_fixtures/validate-contract.mjs",
+  "name": "errors",
+  "cases": [
+    {
+      "id": "error_400_unknown_field",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 400,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_UNKNOWN_FIELD",
+          "message": "Request contains an undeclared field."
+        }
+      }
+    },
+    {
+      "id": "error_400_secret_material",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 400,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_SECRET_MATERIAL_REJECTED",
+          "message": "Secret material is never accepted."
+        }
+      }
+    },
+    {
+      "id": "error_400_invalid_address",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 400,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_INVALID_ADDRESS",
+          "message": "Invalid Stellar address."
+        }
+      }
+    },
+    {
+      "id": "error_401",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 401,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_UNAUTHORIZED",
+          "message": "Wallet session required."
+        }
+      }
+    },
+    {
+      "id": "error_403",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 403,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_FORBIDDEN",
+          "message": "Wallet session does not match walletAddress."
+        }
+      }
+    },
+    {
+      "id": "error_404_network",
+      "operationId": "postAccount",
+      "networkKey": "stellar:mainnet",
+      "status": 404,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_NETWORK_UNSUPPORTED",
+          "message": "Unknown Stellar network."
+        }
+      }
+    },
+    {
+      "id": "error_413",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 413,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_PAYLOAD_TOO_LARGE",
+          "message": "Request too large."
+        }
+      }
+    },
+    {
+      "id": "error_429_gateway",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "5"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_RATE_LIMITED",
+          "message": "Too many Stellar requests.",
+          "retryAfterSeconds": 5
+        }
+      },
+      "clientInterpretation": "wait_retry_after_then_back_off"
+    },
+    {
+      "id": "error_503_disabled",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_DISABLED",
+          "message": "Stellar is not enabled."
+        }
+      }
+    },
+    {
+      "id": "error_503_emergency_shutdown",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_EMERGENCY_SHUTDOWN",
+          "message": "Stellar is temporarily stopped."
+        }
+      }
+    },
+    {
+      "id": "error_503_network_unavailable",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_NETWORK_UNAVAILABLE",
+          "message": "Stellar network unavailable."
+        }
+      }
+    },
+    {
+      "id": "error_503_provider_retry_hint",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "3"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_PROVIDER_UNAVAILABLE",
+          "message": "Stellar provider temporarily unavailable.",
+          "retryAfterSeconds": 3
+        }
+      }
+    },
+    {
+      "id": "error_504",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 504,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_PROVIDER_TIMEOUT",
+          "message": "Stellar provider timed out."
+        }
+      }
+    },
+    {
+      "id": "error_429_missing_retry_after_header",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "violates",
+      "violation": "header",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_RATE_LIMITED",
+          "message": "Too many Stellar requests.",
+          "retryAfterSeconds": 5
+        }
+      }
+    },
+    {
+      "id": "error_429_header_disagrees_with_body",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "9"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_RATE_LIMITED",
+          "message": "Too many Stellar requests.",
+          "retryAfterSeconds": 5
+        }
+      }
+    },
+    {
+      "id": "error_429_missing_retry_after_seconds",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "5"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_RATE_LIMITED",
+          "message": "Too many Stellar requests."
+        }
+      }
+    },
+    {
+      "id": "error_429_zero_retry_after",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "violates",
+      "violation": "header",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "0"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_RATE_LIMITED",
+          "message": "Too many Stellar requests.",
+          "retryAfterSeconds": 1
+        }
+      }
+    },
+    {
+      "id": "error_400_with_503_code",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 400,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_PROVIDER_UNAVAILABLE",
+          "message": "Unavailable."
+        }
+      }
+    },
+    {
+      "id": "error_503_unknown_code",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_SOMETHING_ELSE",
+          "message": "Unknown."
+        }
+      }
+    },
+    {
+      "id": "error_without_schema_version",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "error": {
+          "code": "STELLAR_PROVIDER_UNAVAILABLE",
+          "message": "Unavailable."
+        }
+      }
+    },
+    {
+      "id": "error_401_undeclared_on_public_read",
+      "operationId": "getCapabilities",
+      "networkKey": "stellar:testnet",
+      "status": 401,
+      "expect": "violates",
+      "violation": "schema",
+      "body": {
+        "schemaVersion": "stellar.wallet.v1",
+        "error": {
+          "code": "STELLAR_UNAUTHORIZED",
+          "message": "Not used on public reads."
+        }
+      }
+    },
+    {
+      "id": "legacy_governor_429",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "1"
+      },
+      "body": {
+        "error": "Rate limit exceeded",
+        "message": "Please retry in 1 second."
+      },
+      "clientInterpretation": "treat_as_rate_limited_honor_retry_after"
+    },
+    {
+      "id": "legacy_governor_429_plural",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "3"
+      },
+      "body": {
+        "error": "Rate limit exceeded",
+        "message": "Please retry in 3 seconds."
+      }
+    },
+    {
+      "id": "legacy_feature_disabled_503",
+      "operationId": "postSubmit",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "intentId": "6f1f6c1e-3a52-4c55-9a7e-2b8f1d0c9e41",
+        "expectedTransactionHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "envelopeXdr": "AAAA"
+      },
+      "body": {
+        "error": "Feature unavailable",
+        "code": "FEATURE_DISABLED",
+        "feature": "transfers",
+        "message": "This feature is temporarily unavailable."
+      },
+      "clientInterpretation": "block_submission_keep_read_only_reconciliation"
+    },
+    {
+      "id": "legacy_maintenance_503",
+      "operationId": "postSubmit",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "intentId": "6f1f6c1e-3a52-4c55-9a7e-2b8f1d0c9e41",
+        "expectedTransactionHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "envelopeXdr": "AAAA"
+      },
+      "headers": {
+        "Retry-After": "300"
+      },
+      "body": {
+        "error": "Maintenance",
+        "code": "MAINTENANCE_MODE",
+        "message": "Owllet is temporarily undergoing maintenance. Please try again shortly.",
+        "retryAfterSeconds": 300
+      },
+      "clientInterpretation": "show_maintenance_honor_retry_after"
+    },
+    {
+      "id": "legacy_maintenance_503_zero_retry",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "conforms",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "0"
+      },
+      "body": {
+        "error": "Maintenance",
+        "code": "MAINTENANCE_MODE",
+        "message": "Owllet is temporarily undergoing maintenance. Please try again shortly.",
+        "retryAfterSeconds": 0
+      },
+      "clientInterpretation": "use_client_minimum_backoff"
+    },
+    {
+      "id": "legacy_governor_with_extra_field",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "1"
+      },
+      "body": {
+        "error": "Rate limit exceeded",
+        "message": "Please retry in 1 second.",
+        "code": "RATE_LIMITED"
+      }
+    },
+    {
+      "id": "legacy_governor_header_disagrees",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 429,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "2"
+      },
+      "body": {
+        "error": "Rate limit exceeded",
+        "message": "Please retry in 1 second."
+      }
+    },
+    {
+      "id": "legacy_maintenance_header_disagrees",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "60"
+      },
+      "body": {
+        "error": "Maintenance",
+        "code": "MAINTENANCE_MODE",
+        "message": "Owllet is temporarily undergoing maintenance. Please try again shortly.",
+        "retryAfterSeconds": 300
+      }
+    },
+    {
+      "id": "legacy_feature_disabled_with_retry_after",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "violates",
+      "violation": "semantic",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "headers": {
+        "Retry-After": "30"
+      },
+      "body": {
+        "error": "Feature unavailable",
+        "code": "FEATURE_DISABLED",
+        "feature": "transfers",
+        "message": "This feature is temporarily unavailable."
+      }
+    },
+    {
+      "id": "legacy_maintenance_missing_retry_after_seconds",
+      "operationId": "postAccount",
+      "networkKey": "stellar:testnet",
+      "status": 503,
+      "expect": "violates",
+      "violation": "schema",
+      "request": {
+        "walletAddress": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "accountId": "GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6"
+      },
+      "body": {
+        "error": "Maintenance",
+        "code": "MAINTENANCE_MODE",
+        "message": "Owllet is temporarily undergoing maintenance. Please try again shortly."
+      }
+    }
+  ]
+}

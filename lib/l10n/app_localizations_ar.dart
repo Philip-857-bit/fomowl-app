@@ -9,6 +9,13 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get accountSearch => 'جارٍ البحث عن حسابات إضافية…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'توقفت الاستعادة مؤقتًا. قد لا تظهر بعض الحسابات.';
+
+  @override
   String get appName => 'Owllet';
 
   @override
@@ -2215,4 +2222,172 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'الإجمالي المقدر';
+
+  @override
+  String get stellarNoMemo => 'لا تحتاج إلى مذكرة لهذا العنوان.';
+
+  @override
+  String get stellarCheck => 'تحقق من متطلبات الإيداع';
+
+  @override
+  String get stellarFirst =>
+      'يجب أن يكون أول إيداع بعملة XLM. استخدم خدمة إرسال تدعم إنشاء حساب Stellar.';
+
+  @override
+  String get stellarMinimum => 'الحد الأدنى لأول إيداع';
+
+  @override
+  String get stellarUnknown => 'حالة الحساب غير متاحة. تحقق منها قبل الإيداع.';
+
+  @override
+  String get stellarReady => 'يمكن لهذا الحساب استقبال USDC عبر Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'قد تفشل إيداعات USDC أو لا تُضاف إلى رصيدك. تحقّق قبل الإرسال.';
+
+  @override
+  String get stellarTestnet => 'شبكة الاختبار';
+
+  @override
+  String get stellarCopy => 'نسخ';
+
+  @override
+  String get stellarShare => 'مشاركة';
+
+  @override
+  String get stellarReserve => 'الاحتياطي المطلوب';
+
+  @override
+  String get stellarSpendable => 'المتاح للإرسال';
+
+  @override
+  String get stellarMemo => 'مذكرة';
+
+  @override
+  String get stellarAddress => 'عنوان Stellar';
+
+  @override
+  String get stellarFee => 'رسوم الشبكة';
+
+  @override
+  String get stellarSetup => 'مراجعة إعداد USDC';
+
+  @override
+  String get stellarIssuer => 'الجهة المُصدرة';
+
+  @override
+  String get stellarLimit => 'حد خط الثقة';
+
+  @override
+  String get stellarShortfall => 'كمية XLM الإضافية المطلوبة';
+
+  @override
+  String get stellarPending => 'بانتظار موافقة الجهة المُصدرة.';
+
+  @override
+  String get stellarFull => 'لا توجد سعة متبقية في خط ثقة USDC.';
+
+  @override
+  String get stellarSetupInfo =>
+      'يسمح خط الثقة بالاحتفاظ بعملة USDC. يبقى الاحتياطي في حسابك ما دام الخط مفتوحًا.';
+
+  @override
+  String get stellarEnable => 'تفعيل USDC';
+
+  @override
+  String get stellarDelay =>
+      'تقديرات الرسوم غير متاحة أو قديمة. قد يستغرق التأكيد وقتًا أطول.';
+
+  @override
+  String get stellarHigh => 'أوافق على رسوم الشبكة المرتفعة.';
+
+  @override
+  String get stellarDuplicate =>
+      'قد تكتمل معاملة مشابهة. راجع السجل قبل المتابعة.';
+
+  @override
+  String get stellarChanged => 'تغيّرت التفاصيل. راجعها مجددًا.';
+
+  @override
+  String get stellarSubmitted => 'حُفظت المعاملة للإرسال. بانتظار التأكيد.';
+
+  @override
+  String get stellarCheckHistory => 'راجع سجل المعاملات قبل إعادة المحاولة.';
+
+  @override
+  String get stellarWithout => 'بلا مذكرة';
+
+  @override
+  String get stellarPublic =>
+      'المذكرات عامة. لا تدخل كلمة مرور أو عبارة استرداد.';
+
+  @override
+  String get stellarMuxed =>
+      'يتضمن عنوان M معلومات التوجيه. احذف المذكرة للمتابعة.';
+
+  @override
+  String get stellarAcknowledge => 'تحققت من أن المستلم يقبل الدفع بلا مذكرة.';
+
+  @override
+  String get stellarActivation =>
+      'ينشئ هذا الدفع حساب Stellar. يظل الحد الأدنى للرصيد محجوزًا في حساب المستلم.';
+
+  @override
+  String get stellarInvalid => 'تحقق من العنوان والمبلغ والمذكرة.';
+
+  @override
+  String get stellarMissingMemo => 'يشترط المستلم مذكرة.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'لا يمكن للمستلم تلقي هذه الدفعة. تحقق من الحساب وخط الثقة.';
+
+  @override
+  String get stellarOlder => 'المعاملات الأقدم';
+
+  @override
+  String get stellarLimited => 'قد تكون بعض المعاملات الأقدم مفقودة.';
+
+  @override
+  String get stellarJournal =>
+      'تعذرت قراءة السجلات المحلية. احتفظ بالمحفظة واتصل بالدعم قبل الإرسال مجددًا.';
+
+  @override
+  String get stellarReview => 'وضع علامة تمت المراجعة وإيقاف الفحص التلقائي';
+
+  @override
+  String get stellarUnresolved => 'النتيجة غير محسومة';
+
+  @override
+  String get stellarActivated => 'تفعيل الحساب';
+
+  @override
+  String get stellarSequence => 'رقم التسلسل';
+
+  @override
+  String get stellarRetryScan => 'تعذر فحص بعض حسابات Stellar. سنعيد المحاولة.';
+
+  @override
+  String get stellarLimitedScan =>
+      'تعذر فحص سجل Stellar الأقدم. يمكنك إضافة الحسابات يدويًا.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'قد تكتمل معاملات Stellar المعلّقة بعد حذف السجلات المحلية. هل تريد المتابعة؟';
+
+  @override
+  String get stellarRejected => 'مرفوضة';
+
+  @override
+  String get stellarExpired => 'منتهية الصلاحية';
+
+  @override
+  String get stellarSuperseded => 'حلّت محلها معاملة أخرى';
+
+  @override
+  String get stellarTrustline => 'تغيير خط الثقة';
+
+  @override
+  String get stellarOperation => 'العملية';
 }

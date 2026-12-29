@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import 'package:fomowl_wallet/services/bridge_service.dart';
@@ -34,7 +35,7 @@ void main() {
               result = '0x3b9aca00';
             case 'eth_estimateGas':
               final tx = (body['params'] as List).first as Map;
-              expect(tx['from'], sender.hex);
+              expect(tx['from'], sender.with0x);
               expect(tx['to'], step.to);
               expect(tx['value'], '0x3e8');
               expect(tx['data'], step.data);
@@ -73,7 +74,7 @@ void main() {
         step: step,
         nativeSymbol: 'ETH',
       );
-      expect(tx.to?.hex, step.to);
+      expect(tx.to?.with0x, step.to);
       expect(tx.value?.getInWei, step.value);
       expect(tx.data, [0x12, 0x34]);
       expect(tx.gasPrice?.getInWei, BigInt.from(1000000000));

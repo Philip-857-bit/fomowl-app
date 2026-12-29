@@ -1,0 +1,310 @@
+{
+  "generator": {
+    "name": "owllet-stellar-fixtures",
+    "sdk": "@stellar/stellar-sdk@17.5.0"
+  },
+  "fixtureSet": "memo",
+  "requirements": [
+    "11.14",
+    "11.15",
+    "12.2",
+    "12.3",
+    "12.4",
+    "12.5",
+    "12.6",
+    "12.8",
+    "13.6",
+    "13.7",
+    "26.11"
+  ],
+  "description": "Memo source conflicts, M_Address plus memo from every input source and SEP-0029 decisions.",
+  "cases": [
+    {
+      "id": "qr_and_manual_memo_conflict",
+      "inputs": [
+        {
+          "source": "qr",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memo": {
+            "type": "text",
+            "value": "A1"
+          }
+        },
+        {
+          "source": "manual",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memo": {
+            "type": "text",
+            "value": "A2"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "stop",
+        "reason": "memo_conflict_requires_explicit_choice"
+      }
+    },
+    {
+      "id": "qr_and_manual_memo_type_conflict",
+      "inputs": [
+        {
+          "source": "qr",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memo": {
+            "type": "text",
+            "value": "42"
+          }
+        },
+        {
+          "source": "manual",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memo": {
+            "type": "id",
+            "value": "42"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "stop",
+        "reason": "memo_conflict_requires_explicit_choice"
+      }
+    },
+    {
+      "id": "muxed_with_memo_from_qr",
+      "inputs": [
+        {
+          "source": "qr",
+          "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC",
+          "memo": {
+            "type": "id",
+            "value": "7"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "reject",
+        "reason": "muxed_destination_with_memo",
+        "explanation": "owllet_safety_policy"
+      }
+    },
+    {
+      "id": "muxed_with_memo_from_payment_request",
+      "inputs": [
+        {
+          "source": "payment_request",
+          "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC",
+          "memo": {
+            "type": "id",
+            "value": "7"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "reject",
+        "reason": "muxed_destination_with_memo",
+        "explanation": "owllet_safety_policy"
+      }
+    },
+    {
+      "id": "muxed_with_memo_from_provider_instruction",
+      "inputs": [
+        {
+          "source": "provider_instruction",
+          "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC",
+          "memo": {
+            "type": "id",
+            "value": "7"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "reject",
+        "reason": "muxed_destination_with_memo",
+        "explanation": "owllet_safety_policy"
+      }
+    },
+    {
+      "id": "muxed_with_memo_from_manual",
+      "inputs": [
+        {
+          "source": "manual",
+          "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC",
+          "memo": {
+            "type": "id",
+            "value": "7"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "reject",
+        "reason": "muxed_destination_with_memo",
+        "explanation": "owllet_safety_policy"
+      }
+    },
+    {
+      "id": "memo_required_flag_changes_before_signing",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "not_set",
+          "memo": {
+            "type": "none"
+          }
+        },
+        {
+          "event": "user_acknowledges_memo_warning"
+        },
+        {
+          "event": "pre_sign_refresh",
+          "memoRequired": "required"
+        }
+      ],
+      "expected": {
+        "decision": "block",
+        "reason": "memo_required",
+        "requiresNewConfirmation": true
+      }
+    },
+    {
+      "id": "send_blocked_after_failed_refresh",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "not_set",
+          "memo": {
+            "type": "text",
+            "value": "A1"
+          }
+        },
+        {
+          "event": "pre_sign_refresh",
+          "result": "unavailable"
+        }
+      ],
+      "expected": {
+        "decision": "block",
+        "reason": "memo_required_status_unavailable"
+      }
+    },
+    {
+      "id": "memo_required_status_stale",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "not_set",
+          "ageSeconds": 31,
+          "freshnessLimitSeconds": 30
+        }
+      ],
+      "expected": {
+        "decision": "block",
+        "reason": "memo_required_status_stale"
+      }
+    },
+    {
+      "id": "sep0029_matrix_1",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "required",
+          "memo": {
+            "type": "none"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "block",
+        "reason": "memo_required"
+      }
+    },
+    {
+      "id": "sep0029_matrix_2",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "required",
+          "memo": {
+            "type": "text",
+            "value": ""
+          }
+        }
+      ],
+      "expected": {
+        "decision": "block",
+        "reason": "memo_required_empty_text"
+      }
+    },
+    {
+      "id": "sep0029_matrix_3",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "required",
+          "memo": {
+            "type": "id",
+            "value": "0"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "sep0029_matrix_4",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "not_set",
+          "memo": {
+            "type": "none"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "warn_and_acknowledge",
+        "reason": "exchanges_often_require_memo"
+      }
+    },
+    {
+      "id": "sep0029_matrix_5",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "GBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GJQX",
+          "memoRequired": "not_set",
+          "memo": {
+            "type": "text",
+            "value": "A1"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "sep0029_skipped_for_muxed",
+      "steps": [
+        {
+          "event": "destination_preflight",
+          "destination": "MBAW5XGWORWVFE2XTJYDTLDHXTY2Q2MO73HYCGB3XMFMQ562Q2W2GAAAAAAAAAABUTTTC",
+          "memoRequired": "not_checked_muxed",
+          "memo": {
+            "type": "none"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "allow"
+      }
+    }
+  ]
+}

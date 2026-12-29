@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'stellar/history/stellar_discovery_notice.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -38,6 +39,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
   @override
   void initState() {
     super.initState();
+    WalletService.accountsRevision.addListener(_loadWallets);
     _loadWallets();
   }
 
@@ -55,6 +57,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
   @override
   void dispose() {
     _blockchain?.removeListener(_handleBlockchainChange);
+    WalletService.accountsRevision.removeListener(_loadWallets);
     super.dispose();
   }
 
@@ -428,6 +431,8 @@ class _WalletsScreenState extends State<WalletsScreen> {
       ToastUtils.showError(l.mustKeepOneWallet);
       return;
     }
+    final warn = await _walletService.stellarSafety.removalWarning(account.address);
+    if (!mounted) return;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -437,7 +442,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
           style: GoogleFonts.outfit(color: Colors.white),
         ),
         content: Text(
-          l.removeWalletWarning,
+          warn ? '${l.removeWalletWarning}\n\n${l.stellarRemoveWarning}' : l.removeWalletWarning,
           style: GoogleFonts.outfit(color: Colors.white70),
         ),
         actions: [
@@ -558,6 +563,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
   }
 
   String _familyLabel(ChainFamily family) => switch (family) {
+    ChainFamily.stellar => 'Stellar',
     ChainFamily.bitcoin => 'Bitcoin',
     ChainFamily.evm => 'EVM',
     ChainFamily.solana => 'Solana',
@@ -704,7 +710,10 @@ class _WalletsScreenState extends State<WalletsScreen> {
                     )
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                      children: _walletListItems(),
+                      children: [
+                        StellarDiscoveryNotice(_walletAccounts),
+                        ..._walletListItems(),
+                      ],
                     ),
             ),
             Padding(

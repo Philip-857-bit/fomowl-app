@@ -120,7 +120,7 @@ String? bridgeFamilyLogoUrl(ChainFamily family) => switch (family) {
   ChainFamily.bitcoin => BitcoinCatalog.mainnet.logoUrl,
   ChainFamily.solana => SolanaCatalog.mainnet.logoUrl,
   ChainFamily.tron => TronCatalog.mainnet.logoUrl,
-  ChainFamily.evm => null,
+  ChainFamily.evm || ChainFamily.stellar => null,
 };
 
 double? destinationAmountUsd({

@@ -1,6 +1,6 @@
 import 'token_standard.dart';
 
-enum ChainFamily { evm, solana, tron, bitcoin }
+enum ChainFamily { evm, solana, tron, bitcoin, stellar }
 
 extension ChainFamilyCodec on ChainFamily {
   String get wireValue => switch (this) {
@@ -8,14 +8,23 @@ extension ChainFamilyCodec on ChainFamily {
     ChainFamily.solana => 'solana',
     ChainFamily.tron => 'tron',
     ChainFamily.bitcoin => 'bitcoin',
+    ChainFamily.stellar => 'stellar',
   };
 
-  static ChainFamily fromWireValue(String? value) {
-    return switch (value?.trim().toLowerCase()) {
+  static ChainFamily fromWireValue(String? value) =>
+      tryFromWireValue(value) ??
+      (throw const FormatException('Unknown chain family'));
+
+  static ChainFamily? tryFromWireValue(String? value) {
+    final key = value?.trim().toLowerCase() ?? '';
+    if (key.isEmpty || RegExp(r'^\d+$').hasMatch(key)) return ChainFamily.evm;
+    return switch (key) {
+      'evm' => ChainFamily.evm,
       'solana' => ChainFamily.solana,
       'tron' => ChainFamily.tron,
       'bitcoin' => ChainFamily.bitcoin,
-      _ => ChainFamily.evm,
+      'stellar' => ChainFamily.stellar,
+      _ => null,
     };
   }
 }
@@ -28,6 +37,39 @@ class NetworkKey {
   static String solana(String cluster) => 'solana:${_solanaNetworkId(cluster)}';
 
   static String tron(String networkId) => 'tron:${networkId.trim()}';
+
+  static String stellar(String networkId) =>
+      switch (networkId.trim().toLowerCase()) {
+        'pubnet' => 'stellar:pubnet',
+        'testnet' => 'stellar:testnet',
+        _ => throw const FormatException('Unsupported Stellar wallet network'),
+      };
+
+  static ChainFamily? tryFamilyOf(String? networkKey) {
+    final key = networkKey?.trim().toLowerCase() ?? '';
+    final parts = key.split(':');
+    if (parts.length == 1) {
+      return key.isEmpty || RegExp(r'^\d+$').hasMatch(key)
+          ? ChainFamily.evm
+          : null;
+    }
+    // WalletConnect uses CAIP-2 for EVM selections.
+    if (parts.first == 'eip155') {
+      return evmChainIdOf(key) == null ? null : ChainFamily.evm;
+    }
+    if (parts.length != 2 ||
+        parts.last.isEmpty ||
+        !RegExp(r'^[a-z]+$').hasMatch(parts.first)) {
+      return null;
+    }
+    final family = ChainFamilyCodec.tryFromWireValue(parts.first);
+    if (family == ChainFamily.stellar &&
+        key != 'stellar:pubnet' &&
+        key != 'stellar:testnet') {
+      return null;
+    }
+    return family;
+  }
 
   static String bitcoin(String networkId) {
     final id = networkId.trim().toLowerCase();
@@ -46,17 +88,34 @@ class NetworkKey {
     };
   }
 
-  static ChainFamily familyOf(String? networkKey) {
-    final trimmed = networkKey?.trim();
-    if (trimmed == null || trimmed.isEmpty) {
-      return ChainFamily.evm;
+  static ChainFamily familyOf(String? networkKey) =>
+      tryFamilyOf(networkKey) ??
+      (throw const FormatException('Unsupported wallet network'));
+
+  static bool isLegacyEntry(Map<dynamic, dynamic> entry, {String? fallback}) {
+    final raw = entry['networkKey']?.toString().trim();
+    final key = raw == null || raw.isEmpty ? fallback : raw;
+    if (key == null && entry['family'] != null) {
+      final explicit = ChainFamilyCodec.tryFromWireValue(
+        entry['family'].toString(),
+      );
+      return explicit != null && explicit != ChainFamily.stellar;
     }
-    return ChainFamilyCodec.fromWireValue(trimmed.split(':').first);
+    final family = tryFamilyOf(key);
+    if (family == null || family == ChainFamily.stellar) return false;
+    final explicit = entry['family'];
+    return explicit == null ||
+        ChainFamilyCodec.tryFromWireValue(explicit.toString()) == family;
   }
 
   static int? evmChainIdOf(String? networkKey) {
     final parts = networkKey?.trim().split(':') ?? const [];
-    if (parts.length != 2 || parts[0].toLowerCase() != 'evm') {
+    if (parts.length == 1 && RegExp(r'^\d+$').hasMatch(parts.first)) {
+      return int.tryParse(parts.first);
+    }
+    if (parts.length != 2 ||
+        !const {'evm', 'eip155'}.contains(parts.first.toLowerCase()) ||
+        !RegExp(r'^\d+$').hasMatch(parts.last)) {
       return null;
     }
     return int.tryParse(parts[1]);
@@ -86,6 +145,12 @@ class BitcoinLegacyUiIds {
 
 /// EVM Chain configuration
 class EvmChain {
+  static bool isEvmEntry(Map<String, dynamic> entry) =>
+      NetworkKey.isLegacyEntry(entry) &&
+      ChainFamilyCodec.tryFromWireValue(entry['family']?.toString()) ==
+          ChainFamily.evm &&
+      NetworkKey.tryFamilyOf(entry['networkKey']?.toString()) ==
+          ChainFamily.evm;
   final String name;
   final String symbol;
   final int chainId;
@@ -113,6 +178,9 @@ class EvmChain {
     ChainFamily.tron => NetworkKey.tron('mainnet'),
     ChainFamily.evm => NetworkKey.evm(chainId),
     ChainFamily.bitcoin => BitcoinLegacyUiIds.networkKey(chainId),
+    ChainFamily.stellar => throw UnsupportedError(
+      'Stellar requires a network key',
+    ),
   };
 
   Map<String, dynamic> toJson() => {

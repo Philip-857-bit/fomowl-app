@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/swap/swap_screen.dart';
 import '../../services/blockchain_service.dart';
@@ -11,6 +12,7 @@ import '../discover/discover_screen.dart';
 import '../mini_apps/mini_app_host_screen.dart';
 import '../../services/runtime_config_service.dart';
 import '../../services/wallet_service.dart';
+import '../../services/wallet_vault_service.dart';
 import 'app_shell_bottom_navigation.dart';
 import 'app_shell_controller.dart';
 
@@ -35,12 +37,54 @@ class _AppShellScreenState extends State<AppShellScreen> {
   void initState() {
     super.initState();
     _runtimeConfig.addListener(_recoverFromDisabledFeature);
+    _runtimeConfig.addListener(_provisionStellar);
+    WalletService.discoveryStatus.addListener(_retryDiscovery);
     unawaited(_migrateWalletVaults());
+    unawaited(WalletService().resumeSeedAccountDiscovery());
+  }
+
+  Timer? _retryTimer;
+  int _retryStep = 0;
+
+  void _retryDiscovery() {
+    _retryTimer?.cancel();
+    final status = WalletService.discoveryStatus.value;
+    if (status == SeedDiscoveryStatus.idle) _retryStep = 0;
+    if (status != SeedDiscoveryStatus.paused ||
+        !WalletService.stellarRecheckPending) {
+      return;
+    }
+    const seconds = [30, 60, 120, 300];
+    final delay = seconds[_retryStep];
+    if (_retryStep < seconds.length - 1) _retryStep++;
+    _retryTimer = Timer(Duration(seconds: delay), () {
+      final policy = _runtimeConfig.stellarPolicy?.policy;
+      if (mounted &&
+          !WalletVaultService.isLocked &&
+          policy != null &&
+          policy.stellarEnabled &&
+          !policy.stellarEmergencyShutdown) {
+        unawaited(WalletService().resumeSeedAccountDiscovery());
+      }
+    });
+  }
+
+  DateTime? _lastStellarCheck;
+
+  void _provisionStellar() {
+    final checkedAt = _runtimeConfig.stellarPolicy?.checkedAt;
+    if (!mounted || checkedAt == _lastStellarCheck) return;
+    _lastStellarCheck = checkedAt;
+    if (_runtimeConfig.stellarPolicy?.policy.stellarEnabled == true) {
+      unawaited(WalletService().resumeSeedAccountDiscovery());
+    }
+    unawaited(WalletService().ensureActiveStellar());
   }
 
   Future<void> _migrateWalletVaults() async {
     try {
       await WalletService().migrateWalletVaults();
+      _provisionStellar();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -54,6 +98,9 @@ class _AppShellScreenState extends State<AppShellScreen> {
   @override
   void dispose() {
     _runtimeConfig.removeListener(_recoverFromDisabledFeature);
+    _runtimeConfig.removeListener(_provisionStellar);
+    WalletService.discoveryStatus.removeListener(_retryDiscovery);
+    _retryTimer?.cancel();
     super.dispose();
   }
 
@@ -207,15 +254,60 @@ class _AppShellScreenState extends State<AppShellScreen> {
             const DiscoverScreen(),
           ],
         ),
-        bottomNavigationBar: AppShellBottomNavigation(
-          bitcoinBridgeOnly:
-              context.watch<BlockchainService>().activeFamily ==
-              ChainFamily.bitcoin,
-          currentTab: controller.currentTab,
-          onTabTap: _selectTab,
-          onPayTap: _openOwlletPay,
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (controller.currentTab == AppShellTab.wallet)
+              const _RecoveryNotice(),
+            AppShellBottomNavigation(
+              bitcoinBridgeOnly:
+                  context.watch<BlockchainService>().activeFamily ==
+                  ChainFamily.bitcoin,
+              currentTab: controller.currentTab,
+              onTabTap: _selectTab,
+              onPayTap: _openOwlletPay,
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _RecoveryNotice extends StatelessWidget {
+  const _RecoveryNotice();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: WalletService.discoveryStatus,
+    builder: (context, status, _) {
+      if (status == SeedDiscoveryStatus.idle) return const SizedBox.shrink();
+      final l = AppLocalizations.of(context);
+      final paused = status == SeedDiscoveryStatus.paused;
+      return Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              if (!paused)
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(paused ? l.accountRecoveryPaused : l.accountSearch),
+              ),
+              if (paused)
+                TextButton(
+                  onPressed: () => WalletService().resumeSeedAccountDiscovery(),
+                  child: Text(l.retry),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

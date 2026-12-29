@@ -186,7 +186,7 @@ mod tests {
     };
     use bip39::{Language, Mnemonic};
     use ed25519_dalek::{Signature, Verifier, VerifyingKey};
-    use secp256k1::{ecdsa::RecoverableSignature, Message, Secp256k1};
+    use secp256k1::{ecdsa::RecoverableSignature, Message};
     use solana_keypair::Keypair;
 
     fn fixture_seed() -> Vec<u8> {
@@ -308,8 +308,8 @@ mod tests {
             RecoverableSignature::from_compact(&compact, recovery_id).expect("recoverable sig");
         let digest = hex::decode(raw_hash).expect("hash");
         let message = Message::from_digest(digest.as_slice().try_into().expect("32-byte hash"));
-        Secp256k1::new()
-            .recover_ecdsa(message, &recoverable)
+        recoverable
+            .recover_ecdsa(message)
             .expect("recover public key");
     }
 }

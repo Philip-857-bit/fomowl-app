@@ -33,61 +33,65 @@ dependencies:
     sdk: flutter
 
   # UI & Icons
-  cupertino_icons: ^1.0.9
-  google_fonts: ^8.2.0
+  cupertino_icons: ^2.0.0
+  # google_fonts 9.0.0 requires Dart ^3.13.0 (Flutter 3.44.6 ships Dart 3.12.2).
+  google_fonts: ^8.2.1
   
   # Web3 & Crypto
-  web3dart: ^2.7.3
-  bip39: ^1.0.6
-  bip32: ^2.0.0
+  web3dart: ^3.0.3
+  wallet: ^0.0.18
   hex: ^0.2.0
   
   # Security & Storage
-  flutter_secure_storage: ^10.3.1
-  local_auth: ^3.0.2
+  # reown_walletkit 1.5.3 -> reown_core 1.5.3 pins flutter_secure_storage ^10.0.0.
+  flutter_secure_storage: ^10.3.4
+  local_auth: ^3.0.4
   
   # State Management
-  provider: ^6.1.5+1
+  provider: ^6.1.6
   
   # QR Code
   qr_flutter: ^4.1.0
-  mobile_scanner: ^7.4.0
+  mobile_scanner: ^7.5.1
   
   # Utils
   intl: ^0.20.2
-  shared_preferences: ^2.5.5
-  flutter_svg: ^2.2.3
-  share_plus: ^13.3.0
-  http: ^1.2.2
-  dio: ^5.11.0
-  dio_smart_retry: ^6.0.0
-  fluttertoast: ^10.0.0
-  url_launcher: ^6.3.0
-  in_app_review: ^2.0.10
-  eth_sig_util: ^0.0.9
+  shared_preferences: ^2.5.6
+  # flutter_svg >=2.6.0 requires vector_graphics_compiler >=1.3.6 -> cli_util ^0.6.0,
+  # while flutter_launcher_icons 0.14.4 pins cli_util ^0.4.1.
+  flutter_svg: ^2.5.1
+  share_plus: ^13.3.1
+  http: ^1.7.0
+  dio: ^5.12.0
+  dio_smart_retry: ^7.0.1
+  fluttertoast: ^10.0.3
+  url_launcher: ^6.3.3
+  in_app_review: ^2.0.12
   flutter_native_splash: ^2.4.8
-  package_info_plus: ^10.2.1
+  package_info_plus: ^10.2.2
   shorebird_code_push: ^2.0.7
-  argon2: ^1.0.1
-  decimal: ^3.2.5
-  firebase_core: ^4.12.1
-  firebase_messaging: ^16.4.3
-  flutter_local_notifications: ^19.4.0
+  pointycastle: ^4.0.0
+  decimal: ^3.3.0
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
+  flutter_local_notifications: ^23.2.0
   showcaseview: ^5.1.0
-  file_picker: ^12.0.0
+  file_picker: ^13.6.3
 
   rust_lib_fomowl_wallet:
     path: rust_builder
-  flutter_rust_bridge: 2.11.1
+  flutter_rust_bridge: 2.13.0
   # Curated Discover DApp browser only; see docs/discover_browser_security.md.
   flutter_inappwebview: ^6.2.0-beta.3
-  crypto: ^3.0.7
-  reown_walletkit: 1.3.8
-  app_links: 7.2.1
-  play_install_referrer: ^0.5.0
-  cronet_http: ^1.10.1
+  crypto: ^3.0.8
+  reown_walletkit: ^1.5.3
+  app_links: ^7.2.2
+  play_install_referrer: ^0.6.0
+  cronet_http: ^1.10.3
+  # cupertino_http >=3.1.1 requires code_assets ^2 -> hooks ^2.2 -> meta ^1.19,
+  # while Flutter 3.44.6 pins meta 1.18.0.
   cupertino_http: ^3.1.0
-  sentry_flutter: ^10.8.0
+  sentry_flutter: ^10.10.0
 
 
 dev_dependencies:
@@ -103,10 +107,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.14.1
-
-dependency_overrides:
-  package_info_plus: ^10.2.1
+  flutter_launcher_icons: ^0.14.4
 
 
 # For information on the generic Dart part of this file, see the
