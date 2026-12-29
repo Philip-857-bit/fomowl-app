@@ -74,7 +74,7 @@ class AppNotificationService {
     );
 
     await _localNotifications.initialize(
-      const InitializationSettings(
+      settings: const InitializationSettings(
         android: androidSettings,
         iOS: darwinSettings,
       ),
@@ -157,10 +157,10 @@ class AppNotificationService {
     );
 
     await _localNotifications.show(
-      _notificationIdFor(message),
-      title,
-      body,
-      NotificationDetails(
+      id: _notificationIdFor(message),
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
         android: androidDetails,
         iOS: const DarwinNotificationDetails(),
       ),
@@ -182,10 +182,10 @@ class AppNotificationService {
       return;
     }
     await _localNotifications.show(
-      DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff),
-      trimmedTitle,
-      (body ?? '').trim().isEmpty ? null : body!.trim(),
-      const NotificationDetails(
+      id: DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff),
+      title: trimmedTitle,
+      body: (body ?? '').trim().isEmpty ? null : body!.trim(),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _defaultChannelId,
           _defaultChannelName,

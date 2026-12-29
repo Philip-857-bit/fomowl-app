@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hex/hex.dart';
 import 'package:http/testing.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import 'package:fomowl_wallet/models/chain.dart';
@@ -576,7 +577,8 @@ void main() {
             maxFeePerGasWei: typed ? gas : null,
             maxPriorityFeePerGasWei: typed ? priority : null,
           );
-          expect(raw, '0x${typed ? '02' : ''}${HEX.encode(expected)}');
+          // web3dart 3.x already prepends the EIP-2718 0x02 type byte for EIP-1559.
+          expect(raw, '0x${HEX.encode(expected)}');
         },
       );
     }

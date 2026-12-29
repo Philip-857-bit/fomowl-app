@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:math';
 
-import 'package:argon2/argon2.dart' as dart_argon2;
+import 'package:pointycastle/key_derivators/api.dart' as dart_argon2;
+import 'package:pointycastle/key_derivators/argon2.dart' as dart_argon2;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../src/rust/api/argon2.dart' as rust_argon2;
 import 'package:flutter/foundation.dart';
@@ -1120,18 +1121,13 @@ class StorageService implements WalletVaultStore {
     final parameters = dart_argon2.Argon2Parameters(
       dart_argon2.Argon2Parameters.ARGON2_id,
       Uint8List.fromList(base64Decode(salt)),
+      desiredKeyLength: _passcodeHashBytes,
       version: dart_argon2.Argon2Parameters.ARGON2_VERSION_13,
       iterations: iterations,
       memoryPowerOf2: memoryPowerOf2,
     );
     final generator = dart_argon2.Argon2BytesGenerator()..init(parameters);
-    final result = Uint8List(_passcodeHashBytes);
-    generator.generateBytes(
-      Uint8List.fromList(parameters.converter.convert(passcode)),
-      result,
-      0,
-      result.length,
-    );
+    final result = generator.process(Uint8List.fromList(utf8.encode(passcode)));
     return base64Encode(result);
   }
 

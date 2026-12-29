@@ -1,4 +1,4 @@
-import 'package:web3dart/crypto.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import 'bridge_service.dart';

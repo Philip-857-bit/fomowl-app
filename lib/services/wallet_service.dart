@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart' as pkg_crypto;
 
 import 'package:flutter/foundation.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 import 'package:hex/hex.dart';
 import 'http_client_service.dart';
@@ -846,7 +847,7 @@ class WalletService {
     if (expectedSender != null && sender != expectedSender) {
       throw Exception('Transaction sender does not match the active wallet');
     }
-    return _evmSigningAccountForAddress(sender.hex);
+    return _evmSigningAccountForAddress(sender.with0x);
   }
 
   Future<EvmSigningAccount> getEvmSigningAccountForAddress(
@@ -866,7 +867,7 @@ class WalletService {
     try {
       final signer = await _storage.openVaultAccount(
         family: ChainFamily.evm,
-        address: sender.hex,
+        address: sender.with0x,
         loadLegacyKey: () => getPrivateKey(resolved),
       );
       return EvmTransactionService.fromVault(sender: sender, signer: signer);
@@ -1013,7 +1014,7 @@ class WalletService {
       final tokenContractAddress = EthereumAddress.fromHex(tokenAddress);
       final recipient = EthereumAddress.fromHex(toAddress);
       final data = await NativeCrypto.encodeErc20Transfer(
-        toAddress: recipient.hex,
+        toAddress: recipient.with0x,
         amount: amountInBaseUnits,
       );
 
@@ -1059,8 +1060,8 @@ class WalletService {
   }) async {
     final intent = EvmFeeIntent(
       chainId: chainId,
-      sender: account.address.hex,
-      destination: to.hex,
+      sender: account.address.with0x,
+      destination: to.with0x,
       valueWei: valueWei,
       data: data,
       rpcScope: client,
@@ -1078,15 +1079,15 @@ class WalletService {
               )
             : (await _feeService(client).quote(
                 chainId: chainId,
-                sender: account.address.hex,
-                destination: to.hex,
+                sender: account.address.with0x,
+                destination: to.with0x,
                 valueWei: valueWei,
                 data: data,
               )).forTier(EvmFeeTier.normal));
     if (!quote.intent.matches(
       chainId: chainId,
-      sender: account.address.hex,
-      destination: to.hex,
+      sender: account.address.with0x,
+      destination: to.with0x,
       valueWei: valueWei,
       data: data,
       rpcScope: client,
@@ -1097,7 +1098,7 @@ class WalletService {
     }
     quote.requireFresh(DateTime.now());
     final journal = _storage.evmOutbound;
-    await journal.activate(account.address.hex);
+    await journal.activate(account.address.with0x);
     EvmOutboundReservation? reservation;
     var abortedLocally = false;
     try {
@@ -1117,7 +1118,7 @@ class WalletService {
         validateBeforeSigning: () => quote.requireFresh(DateTime.now()),
         beforeBroadcast: (signed) async {
           final current = await getCurrentWalletAddress();
-          if (current?.toLowerCase() != account.address.hex.toLowerCase()) {
+          if (current?.toLowerCase() != account.address.with0x.toLowerCase()) {
             throw const EvmReplacementException('Wallet context changed');
           }
           final confirmedNonce = await client
@@ -1137,7 +1138,7 @@ class WalletService {
             confirmedNonce: confirmedNonce,
           );
           if ((await getCurrentWalletAddress())?.toLowerCase() !=
-              account.address.hex.toLowerCase()) {
+              account.address.with0x.toLowerCase()) {
             throw const EvmReplacementException('Wallet context changed');
           }
         },
@@ -1173,15 +1174,15 @@ class WalletService {
     final data = native
         ? Uint8List(0)
         : await NativeCrypto.encodeErc20Transfer(
-            toAddress: recipient.hex,
+            toAddress: recipient.with0x,
             amount: amountInBaseUnits,
           );
     return _feeService(client).quote(
       chainId: chainId,
-      sender: sender.hex,
+      sender: sender.with0x,
       destination: native
-          ? recipient.hex
-          : EthereumAddress.fromHex(tokenAddress).hex,
+          ? recipient.with0x
+          : EthereumAddress.fromHex(tokenAddress).with0x,
       valueWei: native ? amountInBaseUnits : BigInt.zero,
       data: data,
     );
@@ -1214,8 +1215,8 @@ class WalletService {
       final recipient = EthereumAddress.fromHex(toAddress);
       final isErc1155 = tokenType.toUpperCase().contains('1155');
       final data = await NativeCrypto.encodeNftTransfer(
-        fromAddress: sender.hex,
-        toAddress: recipient.hex,
+        fromAddress: sender.with0x,
+        toAddress: recipient.with0x,
         tokenId: tokenId,
         amount: amount,
         isErc1155: isErc1155,
@@ -1267,7 +1268,7 @@ class WalletService {
     final account = await _activeEvmSigningAccount();
     try {
       if (expectedFromAddress != null &&
-          account.address.hex.toLowerCase() !=
+          account.address.with0x.toLowerCase() !=
               expectedFromAddress.toLowerCase()) {
         throw StateError('The selected wallet changed before signing.');
       }
@@ -1387,8 +1388,8 @@ class WalletService {
     final nftContractAddress = EthereumAddress.fromHex(contractAddress);
     final isErc1155 = tokenType.toUpperCase().contains('1155');
     final data = await NativeCrypto.encodeNftTransfer(
-      fromAddress: sender.hex,
-      toAddress: recipient.hex,
+      fromAddress: sender.with0x,
+      toAddress: recipient.with0x,
       tokenId: tokenId,
       amount: amount,
       isErc1155: isErc1155,

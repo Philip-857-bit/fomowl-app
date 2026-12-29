@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:web3dart/crypto.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import '../../models/chain.dart';
@@ -226,7 +226,7 @@ class AssetChainNativeBridgeService {
     final token =
         (await _read(chain, contract, 'TOKEN')).single as EthereumAddress;
     if (current != 'evm.${chain.chainId}' ||
-        token.hex.toLowerCase() !=
+        token.with0x.toLowerCase() !=
             deployment.token!.tokenAddress.toLowerCase()) {
       throw StateError(
         'Bridge deployment does not match its configured network or token.',
@@ -299,7 +299,7 @@ class AssetChainNativeBridgeService {
     }
     try {
       final recipient = EthereumAddress.fromHex(feeQuote.feeRecipient!);
-      if (recipient.hex.toLowerCase() == _zeroAddressHex) {
+      if (recipient.with0x.toLowerCase() == _zeroAddressHex) {
         return (amount: BigInt.zero, bps: 0, usd: null, recipient: null);
       }
     } catch (_) {
@@ -479,7 +479,7 @@ class AssetChainNativeBridgeService {
       rpcUrl: chain.rpcUrl,
       chainId: chain.chainId,
       expectedFromAddress: sender,
-      toAddress: to.hex,
+      toAddress: to.with0x,
       dataHex: '0x${bytesToHex(data)}',
       valueInWei: value,
     );
@@ -645,7 +645,7 @@ class AssetChainNativeBridgeService {
     }
     try {
       final recipient = EthereumAddress.fromHex(recipientHex);
-      if (recipient.hex.toLowerCase() == _zeroAddressHex) return;
+      if (recipient.with0x.toLowerCase() == _zeroAddressHex) return;
       onStatus?.call('Collecting platform fee');
       if (route.isNative) {
         await _broadcast(

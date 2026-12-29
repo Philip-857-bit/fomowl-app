@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:hex/hex.dart';
-import 'package:web3dart/crypto.dart' as web3_crypto;
+import 'package:web3dart/web3dart.dart' as web3_crypto;
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import '../src/rust/api/wallet_vault.dart' as rust_account;
@@ -41,7 +42,7 @@ class EvmSigningAccount {
 
   @override
   String toString() =>
-      'EvmSigningAccount(address: ${address.hex}, key: REDACTED)';
+      'EvmSigningAccount(address: ${address.with0x}, key: REDACTED)';
 }
 
 /// Flutter-side coordination for the shared Rust EVM signing engine.
@@ -153,7 +154,7 @@ class EvmTransactionService {
       chainId: BigInt.from(chainId),
       nonce: BigInt.from(resolvedNonce),
       gasLimit: BigInt.from(gasLimit),
-      toAddress: to?.hex,
+      toAddress: to?.with0x,
       valueWei: valueWei.toString(),
       dataHex: data == null ? '' : '0x${HEX.encode(data)}',
       gasPriceWei: gasPriceWei?.toString(),
@@ -167,9 +168,9 @@ class EvmTransactionService {
     if (beforeBroadcast != null) {
       final fields = EvmTransactionFields(
         chainId: chainId,
-        sender: account.address.hex,
+        sender: account.address.with0x,
         nonce: resolvedNonce,
-        destination: to?.hex ?? '',
+        destination: to?.with0x ?? '',
         valueWei: valueWei,
         dataHex: data == null || data.isEmpty ? '0x' : '0x${HEX.encode(data)}',
         gasLimit: gasLimit,

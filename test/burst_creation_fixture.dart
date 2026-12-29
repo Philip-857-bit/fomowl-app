@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:web3dart/crypto.dart';
+import 'package:web3dart/web3dart.dart';
 
 const testBurstWallet = '0x1111111111111111111111111111111111111111';
 const testBurstFactory = '0x2222222222222222222222222222222222222222';

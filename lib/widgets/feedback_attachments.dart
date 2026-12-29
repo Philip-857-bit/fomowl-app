@@ -48,7 +48,11 @@ class _FeedbackAttachmentsState extends State<FeedbackAttachments> {
       }
       // Validate the entire selection before starting any upload.
       for (final file in files) {
-        validateFeedbackFile(file.name, await file.length());
+        final size = await file.length();
+        validateFeedbackFile(
+          file.name,
+          size ?? (await file.readAsBytes()).length,
+        );
       }
       final wallet = await WalletService().getCurrentWalletAddress();
       if (wallet == null || wallet.isEmpty) {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:web3dart/web3dart.dart';
+import 'package:wallet/wallet.dart';
 
 import '../services/blockchain/blockchain_catalog.dart';
 
@@ -234,7 +234,7 @@ class TokenIcon extends StatelessWidget {
     final isEvmHexAddress = RegExp(r'^(0x)?[a-fA-F0-9]{40}$').hasMatch(trimmed);
     if (isEvmHexAddress) {
       try {
-        values.add(EthereumAddress.fromHex(trimmed).hexEip55);
+        values.add(EthereumAddress.fromHex(trimmed).eip55With0x);
       } catch (_) {
         // The lower-case candidate remains usable as a CDN fallback.
       }

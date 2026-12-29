@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:web3dart/crypto.dart';
 import 'package:web3dart/json_rpc.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 
 import '../../services/http_client_service.dart';
@@ -386,8 +386,8 @@ class BurstNetworkFee {
         .timeout(const Duration(seconds: 15));
     if (transaction == null) return false;
     return transaction.hash.toLowerCase() == hash.toLowerCase() &&
-        transaction.from.hex.toLowerCase() == plan.wallet &&
-        transaction.to?.hex.toLowerCase() == plan.to &&
+        transaction.from.with0x.toLowerCase() == plan.wallet &&
+        transaction.to?.with0x.toLowerCase() == plan.to &&
         transaction.value.getInWei == plan.value &&
         '0x${bytesToHex(transaction.input)}'.toLowerCase() == plan.data;
   }

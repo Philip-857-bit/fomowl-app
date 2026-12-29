@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:hex/hex.dart';
+import 'package:wallet/wallet.dart';
 import 'package:web3dart/web3dart.dart';
 import '../models/evm_fee_quote.dart';
 import '../models/evm_outbound_transaction.dart';
@@ -324,7 +325,7 @@ class EvmReplacementService {
       }
       await _current(fields.sender, isCurrent);
       signer = await openSigner();
-      if (signer.address.hex.toLowerCase() != fields.sender ||
+      if (signer.address.with0x.toLowerCase() != fields.sender ||
           signer.isClosed) {
         throw const EvmReplacementException(
           'Signing account does not match this wallet',
