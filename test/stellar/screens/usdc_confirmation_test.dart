@@ -56,6 +56,10 @@ void main() {
           changed: changed,
         );
         await tester.pumpAndSettle();
+        expect(find.text(l.stellarDuplicate), findsOneWidget);
+        expect(find.byType(AddressChunks), findsNothing);
+        await tester.tap(find.text(l.continue_));
+        await tester.pumpAndSettle();
         expect(
           find.text(l.stellarChanged),
           changed ? findsOneWidget : findsNothing,

@@ -783,5 +783,20 @@
   "stellarActivation": "This payment creates a Stellar account. The minimum balance stays locked in the recipient’s account.",
   "stellarInvalid": "Check the address, amount and memo.",
   "stellarMissingMemo": "The recipient requires a memo.",
-  "stellarRecipientBlocked": "The destination cannot receive this payment. Check its account and trustline."
+  "stellarRecipientBlocked": "The destination cannot receive this payment. Check its account and trustline.",
+  "stellarOlder": "Older transactions",
+  "stellarLimited": "Older transactions may be missing.",
+  "stellarJournal": "Local transaction records cannot be read. Keep this wallet and contact support before sending again.",
+  "stellarReview": "Mark as reviewed and stop automatic checks",
+  "stellarUnresolved": "Outcome unresolved",
+  "stellarActivated": "Account activation",
+  "stellarSequence": "Sequence number",
+  "stellarRetryScan": "Some Stellar accounts could not be checked. We will retry.",
+  "stellarLimitedScan": "Earlier Stellar history could not be checked. You can add accounts manually.",
+  "stellarRemoveWarning": "Pending Stellar transactions may still complete after local records are erased. Continue?",
+  "stellarRejected": "Rejected",
+  "stellarExpired": "Expired",
+  "stellarSuperseded": "Replaced by another transaction",
+  "stellarTrustline": "Trustline change",
+  "stellarOperation": "Operation"
 }

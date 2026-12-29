@@ -2352,4 +2352,53 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get stellarRecipientBlocked =>
       'Ba za a iya karɓar wannan kuɗi ba. Duba asusun da layin amana.';
+
+  @override
+  String get stellarOlder => 'Tsofaffin ma’amaloli';
+
+  @override
+  String get stellarLimited => 'Wasu tsofaffin ma’amaloli na iya ɓacewa.';
+
+  @override
+  String get stellarJournal =>
+      'Ba a iya karanta bayanan gida ba. Riƙe walat ɗin kuma tuntuɓi tallafi kafin sake aikawa.';
+
+  @override
+  String get stellarReview => 'Na duba, daina bincike ta atomatik';
+
+  @override
+  String get stellarUnresolved => 'Ba a tabbatar da sakamako ba';
+
+  @override
+  String get stellarActivated => 'Kunna asusu';
+
+  @override
+  String get stellarSequence => 'Lambar jeri';
+
+  @override
+  String get stellarRetryScan =>
+      'Ba a iya duba wasu asusun Stellar ba. Za mu sake gwadawa.';
+
+  @override
+  String get stellarLimitedScan =>
+      'Ba a iya bincika tsohon tarihin Stellar ba. Za ka iya ƙara asusu da kanka.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Ma’amalolin Stellar masu jira na iya kammala bayan share bayanan na’ura. A ci gaba?';
+
+  @override
+  String get stellarRejected => 'An ƙi';
+
+  @override
+  String get stellarExpired => 'Lokaci ya ƙare';
+
+  @override
+  String get stellarSuperseded => 'Wata ma’amala ta maye gurbinta';
+
+  @override
+  String get stellarTrustline => 'Canjin layin amana';
+
+  @override
+  String get stellarOperation => 'Aiki';
 }

@@ -2235,4 +2235,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stellarRecipientBlocked => '收款方无法接收此付款。请检查账户和信任线。';
+
+  @override
+  String get stellarOlder => '更早的交易';
+
+  @override
+  String get stellarLimited => '较早的交易可能不完整。';
+
+  @override
+  String get stellarJournal => '无法读取本地交易记录。请保留钱包并在再次发送前联系支持。';
+
+  @override
+  String get stellarReview => '标记为已查看并停止自动检查';
+
+  @override
+  String get stellarUnresolved => '结果未确定';
+
+  @override
+  String get stellarActivated => '账户激活';
+
+  @override
+  String get stellarSequence => '序列号';
+
+  @override
+  String get stellarRetryScan => '部分 Stellar 账户暂时无法检查，稍后将重试。';
+
+  @override
+  String get stellarLimitedScan => '无法检查较早的 Stellar 历史。你可以手动添加账户。';
+
+  @override
+  String get stellarRemoveWarning => '删除本地记录后，待处理的 Stellar 交易仍可能完成。是否继续？';
+
+  @override
+  String get stellarRejected => '已拒绝';
+
+  @override
+  String get stellarExpired => '已过期';
+
+  @override
+  String get stellarSuperseded => '已被其他交易替代';
+
+  @override
+  String get stellarTrustline => '信任线变更';
+
+  @override
+  String get stellarOperation => '操作';
 }

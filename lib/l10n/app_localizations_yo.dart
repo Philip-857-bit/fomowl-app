@@ -2341,4 +2341,54 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get stellarRecipientBlocked =>
       'Olùgbà kò lè gba owó yìí. Ṣàyẹ̀wò àkọọ́lẹ̀ àti ìlà ìgbẹ́kẹ̀lé.';
+
+  @override
+  String get stellarOlder => 'Àwọn ìdúnàádúrà àtijọ́';
+
+  @override
+  String get stellarLimited => 'Àwọn ìdúnàádúrà àtijọ́ kan lè má sí.';
+
+  @override
+  String get stellarJournal =>
+      'A kò lè ka àkọsílẹ̀ lórí ẹ̀rọ. Pa àpò yìí mọ́ kí o sì kàn sí ìrànlọ́wọ́ kí o tó tún fi owó ránṣẹ́.';
+
+  @override
+  String get stellarReview =>
+      'Sàmì pé mo ti ṣàyẹ̀wò kí o sì dá àyẹ̀wò aládàáṣiṣẹ́ dúró';
+
+  @override
+  String get stellarUnresolved => 'Àbájáde kò tíì dájú';
+
+  @override
+  String get stellarActivated => 'Mímú àkọọ́lẹ̀ ṣiṣẹ́';
+
+  @override
+  String get stellarSequence => 'Nọ́mbà ìtẹ̀lé';
+
+  @override
+  String get stellarRetryScan =>
+      'A kò lè ṣàyẹ̀wò àwọn àkọọ́lẹ̀ Stellar kan. A ó tún gbìyànjú.';
+
+  @override
+  String get stellarLimitedScan =>
+      'A kò lè ṣàyẹ̀wò ìtàn Stellar àtijọ́. O lè fi àkọọ́lẹ̀ kún un fúnra rẹ.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Àwọn ìdúnàádúrà Stellar tó ń dúró lè parí lẹ́yìn tí a bá pa àkọsílẹ̀ lórí ẹ̀rọ rẹ́. Tẹ̀síwájú?';
+
+  @override
+  String get stellarRejected => 'A kọ̀ ọ́';
+
+  @override
+  String get stellarExpired => 'Àkókò ti kọjá';
+
+  @override
+  String get stellarSuperseded => 'Ìdúnàádúrà mìíràn ti rọ́pò rẹ̀';
+
+  @override
+  String get stellarTrustline => 'Àyípadà ìlà ìgbẹ́kẹ̀lé';
+
+  @override
+  String get stellarOperation => 'Ìṣe';
 }

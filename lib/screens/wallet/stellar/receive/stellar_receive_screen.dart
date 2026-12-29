@@ -21,7 +21,8 @@ import 'stellar_receive_content.dart';
 class StellarReceiveOptions extends StatefulWidget {
   final String wallet;
   final Widget Function(ReceiveTarget)? sendBuilder;
-  StellarReceiveOptions(this.wallet, {this.sendBuilder})
+  final Widget Function(ReceiveTarget)? historyBuilder;
+  StellarReceiveOptions(this.wallet, {this.sendBuilder, this.historyBuilder})
     : super(key: ValueKey(wallet));
   @override
   State<StellarReceiveOptions> createState() => _OptionsState();
@@ -63,7 +64,9 @@ class _OptionsState extends State<StellarReceiveOptions> {
                 target.network == StellarNetwork.testnet))
           TextButton.icon(
             icon: Icon(
-              widget.sendBuilder == null
+              widget.historyBuilder != null
+                  ? Icons.history
+                  : widget.sendBuilder == null
                   ? Icons.qr_code_rounded
                   : Icons.north_east_rounded,
               color: AppColors.accentRed,
@@ -73,7 +76,11 @@ class _OptionsState extends State<StellarReceiveOptions> {
               children: [
                 NetworkBadge(target.network),
                 StellarLtrText(
-                  widget.sendBuilder == null ? 'XLM' : 'XLM / USDC',
+                  widget.historyBuilder != null
+                      ? AppLocalizations.of(context).history
+                      : widget.sendBuilder == null
+                      ? 'XLM'
+                      : 'XLM / USDC',
                 ),
               ],
             ),
@@ -87,6 +94,7 @@ class _OptionsState extends State<StellarReceiveOptions> {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) =>
+                      widget.historyBuilder?.call(target) ??
                       widget.sendBuilder?.call(target) ??
                       StellarReceiveScreen(target: target),
                 ),

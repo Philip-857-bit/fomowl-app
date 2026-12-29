@@ -783,5 +783,20 @@
   "stellarActivation": "ينشئ هذا الدفع حساب Stellar. يظل الحد الأدنى للرصيد محجوزًا في حساب المستلم.",
   "stellarInvalid": "تحقق من العنوان والمبلغ والمذكرة.",
   "stellarMissingMemo": "يشترط المستلم مذكرة.",
-  "stellarRecipientBlocked": "لا يمكن للمستلم تلقي هذه الدفعة. تحقق من الحساب وخط الثقة."
+  "stellarRecipientBlocked": "لا يمكن للمستلم تلقي هذه الدفعة. تحقق من الحساب وخط الثقة.",
+  "stellarOlder": "المعاملات الأقدم",
+  "stellarLimited": "قد تكون بعض المعاملات الأقدم مفقودة.",
+  "stellarJournal": "تعذرت قراءة السجلات المحلية. احتفظ بالمحفظة واتصل بالدعم قبل الإرسال مجددًا.",
+  "stellarReview": "وضع علامة تمت المراجعة وإيقاف الفحص التلقائي",
+  "stellarUnresolved": "النتيجة غير محسومة",
+  "stellarActivated": "تفعيل الحساب",
+  "stellarSequence": "رقم التسلسل",
+  "stellarRetryScan": "تعذر فحص بعض حسابات Stellar. سنعيد المحاولة.",
+  "stellarLimitedScan": "تعذر فحص سجل Stellar الأقدم. يمكنك إضافة الحسابات يدويًا.",
+  "stellarRemoveWarning": "قد تكتمل معاملات Stellar المعلّقة بعد حذف السجلات المحلية. هل تريد المتابعة؟",
+  "stellarRejected": "مرفوضة",
+  "stellarExpired": "منتهية الصلاحية",
+  "stellarSuperseded": "حلّت محلها معاملة أخرى",
+  "stellarTrustline": "تغيير خط الثقة",
+  "stellarOperation": "العملية"
 }

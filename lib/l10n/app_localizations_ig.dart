@@ -2340,4 +2340,53 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get stellarRecipientBlocked =>
       'Onye nnata enweghị ike ịnata ego a. Lelee akaụntụ na ahịrị ntụkwasị obi.';
+
+  @override
+  String get stellarOlder => 'Azụmahịa gara aga';
+
+  @override
+  String get stellarLimited => 'Ụfọdụ azụmahịa gara aga nwere ike ghara ịdị.';
+
+  @override
+  String get stellarJournal =>
+      'Enweghị ike ịgụ ndekọ dị na ngwaọrụ a. Debe obere akpa a ma kpọtụrụ ndị nkwado tupu izipu ọzọ.';
+
+  @override
+  String get stellarReview => 'Kaa na enyochala ma kwụsị nyocha akpaka';
+
+  @override
+  String get stellarUnresolved => 'Achọpụtabeghị nsonaazụ';
+
+  @override
+  String get stellarActivated => 'Ịmalite akaụntụ';
+
+  @override
+  String get stellarSequence => 'Nọmba usoro';
+
+  @override
+  String get stellarRetryScan =>
+      'Enweghị ike ịlele akaụntụ Stellar ụfọdụ. Anyị ga-anwale ọzọ.';
+
+  @override
+  String get stellarLimitedScan =>
+      'Enweghị ike ịlele akụkọ Stellar ochie. Ị nwere ike ịgbakwunye akaụntụ n’onwe gị.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Azụmahịa Stellar na-echere nwere ike imezu mgbe ehichapụrụ ndekọ ngwaọrụ. Gaa n’ihu?';
+
+  @override
+  String get stellarRejected => 'Ajụrụ ya';
+
+  @override
+  String get stellarExpired => 'Oge agwụla';
+
+  @override
+  String get stellarSuperseded => 'Azụmahịa ọzọ anọchiela ya';
+
+  @override
+  String get stellarTrustline => 'Mgbanwe ahịrị ntụkwasị obi';
+
+  @override
+  String get stellarOperation => 'Ọrụ';
 }

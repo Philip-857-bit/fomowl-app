@@ -786,5 +786,20 @@
   "stellarActivation": "此付款将创建 Stellar 账户。最低余额将锁定在收款方账户中。",
   "stellarInvalid": "请检查地址、金额和备注。",
   "stellarMissingMemo": "收款方要求填写备注。",
-  "stellarRecipientBlocked": "收款方无法接收此付款。请检查账户和信任线。"
+  "stellarRecipientBlocked": "收款方无法接收此付款。请检查账户和信任线。",
+  "stellarOlder": "更早的交易",
+  "stellarLimited": "较早的交易可能不完整。",
+  "stellarJournal": "无法读取本地交易记录。请保留钱包并在再次发送前联系支持。",
+  "stellarReview": "标记为已查看并停止自动检查",
+  "stellarUnresolved": "结果未确定",
+  "stellarActivated": "账户激活",
+  "stellarSequence": "序列号",
+  "stellarRetryScan": "部分 Stellar 账户暂时无法检查，稍后将重试。",
+  "stellarLimitedScan": "无法检查较早的 Stellar 历史。你可以手动添加账户。",
+  "stellarRemoveWarning": "删除本地记录后，待处理的 Stellar 交易仍可能完成。是否继续？",
+  "stellarRejected": "已拒绝",
+  "stellarExpired": "已过期",
+  "stellarSuperseded": "已被其他交易替代",
+  "stellarTrustline": "信任线变更",
+  "stellarOperation": "操作"
 }

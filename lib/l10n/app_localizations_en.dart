@@ -2357,4 +2357,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stellarRecipientBlocked =>
       'The destination cannot receive this payment. Check its account and trustline.';
+
+  @override
+  String get stellarOlder => 'Older transactions';
+
+  @override
+  String get stellarLimited => 'Older transactions may be missing.';
+
+  @override
+  String get stellarJournal =>
+      'Local transaction records cannot be read. Keep this wallet and contact support before sending again.';
+
+  @override
+  String get stellarReview => 'Mark as reviewed and stop automatic checks';
+
+  @override
+  String get stellarUnresolved => 'Outcome unresolved';
+
+  @override
+  String get stellarActivated => 'Account activation';
+
+  @override
+  String get stellarSequence => 'Sequence number';
+
+  @override
+  String get stellarRetryScan =>
+      'Some Stellar accounts could not be checked. We will retry.';
+
+  @override
+  String get stellarLimitedScan =>
+      'Earlier Stellar history could not be checked. You can add accounts manually.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Pending Stellar transactions may still complete after local records are erased. Continue?';
+
+  @override
+  String get stellarRejected => 'Rejected';
+
+  @override
+  String get stellarExpired => 'Expired';
+
+  @override
+  String get stellarSuperseded => 'Replaced by another transaction';
+
+  @override
+  String get stellarTrustline => 'Trustline change';
+
+  @override
+  String get stellarOperation => 'Operation';
 }

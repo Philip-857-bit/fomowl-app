@@ -23,6 +23,27 @@ Future<bool> confirmStellarReview(
   final create = i.summary.operation == StellarOperation.createAccount;
   final memo = i.summary.memo;
   final label = setup ? l.stellarEnable : l.confirmTransfer;
+  if (review.duplicate) {
+    final acknowledged = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(l.actionRequired),
+        content: Text(l.stellarDuplicate),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l.continue_),
+          ),
+        ],
+      ),
+    );
+    if (acknowledged != true || !context.mounted) return false;
+  }
   var accepted = false;
   return await showDialog<bool>(
         context: context,
