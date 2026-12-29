@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../constants/app_colors.dart';
 import '../../../../services/recipient_book_service.dart';
+import '../../../../theme/app_chain_theme.dart';
 import '../../../../utils/toast_utils.dart';
 
 class SendReceiverStep extends StatefulWidget {
@@ -268,6 +269,10 @@ class _SendReceiverStepState extends State<SendReceiverStep> {
 
   @override
   Widget build(BuildContext context) {
+    final chainTheme = AppChainTheme.forNetworkKeyInContext(
+      context,
+      widget.networkKey,
+    );
     final entries = _savedTab ? _saved : _recent;
     final shown = _showAll ? entries : entries.take(4).toList();
     return Scaffold(
@@ -405,7 +410,7 @@ class _SendReceiverStepState extends State<SendReceiverStep> {
                                     child: Text(
                                       'Paste',
                                       style: GoogleFonts.inter(
-                                        color: const Color(0xFFEA2A33),
+                                        color: chainTheme.accentColor,
                                         fontSize: 12,
                                       ),
                                     ),
@@ -452,8 +457,9 @@ class _SendReceiverStepState extends State<SendReceiverStep> {
                                 : null,
                             style: FilledButton.styleFrom(
                               minimumSize: const Size.fromHeight(44),
-                              backgroundColor: const Color(0xFFEA2A33),
-                              disabledBackgroundColor: const Color(0xFF3A2023),
+                              backgroundColor: chainTheme.primaryColor,
+                              disabledBackgroundColor: chainTheme.primaryColor
+                                  .withValues(alpha: 0.25),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
@@ -480,11 +486,13 @@ class _SendReceiverStepState extends State<SendReceiverStep> {
                               _Tab(
                                 label: 'Recent',
                                 selected: !_savedTab,
+                                activeColor: chainTheme.primaryColor,
                                 onTap: () => setState(() => _savedTab = false),
                               ),
                               _Tab(
                                 label: 'Saved',
                                 selected: _savedTab,
+                                activeColor: chainTheme.primaryColor,
                                 onTap: () => setState(() => _savedTab = true),
                               ),
                             ],
@@ -544,10 +552,12 @@ class _Tab extends StatelessWidget {
   const _Tab({
     required this.label,
     required this.selected,
+    required this.activeColor,
     required this.onTap,
   });
   final String label;
   final bool selected;
+  final Color activeColor;
   final VoidCallback onTap;
 
   @override
@@ -559,7 +569,7 @@ class _Tab extends StatelessWidget {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFEA2A33) : Colors.transparent,
+            color: selected ? activeColor : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(

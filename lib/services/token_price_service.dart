@@ -44,6 +44,26 @@ class TokenPriceService extends BaseService {
     return {};
   }
 
+  /// Fetch USD price and 24h change quotes, omitting unavailable entries.
+  Future<Map<String, ({double usd, double? change24h})>> getTokenPriceQuotes(
+    List<String> tokenIds,
+  ) async {
+    final flat = await getTokenPrices(tokenIds);
+    final quotes = <String, ({double usd, double? change24h})>{};
+    for (final rawId in tokenIds) {
+      final id = rawId.trim().toLowerCase();
+      final usd = flat[id];
+      if (usd != null && usd.isFinite && usd > 0) {
+        final change = flat['${id}_change'];
+        quotes[id] = (
+          usd: usd,
+          change24h: change != null && change.isFinite ? change : null,
+        );
+      }
+    }
+    return quotes;
+  }
+
   /// Get price history for a specific timeframe
   Future<List<double>> getPriceHistory(String coinId, {int days = 7}) async {
     if (coinId.isEmpty) return [];

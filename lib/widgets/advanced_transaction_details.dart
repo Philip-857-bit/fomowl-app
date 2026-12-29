@@ -16,10 +16,12 @@ class AdvancedTransactionDetail {
 class AdvancedTransactionDetails extends StatefulWidget {
   final String title;
   final List<AdvancedTransactionDetail> items;
+  final bool initiallyExpanded;
   const AdvancedTransactionDetails({
     super.key,
     required this.title,
     required this.items,
+    this.initiallyExpanded = false,
   });
   @override
   State<AdvancedTransactionDetails> createState() =>
@@ -28,7 +30,13 @@ class AdvancedTransactionDetails extends StatefulWidget {
 
 class _AdvancedTransactionDetailsState
     extends State<AdvancedTransactionDetails> {
-  bool _expanded = false;
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.initiallyExpanded;
+  }
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white.withValues(alpha: 0.05),

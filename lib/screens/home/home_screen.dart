@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,6 +43,8 @@ import '../../models/home/home_portfolio_metrics.dart';
 import '../../models/home/home_portfolio_metrics_calculator.dart';
 import '../../services/home/home_portfolio_repository.dart';
 import '../../services/home/home_portfolio_snapshot_service.dart';
+import '../../services/stellar/account/stellar_home_balance_service.dart';
+import '../wallet/stellar/home/stellar_home_assets_section.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/connectivity_banner.dart';
 import 'widgets/home_promo_carousel.dart';
@@ -120,6 +123,10 @@ class _HomeScreenState extends State<HomeScreen> {
       HomePortfolioApiService();
   final HomePortfolioSnapshotService _portfolioSnapshotService =
       HomePortfolioSnapshotService();
+  final StellarHomeBalanceService _stellarBalanceService =
+      StellarHomeBalanceService();
+  StellarHomeSnapshot? _stellarSnapshot;
+  int _stellarLoadGeneration = 0;
   BlockchainService? _blockchain;
 
   String? _walletName;
@@ -229,6 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _selectedAssetTab = HomeAssetTab.tokens;
     }
     if (!nextEnabled) {
+      unawaited(_loadStellarSnapshot(address: _lastWalletAddress));
       if (_isLoading || _selectedAssetTab != HomeAssetTab.tokens) {
         setState(() => _isLoading = false);
       } else {
@@ -237,6 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     setState(() {});
+    unawaited(_loadStellarSnapshot(address: _lastWalletAddress));
     if (wasEnabled == false && nextEnabled) {
       unawaited(_loadWalletData());
     }
@@ -267,10 +276,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _walletLoadGeneration++;
     _deferredLoadGeneration++;
+    _stellarLoadGeneration++;
     _homeBannerRotationTimer?.cancel();
     _connectivityTimer?.cancel();
     _homeBannerPageController.dispose();
     _homeBannerService.dispose();
+    _stellarBalanceService.dispose();
     _blockchain?.clearLivePriceTracking(scope: _livePriceScope);
     _blockchain?.removeListener(_handleBlockchainChange);
     _tokenVisibilitySubscription?.cancel();
@@ -1004,8 +1015,10 @@ class _HomeScreenState extends State<HomeScreen> {
           _isLoadingBalances = false;
           _isLoadingPortfolio = false;
           _isLoadingNfts = false;
+          _stellarSnapshot = null;
         }
       });
+      unawaited(_loadStellarSnapshot(address: address));
 
       if (address != null && address.isNotEmpty) {
         // Load snapshot immediately — don't wait for blockchain.init().
@@ -1580,12 +1593,37 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _loadStellarSnapshot({String? address}) async {
+    final targetAddress = (address ?? _lastWalletAddress ?? '').trim();
+    final gen = ++_stellarLoadGeneration;
+    if (targetAddress.isEmpty) {
+      if (mounted && _stellarSnapshot != null) {
+        setState(() => _stellarSnapshot = null);
+      }
+      return;
+    }
+    final next = await _stellarBalanceService.load(targetAddress);
+    if (!mounted || gen != _stellarLoadGeneration) return;
+    if ((_lastWalletAddress ?? '').trim().toLowerCase() !=
+        targetAddress.toLowerCase()) {
+      return;
+    }
+    setState(() => _stellarSnapshot = next);
+  }
+
   String get _formattedTotalBalance {
     if (!_balanceVisible) return '******';
     final metrics = _selectedAssetTab == HomeAssetTab.tokens
         ? HomePortfolioMetricsCalculator.fromTokens(_displayableTokens(_tokens))
         : _portfolioMetrics;
-    return ValueFormatter.formatCurrencyWithGrouping(metrics.totalBalanceUsd);
+    final stellarUsd = _selectedAssetTab == HomeAssetTab.portfolio
+        ? _stellarSnapshot?.totalUsd
+        : null;
+    final total = stellarUsd == null
+        ? metrics.totalBalanceUsd
+        : metrics.totalBalanceUsd +
+              Decimal.parse(stellarUsd.toStringAsFixed(6));
+    return ValueFormatter.formatCurrencyWithGrouping(total);
   }
 
   String _balanceTitleText(AppLocalizations l) {
@@ -2154,6 +2192,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                   }
                                 },
                                 isTokenHidden: _isTokenHidden,
+                                stellarSection: _stellarSnapshot == null
+                                    ? null
+                                    : StellarHomeAssetsSection(
+                                        snapshot: _stellarSnapshot,
+                                        onRefresh: _loadStellarSnapshot,
+                                      ),
                                 chainId: _lastChainId,
                                 onTabChanged: (tab) {
                                   if (!mounted || _selectedAssetTab == tab) {

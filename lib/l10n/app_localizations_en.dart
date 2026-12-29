@@ -2235,28 +2235,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionEstimatedTotal => 'Estimated total';
 
   @override
-  String get stellarNoMemo => 'No memo is needed for this address.';
+  String get stellarNoMemo =>
+      'Only send Stellar (XLM) or Stellar USDC to this address. No memo needed.';
 
   @override
-  String get stellarCheck => 'Check deposit requirements';
+  String get stellarCheck => 'Refresh status';
 
   @override
   String get stellarFirst =>
-      'Your first deposit must be XLM. Use a sender that can create a Stellar account.';
+      'Send at least 1 XLM first to activate this Stellar wallet.';
 
   @override
-  String get stellarMinimum => 'Minimum first deposit';
+  String get stellarMinimum => 'Minimum to activate';
 
   @override
   String get stellarUnknown =>
-      'Account status unavailable. Check before depositing.';
+      'Could not check wallet status. Tap refresh and try again.';
 
   @override
-  String get stellarReady => 'This account can receive USDC on Stellar.';
+  String get stellarReady => 'Ready to receive USDC on Stellar.';
 
   @override
   String get stellarBlocked =>
-      'USDC deposits may fail or go uncredited. Check before sending USDC.';
+      'Enable USDC first before receiving USDC at this address.';
 
   @override
   String get stellarTestnet => 'Testnet';
@@ -2268,10 +2269,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stellarShare => 'Share';
 
   @override
-  String get stellarReserve => 'Required reserve';
+  String get stellarReserve => 'Minimum balance';
 
   @override
-  String get stellarSpendable => 'Available to send';
+  String get stellarSpendable => 'Available';
 
   @override
   String get stellarMemo => 'Memo';
@@ -2283,51 +2284,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stellarFee => 'Network fee';
 
   @override
-  String get stellarSetup => 'Review USDC setup';
+  String get stellarSetup => 'Enable USDC';
 
   @override
-  String get stellarIssuer => 'Issuer';
+  String get stellarIssuer => 'Token issuer';
 
   @override
-  String get stellarLimit => 'Trustline limit';
+  String get stellarLimit => 'Max balance';
 
   @override
-  String get stellarShortfall => 'Additional XLM needed';
+  String get stellarShortfall => 'More XLM needed';
 
   @override
-  String get stellarPending => 'Waiting for issuer authorization.';
+  String get stellarPending => 'Waiting for USDC approval.';
 
   @override
-  String get stellarFull => 'The USDC trustline has no remaining capacity.';
+  String get stellarFull => 'USDC balance limit reached.';
 
   @override
   String get stellarSetupInfo =>
-      'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.';
+      'Enable USDC to hold and receive it on Stellar. A small XLM minimum balance stays in your wallet while USDC is enabled.';
 
   @override
   String get stellarEnable => 'Enable USDC';
 
   @override
   String get stellarDelay =>
-      'Fee estimates are unavailable or stale. Confirmation may take longer.';
+      'Network fees may be outdated. Confirmation could take longer.';
 
   @override
-  String get stellarHigh => 'I accept the high network fee.';
+  String get stellarHigh =>
+      'I understand the network fee is higher than usual.';
 
   @override
   String get stellarDuplicate =>
-      'A similar transaction may still settle. Check history before proceeding.';
+      'A similar transfer is still processing. Check History before sending again.';
 
   @override
   String get stellarChanged => 'Details changed. Review again.';
 
   @override
-  String get stellarSubmitted =>
-      'Saved for submission. Confirmation is pending.';
+  String get stellarSubmitted => 'Transfer sent. Waiting for confirmation.';
 
   @override
-  String get stellarCheckHistory =>
-      'Check transaction history before trying again.';
+  String get stellarCheckHistory => 'Check History before trying again.';
 
   @override
   String get stellarWithout => 'No memo';
@@ -2338,15 +2338,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stellarMuxed =>
-      'An M-address includes routing information. Remove the memo to continue.';
+      'This address already includes a memo. Clear the memo field to continue.';
 
   @override
   String get stellarAcknowledge =>
-      'I checked that the recipient accepts payments without a memo.';
+      'I confirmed the recipient doesn\'t need a memo.';
 
   @override
   String get stellarActivation =>
-      'This payment creates a Stellar account. The minimum balance stays locked in the recipient’s account.';
+      'This activates a new Stellar wallet. A small minimum XLM balance stays in the recipient\'s wallet.';
 
   @override
   String get stellarInvalid => 'Check the address, amount and memo.';
@@ -2356,7 +2356,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stellarRecipientBlocked =>
-      'The destination cannot receive this payment. Check its account and trustline.';
+      'This wallet can\'t receive this asset yet. Ask the recipient to enable it first.';
 
   @override
   String get stellarOlder => 'Older transactions';
@@ -2372,13 +2372,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stellarReview => 'Mark as reviewed and stop automatic checks';
 
   @override
-  String get stellarUnresolved => 'Outcome unresolved';
+  String get stellarUnresolved => 'Status pending';
 
   @override
   String get stellarActivated => 'Account activation';
 
   @override
-  String get stellarSequence => 'Sequence number';
+  String get stellarSequence => 'Transaction number';
 
   @override
   String get stellarRetryScan =>
@@ -2402,7 +2402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stellarSuperseded => 'Replaced by another transaction';
 
   @override
-  String get stellarTrustline => 'Trustline change';
+  String get stellarTrustline => 'Token setup';
 
   @override
   String get stellarOperation => 'Operation';

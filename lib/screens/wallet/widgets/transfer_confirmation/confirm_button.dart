@@ -9,6 +9,7 @@ class ConfirmButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String loadingLabel;
   final bool enabled;
+  final LinearGradient? gradient;
 
   const ConfirmButton({
     super.key,
@@ -17,6 +18,7 @@ class ConfirmButton extends StatelessWidget {
     required this.onPressed,
     this.loadingLabel = 'Signing...',
     this.enabled = true,
+    this.gradient,
   });
 
   @override
@@ -27,7 +29,9 @@ class ConfirmButton extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          gradient: isLoading || !enabled ? null : AppColors.primaryGradient,
+          gradient: isLoading || !enabled
+              ? null
+              : (gradient ?? AppColors.primaryGradient),
           color: isLoading || !enabled ? Colors.grey : null,
           borderRadius: BorderRadius.circular(16),
         ),

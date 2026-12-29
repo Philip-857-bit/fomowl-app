@@ -405,6 +405,9 @@ class BlockchainCatalog {
         return 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/solana/info/logo.png';
       case 'TRX':
         return 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/tron/info/logo.png';
+      case 'XLM':
+      case 'STELLAR':
+        return 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/stellar/info/logo.png';
       case 'APE':
         return 'https://cryptologos.cc/logos/apecoin-ape-ape-logo.png';
       case 'MNT':

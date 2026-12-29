@@ -4163,43 +4163,43 @@ abstract class AppLocalizations {
   /// No description provided for @stellarNoMemo.
   ///
   /// In en, this message translates to:
-  /// **'No memo is needed for this address.'**
+  /// **'Only send Stellar (XLM) or Stellar USDC to this address. No memo needed.'**
   String get stellarNoMemo;
 
   /// No description provided for @stellarCheck.
   ///
   /// In en, this message translates to:
-  /// **'Check deposit requirements'**
+  /// **'Refresh status'**
   String get stellarCheck;
 
   /// No description provided for @stellarFirst.
   ///
   /// In en, this message translates to:
-  /// **'Your first deposit must be XLM. Use a sender that can create a Stellar account.'**
+  /// **'Send at least 1 XLM first to activate this Stellar wallet.'**
   String get stellarFirst;
 
   /// No description provided for @stellarMinimum.
   ///
   /// In en, this message translates to:
-  /// **'Minimum first deposit'**
+  /// **'Minimum to activate'**
   String get stellarMinimum;
 
   /// No description provided for @stellarUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Account status unavailable. Check before depositing.'**
+  /// **'Could not check wallet status. Tap refresh and try again.'**
   String get stellarUnknown;
 
   /// No description provided for @stellarReady.
   ///
   /// In en, this message translates to:
-  /// **'This account can receive USDC on Stellar.'**
+  /// **'Ready to receive USDC on Stellar.'**
   String get stellarReady;
 
   /// No description provided for @stellarBlocked.
   ///
   /// In en, this message translates to:
-  /// **'USDC deposits may fail or go uncredited. Check before sending USDC.'**
+  /// **'Enable USDC first before receiving USDC at this address.'**
   String get stellarBlocked;
 
   /// No description provided for @stellarTestnet.
@@ -4223,13 +4223,13 @@ abstract class AppLocalizations {
   /// No description provided for @stellarReserve.
   ///
   /// In en, this message translates to:
-  /// **'Required reserve'**
+  /// **'Minimum balance'**
   String get stellarReserve;
 
   /// No description provided for @stellarSpendable.
   ///
   /// In en, this message translates to:
-  /// **'Available to send'**
+  /// **'Available'**
   String get stellarSpendable;
 
   /// No description provided for @stellarMemo.
@@ -4253,43 +4253,43 @@ abstract class AppLocalizations {
   /// No description provided for @stellarSetup.
   ///
   /// In en, this message translates to:
-  /// **'Review USDC setup'**
+  /// **'Enable USDC'**
   String get stellarSetup;
 
   /// No description provided for @stellarIssuer.
   ///
   /// In en, this message translates to:
-  /// **'Issuer'**
+  /// **'Token issuer'**
   String get stellarIssuer;
 
   /// No description provided for @stellarLimit.
   ///
   /// In en, this message translates to:
-  /// **'Trustline limit'**
+  /// **'Max balance'**
   String get stellarLimit;
 
   /// No description provided for @stellarShortfall.
   ///
   /// In en, this message translates to:
-  /// **'Additional XLM needed'**
+  /// **'More XLM needed'**
   String get stellarShortfall;
 
   /// No description provided for @stellarPending.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for issuer authorization.'**
+  /// **'Waiting for USDC approval.'**
   String get stellarPending;
 
   /// No description provided for @stellarFull.
   ///
   /// In en, this message translates to:
-  /// **'The USDC trustline has no remaining capacity.'**
+  /// **'USDC balance limit reached.'**
   String get stellarFull;
 
   /// No description provided for @stellarSetupInfo.
   ///
   /// In en, this message translates to:
-  /// **'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.'**
+  /// **'Enable USDC to hold and receive it on Stellar. A small XLM minimum balance stays in your wallet while USDC is enabled.'**
   String get stellarSetupInfo;
 
   /// No description provided for @stellarEnable.
@@ -4301,19 +4301,19 @@ abstract class AppLocalizations {
   /// No description provided for @stellarDelay.
   ///
   /// In en, this message translates to:
-  /// **'Fee estimates are unavailable or stale. Confirmation may take longer.'**
+  /// **'Network fees may be outdated. Confirmation could take longer.'**
   String get stellarDelay;
 
   /// No description provided for @stellarHigh.
   ///
   /// In en, this message translates to:
-  /// **'I accept the high network fee.'**
+  /// **'I understand the network fee is higher than usual.'**
   String get stellarHigh;
 
   /// No description provided for @stellarDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'A similar transaction may still settle. Check history before proceeding.'**
+  /// **'A similar transfer is still processing. Check History before sending again.'**
   String get stellarDuplicate;
 
   /// No description provided for @stellarChanged.
@@ -4325,13 +4325,13 @@ abstract class AppLocalizations {
   /// No description provided for @stellarSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'Saved for submission. Confirmation is pending.'**
+  /// **'Transfer sent. Waiting for confirmation.'**
   String get stellarSubmitted;
 
   /// No description provided for @stellarCheckHistory.
   ///
   /// In en, this message translates to:
-  /// **'Check transaction history before trying again.'**
+  /// **'Check History before trying again.'**
   String get stellarCheckHistory;
 
   /// No description provided for @stellarWithout.
@@ -4349,19 +4349,19 @@ abstract class AppLocalizations {
   /// No description provided for @stellarMuxed.
   ///
   /// In en, this message translates to:
-  /// **'An M-address includes routing information. Remove the memo to continue.'**
+  /// **'This address already includes a memo. Clear the memo field to continue.'**
   String get stellarMuxed;
 
   /// No description provided for @stellarAcknowledge.
   ///
   /// In en, this message translates to:
-  /// **'I checked that the recipient accepts payments without a memo.'**
+  /// **'I confirmed the recipient doesn\'t need a memo.'**
   String get stellarAcknowledge;
 
   /// No description provided for @stellarActivation.
   ///
   /// In en, this message translates to:
-  /// **'This payment creates a Stellar account. The minimum balance stays locked in the recipient’s account.'**
+  /// **'This activates a new Stellar wallet. A small minimum XLM balance stays in the recipient\'s wallet.'**
   String get stellarActivation;
 
   /// No description provided for @stellarInvalid.
@@ -4379,7 +4379,7 @@ abstract class AppLocalizations {
   /// No description provided for @stellarRecipientBlocked.
   ///
   /// In en, this message translates to:
-  /// **'The destination cannot receive this payment. Check its account and trustline.'**
+  /// **'This wallet can\'t receive this asset yet. Ask the recipient to enable it first.'**
   String get stellarRecipientBlocked;
 
   /// No description provided for @stellarOlder.
@@ -4409,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @stellarUnresolved.
   ///
   /// In en, this message translates to:
-  /// **'Outcome unresolved'**
+  /// **'Status pending'**
   String get stellarUnresolved;
 
   /// No description provided for @stellarActivated.
@@ -4421,7 +4421,7 @@ abstract class AppLocalizations {
   /// No description provided for @stellarSequence.
   ///
   /// In en, this message translates to:
-  /// **'Sequence number'**
+  /// **'Transaction number'**
   String get stellarSequence;
 
   /// No description provided for @stellarRetryScan.
@@ -4463,7 +4463,7 @@ abstract class AppLocalizations {
   /// No description provided for @stellarTrustline.
   ///
   /// In en, this message translates to:
-  /// **'Trustline change'**
+  /// **'Token setup'**
   String get stellarTrustline;
 
   /// No description provided for @stellarOperation.

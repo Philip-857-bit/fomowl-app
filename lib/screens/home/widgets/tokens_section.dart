@@ -34,6 +34,7 @@ class TokensSection extends StatefulWidget {
   final String? freshnessCaption;
   final bool balancesUnavailable;
   final bool confirmedZero;
+  final Widget? stellarSection;
 
   const TokensSection({
     super.key,
@@ -58,6 +59,7 @@ class TokensSection extends StatefulWidget {
     this.freshnessCaption,
     this.balancesUnavailable = false,
     this.confirmedZero = false,
+    this.stellarSection,
   });
 
   @override
@@ -159,14 +161,15 @@ class _TokensSectionState extends State<TokensSection> {
           ),
         if (_selectedTab == HomeAssetTab.tokens)
           ..._buildTokensContent(visibleTokens)
-        else if (_selectedTab == HomeAssetTab.portfolio)
+        else if (_selectedTab == HomeAssetTab.portfolio) ...[
           PortfolioTabContent(
             sections: widget.portfolioSections,
             isLoading: widget.isLoadingPortfolio,
             localization: widget.localization,
             onSelectToken: widget.onSelectToken,
-          )
-        else
+          ),
+          if (widget.stellarSection != null) widget.stellarSection!,
+        ] else
           _buildNftsContent(),
       ],
     );
@@ -178,6 +181,9 @@ class _TokensSectionState extends State<TokensSection> {
     }
 
     if (visibleTokens.isEmpty) {
+      if (widget.stellarSection != null) {
+        return [widget.stellarSection!];
+      }
       final title = widget.balancesUnavailable
           ? widget.localization.noInternetConnection
           : widget.localization.noTokensYet;
@@ -224,15 +230,16 @@ class _TokensSectionState extends State<TokensSection> {
       ];
     }
 
-    return visibleTokens
-        .map(
-          (token) => HomeTokenListItem(
-            token: token,
-            onTap: () => widget.onSelectToken(token),
-            chainId: widget.chainId,
-          ),
-        )
-        .toList();
+    return [
+      ...visibleTokens.map(
+        (token) => HomeTokenListItem(
+          token: token,
+          onTap: () => widget.onSelectToken(token),
+          chainId: widget.chainId,
+        ),
+      ),
+      if (widget.stellarSection != null) widget.stellarSection!,
+    ];
   }
 
   Widget _buildNftsContent() {

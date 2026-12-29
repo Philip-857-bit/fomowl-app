@@ -884,6 +884,19 @@ class _TransferConfirmationScreenState
     }
   }
 
+  String _formatCompactFee(BigInt baseUnits, int decimals, String symbol) {
+    final maxDigits = decimals > 6 ? 6 : decimals;
+    final formatted = AmountUtils.formatBaseUnits(
+      baseUnits,
+      decimals,
+      maxFractionDigits: maxDigits,
+    );
+    if (baseUnits > BigInt.zero && formatted == '0') {
+      return '<0.000001 $symbol';
+    }
+    return '$formatted $symbol';
+  }
+
   @override
   Widget build(BuildContext context) {
     final bitcoinTransfer = _args?['bitcoinTransfer'];
@@ -949,11 +962,12 @@ class _TransferConfirmationScreenState
     final nativeDecimals = _nativeDecimalsForFamily(transferFamily);
     final exactFee =
         '${AmountUtils.formatBaseUnits(_gasFeeWei, nativeDecimals, maxFractionDigits: nativeDecimals)} $nativeSymbol';
+    final displayFee = _formatCompactFee(_gasFeeWei, nativeDecimals, nativeSymbol);
     final maxTotalDisplay = !feeKnown
         ? '$parsedAmount $symbol + ${l.networkFeeLabel}'
         : isNative
         ? '${transferFamily == ChainFamily.solana ? '≈ ' : ''}${AmountUtils.formatBaseUnits(amountInBaseUnits + _gasFeeWei, token?.decimals ?? nativeDecimals, maxFractionDigits: token?.decimals ?? nativeDecimals)} $symbol'
-        : '$parsedAmount $symbol + ${transferFamily == ChainFamily.solana ? '≈ ' : ''}$exactFee';
+        : '$parsedAmount $symbol + ${transferFamily == ChainFamily.solana ? '≈ ' : ''}$displayFee';
 
     final isEvmTransfer = transferFamily == ChainFamily.evm;
     final gasLabel = !isEvmTransfer
@@ -966,7 +980,7 @@ class _TransferConfirmationScreenState
         ? _formatNonEvmNetworkFeeValue(transferFamily, nativeSymbol)
         : _gasEstimationFailed
         ? 'Error'
-        : l.transactionFeeUpTo(exactFee);
+        : l.transactionFeeUpTo(displayFee);
 
     final gasValueUsd = _gasEstimationFailed || _gasFeeUsd <= 0
         ? ''

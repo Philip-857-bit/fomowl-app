@@ -1,5 +1,4 @@
 import 'dart:async';
-import '../../../../models/stellar/network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -59,9 +58,7 @@ class _OptionsState extends State<StellarReceiveOptions> {
     alignment: WrapAlignment.center,
     children: [
       for (final target in targets)
-        if (service.current(target, widget.wallet) &&
-            (widget.sendBuilder == null ||
-                target.network == StellarNetwork.testnet))
+        if (service.current(target, widget.wallet))
           TextButton.icon(
             icon: Icon(
               widget.historyBuilder != null
@@ -107,7 +104,12 @@ class _OptionsState extends State<StellarReceiveOptions> {
 
 class StellarReceiveScreen extends StatefulWidget {
   final ReceiveTarget target;
-  const StellarReceiveScreen({super.key, required this.target});
+  final bool initialUsdc;
+  const StellarReceiveScreen({
+    super.key,
+    required this.target,
+    this.initialUsdc = false,
+  });
   @override
   State<StellarReceiveScreen> createState() => _ReceiveState();
 }
@@ -127,6 +129,7 @@ class _ReceiveState extends State<StellarReceiveScreen> {
   void initState() {
     super.initState();
     service.runtime.addListener(policyChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => refresh());
   }
 
   void policyChanged() {
@@ -201,6 +204,7 @@ class _ReceiveState extends State<StellarReceiveScreen> {
                   target: target,
                   current: current,
                   checked: checked,
+                  initialUsdc: widget.initialUsdc,
                   busy: busy,
                   evidence: evidence,
                   onRefresh: refresh,

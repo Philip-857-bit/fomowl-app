@@ -23,7 +23,7 @@ import 'stellar_intent_service.dart';
 import 'stellar_memo_policy.dart';
 import 'stellar_signing_coordinator.dart';
 
-/// A scoped testnet session. No public-network submission route is enabled.
+/// A network-scoped Stellar transfer session gated by StellarRolloutPolicy.
 class StellarTestnetSession {
   final ReceiveTarget target;
   final bool Function() current;
@@ -37,7 +37,6 @@ class StellarTestnetSession {
   StellarTestnetSession(this.target, this.current);
   bool get _active =>
       !_disposed &&
-      target.network == StellarNetwork.testnet &&
       !WalletVaultService.isLocked &&
       _epoch == WalletVaultService.generation &&
       _reader.current(target, target.wallet) &&
@@ -53,15 +52,54 @@ class StellarTestnetSession {
 
   Future<JournalIdentity?> addUsdc(
     BuildContext context,
-    Future<bool> Function(StellarReview, LedgerParameters) confirm,
-  ) => _execute(context, confirm, null, false);
+    Future<bool> Function(StellarReview, LedgerParameters) confirm, {
+    void Function(JournalIdentity identity)? onSubmitting,
+    void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
+    onProgress,
+    bool Function()? keepWaiting,
+  }) => _execute(
+    context,
+    confirm,
+    null,
+    false,
+    onSubmitting: onSubmitting,
+    onProgress: onProgress,
+    keepWaiting: keepWaiting,
+  );
+
+  Future<JournalIdentity?> removeUsdc(
+    BuildContext context,
+    Future<bool> Function(StellarReview, LedgerParameters) confirm, {
+    void Function(JournalIdentity identity)? onSubmitting,
+    void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
+    onProgress,
+    bool Function()? keepWaiting,
+  }) => _execute(
+    context,
+    confirm,
+    (
+      operation: StellarOperation.changeTrust,
+      destination: null,
+      asset: pinnedUsdc(target.network),
+      amountOrLimit: BigInt.zero,
+      memo: MemoInput(StellarMemoType.none, '', MemoOrigin.manual),
+    ),
+    false,
+    onSubmitting: onSubmitting,
+    onProgress: onProgress,
+    keepWaiting: keepWaiting,
+  );
 
   Future<JournalIdentity?> send(
     BuildContext context,
     StellarSummary payment,
     bool acknowledged,
-    Future<bool> Function(StellarReview, LedgerParameters) confirm,
-  ) async {
+    Future<bool> Function(StellarReview, LedgerParameters) confirm, {
+    void Function(JournalIdentity identity)? onSubmitting,
+    void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
+    onProgress,
+    bool Function()? keepWaiting,
+  }) async {
     final d = payment.destination;
     if (payment.operation != StellarOperation.payment || d == null) {
       throw StateError('Invalid payment');
@@ -72,15 +110,27 @@ class StellarTestnetSession {
         !context.mounted) {
       throw StateError('Invalid destination');
     }
-    return _execute(context, confirm, payment, acknowledged);
+    return _execute(
+      context,
+      confirm,
+      payment,
+      acknowledged,
+      onSubmitting: onSubmitting,
+      onProgress: onProgress,
+      keepWaiting: keepWaiting,
+    );
   }
 
   Future<JournalIdentity?> _execute(
     BuildContext context,
     Future<bool> Function(StellarReview, LedgerParameters) confirm,
     StellarSummary? payment,
-    bool acknowledged,
-  ) async {
+    bool acknowledged, {
+    void Function(JournalIdentity identity)? onSubmitting,
+    void Function(JournalIdentity identity, StellarSubmissionOutcome outcome)?
+    onProgress,
+    bool Function()? keepWaiting,
+  }) async {
     if (!_active || _policy != null) throw StateError('Invalid session');
     final id = target.wallet;
     final network = target.network;
@@ -181,7 +231,7 @@ class StellarTestnetSession {
         StellarAccountState? recipient;
         ObservedLedger? observation;
         var flag = MemoFlag.unavailable;
-        if (payment != null) {
+        if (payment != null && payment.operation == StellarOperation.payment) {
           final destination = payment.destination!;
           final asset = payment.asset;
           final wire = await transport.destination(
@@ -236,16 +286,75 @@ class StellarTestnetSession {
       confirm: (review) => confirm(review, latest),
     );
     if (pending != null && mode() == RelayMode.enabled) {
+      onSubmitting?.call(pending);
       try {
         await scheduler.poll();
       } catch (_) {
         // The signed entry is already durable. Never imply the relay failed.
+      }
+      var outcome = _outcomeFor(await journal.snapshot(), pending.transactionHash);
+      onProgress?.call(pending, outcome);
+      for (var i = 0; i < 2; i++) {
+        if (outcome != StellarSubmissionOutcome.submitted ||
+            mode() != RelayMode.enabled ||
+            !_active ||
+            !(keepWaiting?.call() ?? true)) {
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 5500));
+        if (mode() != RelayMode.enabled ||
+            !_active ||
+            !(keepWaiting?.call() ?? true)) {
+          break;
+        }
+        try {
+          await scheduler.poll();
+        } catch (_) {
+          break;
+        }
+        final next = _outcomeFor(await journal.snapshot(), pending.transactionHash);
+        if (next != outcome) {
+          outcome = next;
+          onProgress?.call(pending, outcome);
+        }
       }
     }
     return pending;
   }
 }
 
+enum StellarSubmissionOutcome { submitted, confirmed, failed, unknown }
+
+String stellarExplorerTxUrl(StellarNetwork network, String hash) {
+  final path = network == StellarNetwork.pubnet ? 'public' : 'testnet';
+  return 'https://stellar.expert/explorer/$path/tx/$hash';
+}
+
+StellarSubmissionOutcome _outcomeFor(JournalSnapshot snap, String hash) {
+  for (final record in snap.archive) {
+    if (record.identity.transactionHash == hash) {
+      return record.outcome == TerminalOutcome.confirmed
+          ? StellarSubmissionOutcome.confirmed
+          : StellarSubmissionOutcome.failed;
+    }
+  }
+  for (final entry in snap.active) {
+    if (entry.identity.transactionHash == hash) {
+      return switch (entry.state) {
+        JournalState.submitted => StellarSubmissionOutcome.submitted,
+        JournalState.rejected => StellarSubmissionOutcome.failed,
+        JournalState.unknownOutcome ||
+        JournalState.unresolved ||
+        JournalState.needsReview => StellarSubmissionOutcome.unknown,
+        _ => StellarSubmissionOutcome.submitted,
+      };
+    }
+  }
+  return StellarSubmissionOutcome.submitted;
+}
+
 class StellarDestinationBlocked implements Exception {
   const StellarDestinationBlocked();
 }
+
+typedef StellarTransferSession = StellarTestnetSession;

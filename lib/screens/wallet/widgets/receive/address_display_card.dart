@@ -9,6 +9,7 @@ class AddressDisplayCard extends StatelessWidget {
   final String? copyLabel;
   final bool isInterTransfer;
   final VoidCallback onCopy;
+  final Color? accentColor;
 
   const AddressDisplayCard({
     super.key,
@@ -17,10 +18,12 @@ class AddressDisplayCard extends StatelessWidget {
     this.copyLabel,
     required this.isInterTransfer,
     required this.onCopy,
+    this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final badgeAccent = accentColor ?? AppColors.accentRed;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -53,12 +56,12 @@ class AddressDisplayCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.accentRed.withValues(alpha: 0.2),
+                  color: badgeAccent.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.copy,
-                  color: AppColors.accentRed,
+                  color: badgeAccent,
                   size: 18,
                 ),
               ),

@@ -11,6 +11,7 @@ class TokenDetailHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onToggleFavorite;
   final int? chainId;
+  final String? customChainBadgeAsset;
 
   const TokenDetailHeader({
     super.key,
@@ -19,6 +20,7 @@ class TokenDetailHeader extends StatelessWidget {
     required this.onBack,
     required this.onToggleFavorite,
     this.chainId,
+    this.customChainBadgeAsset,
   });
 
   @override
@@ -36,6 +38,7 @@ class TokenDetailHeader extends StatelessWidget {
             tokenAddress: token.contractAddress,
             tokenImageUrl: token.imageUrl,
             chainId: chainId,
+            customChainBadgeAsset: customChainBadgeAsset,
             size: 36,
           ),
           const SizedBox(width: 12),

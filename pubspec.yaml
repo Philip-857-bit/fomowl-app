@@ -129,6 +129,7 @@ flutter:
     - assets/images/chains/
     - assets/images/tokens/
     - assets/images/discover/
+    - assets/images/receiver_flow/
     - assets/images/transaction_success/
     - assets/burst/
 

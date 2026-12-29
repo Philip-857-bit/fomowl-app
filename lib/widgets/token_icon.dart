@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:wallet/wallet.dart';
 
 import '../services/blockchain/blockchain_catalog.dart';
@@ -16,6 +17,7 @@ class TokenIcon extends StatelessWidget {
   final Color? backgroundColor;
   final int? chainId;
   final bool isCertified;
+  final String? customChainBadgeAsset;
 
   const TokenIcon({
     super.key,
@@ -26,6 +28,7 @@ class TokenIcon extends StatelessWidget {
     this.backgroundColor,
     this.chainId,
     this.isCertified = false,
+    this.customChainBadgeAsset,
   });
 
   @override
@@ -40,10 +43,14 @@ class TokenIcon extends StatelessWidget {
       child: ClipOval(child: _buildIcon()),
     );
 
+    final showCustomBadge =
+        customChainBadgeAsset != null &&
+        customChainBadgeAsset!.trim().isNotEmpty;
     final showChainBadge =
-        (tokenAddress == null || tokenAddress!.trim().isEmpty) &&
-        chainId != null &&
-        BlockchainCatalog.ethereumLayer2BadgeChainIds.contains(chainId);
+        showCustomBadge ||
+        ((tokenAddress == null || tokenAddress!.trim().isEmpty) &&
+            chainId != null &&
+            BlockchainCatalog.ethereumLayer2BadgeChainIds.contains(chainId));
     if (!isCertified && !showChainBadge) return icon;
 
     return Stack(
@@ -55,19 +62,27 @@ class TokenIcon extends StatelessWidget {
             right: -1,
             bottom: -1,
             child: Container(
-              key: ValueKey('token-chain-badge-$chainId'),
+              key: ValueKey(
+                showCustomBadge
+                    ? 'token-chain-badge-custom'
+                    : 'token-chain-badge-$chainId',
+              ),
               width: size * 0.38,
               height: size * 0.38,
-              padding: EdgeInsets.all(size * 0.035),
+              padding: EdgeInsets.all(showCustomBadge ? 0 : size * 0.035),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: showCustomBadge ? const Color(0xFF0A0B0D) : Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: backgroundColor ?? const Color(0xFF111113),
                   width: size * 0.045,
                 ),
               ),
-              child: ClipOval(child: _buildChainBadge(chainId!)),
+              child: ClipOval(
+                child: showCustomBadge
+                    ? _buildCustomBadge(customChainBadgeAsset!)
+                    : _buildChainBadge(chainId!),
+              ),
             ),
           ),
         if (isCertified)
@@ -85,6 +100,14 @@ class TokenIcon extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Widget _buildCustomBadge(String assetPath) {
+    final trimmed = assetPath.trim();
+    if (trimmed.toLowerCase().endsWith('.svg')) {
+      return SvgPicture.asset(trimmed, fit: BoxFit.cover);
+    }
+    return Image.asset(trimmed, fit: BoxFit.cover);
   }
 
   Widget _buildChainBadge(int badgeChainId) {
@@ -140,6 +163,15 @@ class TokenIcon extends StatelessWidget {
         fit: BoxFit.cover,
       );
     }
+    if (_bundledSvgTokenIcons.contains(symbolKey)) {
+      final assetKey = symbolKey == 'stellar' ? 'xlm' : symbolKey;
+      return SvgPicture.asset(
+        'assets/images/tokens/$assetKey.svg',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+      );
+    }
 
     // Then try backend-provided image URL.
     if (tokenImageUrl != null && tokenImageUrl!.isNotEmpty) {
@@ -160,9 +192,12 @@ class TokenIcon extends StatelessWidget {
     'eth',
     'link',
     'matic',
+    'sol',
     'usdc',
     'usdt',
   };
+
+  static const Set<String> _bundledSvgTokenIcons = {'xlm', 'stellar'};
 
   Widget _buildTrustWalletIcon() {
     // Try network (Trust Wallet) with chain-aware path
@@ -382,6 +417,7 @@ class TokenIcon extends StatelessWidget {
       'FOWL': const Color(0xFFFF6B35),
       'FOMOWL': const Color(0xFFFF6B35),
       'SOL': const Color(0xFF9945FF),
+      'XLM': const Color(0xFF14B6E7),
       'TRX': const Color(0xFFFF0013),
       'RWA': const Color(0xFF147BC2),
     };

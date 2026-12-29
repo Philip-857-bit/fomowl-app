@@ -8,30 +8,35 @@ class SendPrimaryButton extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isLoading;
   final String label;
+  final LinearGradient? gradient;
+  final Color? shadowColor;
 
   const SendPrimaryButton({
     super.key,
     required this.onPressed,
     this.isLoading = false,
     this.label = 'Send',
+    this.gradient,
+    this.shadowColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final resolvedShadow = shadowColor ?? AppColors.accentRed;
     return GestureDetector(
       onTap: isLoading ? null : onPressed,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 15),
         decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
+          gradient: gradient ?? AppColors.primaryGradient,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: AppColors.accentRed.withValues(alpha: 0.28),
+              color: resolvedShadow.withValues(alpha: 0.28),
               blurRadius: 20,
               spreadRadius: 1,
-              offset: Offset(0, 8),
+              offset: const Offset(0, 8),
             ),
           ],
         ),

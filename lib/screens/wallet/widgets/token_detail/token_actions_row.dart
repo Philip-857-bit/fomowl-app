@@ -17,11 +17,13 @@ class TokenActionData {
 
 class TokenActionsRow extends StatelessWidget {
   final List<TokenActionData> actions;
+  final Color? accentColor;
 
-  const TokenActionsRow({super.key, required this.actions});
+  const TokenActionsRow({super.key, required this.actions, this.accentColor});
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = accentColor ?? AppColors.accentRed;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: actions.map((action) {
@@ -36,7 +38,7 @@ class TokenActionsRow extends StatelessWidget {
                   color: AppColors.cardDark,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(action.icon, color: AppColors.accentRed, size: 26),
+                child: Icon(action.icon, color: iconColor, size: 26),
               ),
               const SizedBox(height: 6),
               Text(

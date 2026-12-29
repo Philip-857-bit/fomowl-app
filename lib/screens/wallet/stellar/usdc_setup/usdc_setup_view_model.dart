@@ -75,3 +75,51 @@ SetupPreview? setupPreview(
     shortfall: decision.shortfall,
   );
 }
+
+typedef RemovalPreview = ({
+  String issuer,
+  BigInt fee,
+  BigInt reclaimedReserve,
+  BigInt? shortfall,
+  TrustlineBlock? block,
+});
+
+RemovalPreview? removalPreview(
+  ReceiveTarget target,
+  DepositEvidence? evidence,
+  DateTime now,
+) {
+  if (evidence == null) return null;
+  final n = target.network;
+  final a = evidence.account;
+  final asset = pinnedUsdc(n);
+  if (a is! ActiveStellarAccount ||
+      a.network != n ||
+      a.accountId != target.address ||
+      evidence.assets.network != n ||
+      !evidence.assets.isVerified(asset) ||
+      !freshLedger(a.observedLedger, now, const Duration(seconds: 30))) {
+    return null;
+  }
+  final lines = a.balances.where((b) => b.asset == asset);
+  if (lines.length != 1) return null;
+  final ledger = evidence.ledger;
+  if (ledger == null || freshBaseReserve(n, ledger, now) == null) return null;
+  final quote = quoteFee(n, now, ledger: ledger, stats: evidence.stats);
+  if (quote == null) return null;
+  final decision = StellarTrustlinePolicy(evidence.assets).change(
+    account: a,
+    asset: asset,
+    add: false,
+    ledger: ledger,
+    maximumFee: quote.maximumFee,
+    now: now,
+  );
+  return (
+    issuer: asset.issuer,
+    fee: quote.maximumFee,
+    reclaimedReserve: ledger.baseReserveStroops,
+    shortfall: decision.shortfall,
+    block: decision.block,
+  );
+}

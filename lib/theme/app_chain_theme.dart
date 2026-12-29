@@ -43,6 +43,36 @@ class AppChainTheme {
   // Tier 1: Explicit Figma Hero Themes (100% Pixel Match with Figma 35 Designs)
   // --------------------------------------------------------------------------
 
+  /// Stellar (XLM) Theme — adaptive cyan accents within Owllet's dark system.
+  static const AppChainTheme stellar = AppChainTheme(
+    id: 'stellar',
+    displayName: 'Stellar',
+    primaryColor: Color(0xFF14B6E7),
+    accentColor: Color(0xFF14B6E7),
+    secondaryAccent: Color(0xFF38BDF8),
+    balanceCardGradient: LinearGradient(
+      colors: [Color(0xFF0A2A3B), Color(0xFF071926), Color(0xFF0A0A0A)],
+      stops: [0.0, 0.55, 1.0],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    balanceCardBorderGradient: LinearGradient(
+      colors: [Color(0xFF14B6E7), Color(0x00000000), Color(0xFF14B6E7)],
+      stops: [0.0, 0.67, 1.0],
+      begin: Alignment.topRight,
+      end: Alignment.bottomLeft,
+    ),
+    buttonGradient: LinearGradient(
+      colors: [Color(0xFF14B6E7), Color(0xFF0B7EA4)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    glassTint: Color(0xFF14B6E7),
+    badgeColor: Color(0xFF14B6E7),
+    surfaceOverlay: Color(0x2214B6E7),
+    activeIndicatorColor: Color(0xFF14B6E7),
+  );
+
   /// Bitcoin native orange accents within the existing dark visual system.
   static const AppChainTheme bitcoin = AppChainTheme(
     id: 'bitcoin',
@@ -786,6 +816,7 @@ class AppChainTheme {
     }
 
     final trimmed = networkKey.trim().toLowerCase();
+    if (trimmed.startsWith('stellar:')) return stellar;
     if (trimmed.startsWith('bitcoin:')) return bitcoin;
     if (trimmed.startsWith('solana')) return solana;
     if (trimmed.startsWith('tron')) return tron;
@@ -802,6 +833,23 @@ class AppChainTheme {
     }
 
     return fomowlSignature;
+  }
+
+  /// Resolves a specific [networkKey] respecting Classic vs. Adaptive mode.
+  static AppChainTheme forNetworkKeyInContext(
+    BuildContext context,
+    String networkKey,
+  ) {
+    try {
+      final themeController = Provider.of<ThemeController>(
+        context,
+        listen: true,
+      );
+      if (themeController.isClassic) {
+        return fomowlSignature;
+      }
+    } catch (_) {}
+    return forNetworkKey(networkKey);
   }
 
   /// Helper to get current chain theme from BuildContext, respecting ThemeController (Classic vs. Adaptive).

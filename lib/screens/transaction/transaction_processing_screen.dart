@@ -266,11 +266,13 @@ class TransactionProcessingArguments {
     required this.controller,
     this.terminalRouteName,
     this.clearStackOnTerminalRoute = false,
+    this.networkKey,
   });
 
   final TransactionProgressController controller;
   final String? terminalRouteName;
   final bool clearStackOnTerminalRoute;
+  final String? networkKey;
 }
 
 class TransactionProcessingScreen extends StatelessWidget {
@@ -312,6 +314,7 @@ class TransactionProcessingScreen extends StatelessWidget {
               clearStackOnTerminalRoute:
                   args?.clearStackOnTerminalRoute ?? false,
               festiveSuccess: festiveSuccess,
+              networkKey: args?.networkKey,
             ),
           ),
         );
@@ -373,12 +376,14 @@ class _ProcessingScaffold extends StatelessWidget {
     this.terminalRouteName,
     this.clearStackOnTerminalRoute = false,
     this.festiveSuccess = false,
+    this.networkKey,
   });
 
   final TransactionProgressState state;
   final String? terminalRouteName;
   final bool clearStackOnTerminalRoute;
   final bool festiveSuccess;
+  final String? networkKey;
 
   IconData get _icon {
     switch (state.stage) {
@@ -402,7 +407,7 @@ class _ProcessingScaffold extends StatelessWidget {
     }
   }
 
-  Color get _iconColor {
+  Color _iconColor(AppChainTheme chainTheme) {
     switch (state.stage) {
       case TransactionProgressStage.confirmed:
       case TransactionProgressStage.success:
@@ -416,11 +421,11 @@ class _ProcessingScaffold extends StatelessWidget {
       case TransactionProgressStage.submissionUnknown:
       case TransactionProgressStage.swapPending:
       case TransactionProgressStage.gaslessPending:
-        return AppColors.accentRed;
+        return chainTheme.accentColor;
     }
   }
 
-  Color get _orbColor {
+  Color _orbColor(AppChainTheme chainTheme) {
     switch (state.stage) {
       case TransactionProgressStage.confirmed:
       case TransactionProgressStage.success:
@@ -434,7 +439,7 @@ class _ProcessingScaffold extends StatelessWidget {
       case TransactionProgressStage.submissionUnknown:
       case TransactionProgressStage.swapPending:
       case TransactionProgressStage.gaslessPending:
-        return AppColors.accentRed;
+        return chainTheme.accentColor;
     }
   }
 
@@ -680,9 +685,13 @@ class _ProcessingScaffold extends StatelessWidget {
         showSecondaryClose: hasDetailsUrl,
         onPrimaryAction: () => _openDetails(context),
         onClose: () => _close(context),
+        networkKey: networkKey,
       );
     }
 
+    final chainTheme = networkKey != null
+        ? AppChainTheme.forNetworkKeyInContext(context, networkKey!)
+        : context.chainTheme;
     return Scaffold(
       backgroundColor: AppColors.cardDark,
       body: SafeArea(
@@ -718,14 +727,15 @@ class _ProcessingScaffold extends StatelessWidget {
                   title: _title(l),
                   subtitle: _subtitle(l),
                   icon: _icon,
-                  iconColor: _iconColor,
-                  orbColor: _orbColor,
+                  iconColor: _iconColor(chainTheme),
+                  orbColor: _orbColor(chainTheme),
                   primaryActionLabel: _primaryActionLabel(l),
                   onOpenDetails: () => _openDetails(context),
                   onClose: () => _close(context),
                   closeLabel: state.hasSubmissionResult
                       ? l.doneLabel
                       : l.closeLabel,
+                  networkKey: networkKey,
                 ),
               ),
             ),
@@ -748,6 +758,7 @@ class _ProcessingStageView extends StatelessWidget {
     required this.onOpenDetails,
     required this.onClose,
     required this.closeLabel,
+    this.networkKey,
   });
 
   final TransactionProgressState state;
@@ -760,13 +771,16 @@ class _ProcessingStageView extends StatelessWidget {
   final VoidCallback onOpenDetails;
   final VoidCallback onClose;
   final String closeLabel;
+  final String? networkKey;
 
   bool get _hasDetailsUrl =>
       state.detailsUrl != null && state.detailsUrl!.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
-    final chainTheme = context.chainTheme;
+    final chainTheme = networkKey != null
+        ? AppChainTheme.forNetworkKeyInContext(context, networkKey!)
+        : context.chainTheme;
     return Column(
       children: [
         Expanded(
@@ -970,7 +984,7 @@ class _ProcessingStatusContentState extends State<_ProcessingStatusContent>
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.accentRed.withValues(
+                              color: widget.orbColor.withValues(
                                 alpha: glowOpacity,
                               ),
                               blurRadius: 50,
@@ -997,7 +1011,7 @@ class _ProcessingStatusContentState extends State<_ProcessingStatusContent>
                       height: 130,
                       child: CustomPaint(
                         painter: _ArcRingPainter(
-                          color: AppColors.accentRed,
+                          color: widget.orbColor,
                           strokeWidth: 2.5,
                         ),
                       ),
@@ -1013,7 +1027,7 @@ class _ProcessingStatusContentState extends State<_ProcessingStatusContent>
                       shape: BoxShape.circle,
                       color: AppColors.cardDark,
                       border: Border.all(
-                        color: AppColors.accentRed.withValues(alpha: 0.25),
+                        color: widget.orbColor.withValues(alpha: 0.25),
                         width: 1.5,
                       ),
                     ),
@@ -1034,7 +1048,7 @@ class _ProcessingStatusContentState extends State<_ProcessingStatusContent>
                     height: 90,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.accentRed.withValues(alpha: 0.12),
+                      color: widget.orbColor.withValues(alpha: 0.12),
                     ),
                     child: const Icon(
                       Icons.schedule_rounded,
@@ -1240,6 +1254,7 @@ class _TransactionSuccessStageView extends StatelessWidget {
     required this.showSecondaryClose,
     required this.onPrimaryAction,
     required this.onClose,
+    this.networkKey,
   });
 
   final bool festive;
@@ -1251,6 +1266,7 @@ class _TransactionSuccessStageView extends StatelessWidget {
   final bool showSecondaryClose;
   final VoidCallback onPrimaryAction;
   final VoidCallback onClose;
+  final String? networkKey;
 
   static const _badgeAsset =
       'assets/images/transaction_success/success_checkmark.svg';
@@ -1260,7 +1276,9 @@ class _TransactionSuccessStageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundColor = festive ? const Color(0xFF070103) : Colors.black;
-    final chainTheme = context.chainTheme;
+    final chainTheme = networkKey != null
+        ? AppChainTheme.forNetworkKeyInContext(context, networkKey!)
+        : context.chainTheme;
 
     return Scaffold(
       key: ValueKey<String>(

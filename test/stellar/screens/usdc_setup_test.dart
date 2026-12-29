@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fomowl_wallet/services/stellar/assets/stellar_trustline_policy.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/usdc_setup/usdc_setup_view_model.dart';
 import '../account/reserve_samples.dart';
 import '../transfers/send_gate_property_test.dart' show wallet, assets, usdc;
@@ -43,5 +44,34 @@ void main() {
       expect(model!.state, item.$3);
       expect(model.fee, isNull);
     }
+  });
+  test('removal preview enforces zero balance, reserve, and fee', () {
+    RemovalPreview? preview({
+      int xlm = 1000,
+      int balance = 0,
+      bool line = true,
+      int age = 0,
+    }) => removalPreview(target, (
+      account: wallet(address, xlm, line: line, balance: balance),
+      assets: assets,
+      ledger: params(100, age: age),
+      stats: null,
+    ), now);
+
+    expect(preview(line: false), isNull);
+    expect(preview(age: 61), isNull);
+
+    final ok = preview(xlm: 400, balance: 0)!;
+    expect(ok.block, isNull);
+    expect(ok.reclaimedReserve, BigInt.from(100));
+    expect(ok.fee, BigInt.one);
+    expect(ok.shortfall, isNull);
+
+    final nonZero = preview(xlm: 400, balance: 1)!;
+    expect(nonZero.block, TrustlineBlock.balance);
+
+    final short = preview(xlm: 300, balance: 0)!;
+    expect(short.block, TrustlineBlock.insufficientXlm);
+    expect(short.shortfall, BigInt.one);
   });
 }

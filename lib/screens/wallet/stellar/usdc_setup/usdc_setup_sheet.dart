@@ -1,14 +1,14 @@
 import 'dart:async';
-import '../../../../models/stellar/network.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../services/stellar/assets/stellar_trustline_policy.dart';
 import '../../../../services/stellar/transfers/stellar_testnet_session.dart';
 import '../../widgets/send/send_primary_button.dart';
 import '../review/stellar_confirmation.dart';
 import 'package:flutter/material.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../models/stellar/values.dart';
 import '../../../../services/stellar/account/stellar_receive_service.dart';
-import '../widgets/address_chunks.dart';
+import '../../../../theme/app_chain_theme.dart';
 import '../widgets/block_reason_banner.dart';
 import '../widgets/network_badge.dart';
 import '../widgets/stellar_ltr_text.dart';
@@ -31,33 +31,56 @@ Future<void> showUsdcSetup(
   );
 }
 
+Future<void> showUsdcRemoval(
+  BuildContext context,
+  ReceiveTarget target,
+  DepositEvidence evidence,
+  bool Function() current,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.cardDark,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (_) => _SetupSheet(target, evidence, current, remove: true),
+  );
+}
+
 class _SetupSheet extends StatefulWidget {
   final ReceiveTarget target;
   final DepositEvidence evidence;
   final bool Function() current;
-  const _SetupSheet(this.target, this.evidence, this.current);
+  final bool remove;
+  const _SetupSheet(
+    this.target,
+    this.evidence,
+    this.current, {
+    this.remove = false,
+  });
   @override
   State<_SetupSheet> createState() => _SetupState();
 }
 
 class _SetupState extends State<_SetupSheet> {
   late final Timer _timer;
-  StellarTestnetSession? session;
+  StellarTransferSession? session;
   bool busy = false, submitted = false, failed = false;
 
-  Future<void> _enable() async {
+  Future<void> _submit() async {
     if (busy || submitted || !widget.current()) return;
     setState(() {
       busy = true;
       failed = false;
     });
-    final active = session = StellarTestnetSession(
+    final active = session = StellarTransferSession(
       widget.target,
       () => mounted && widget.current(),
     );
     var reviews = 0;
     try {
-      final result = await active.addUsdc(context, (review, ledger) async {
+      confirm(review, ledger) async {
         if (!mounted || !widget.current()) return false;
         return confirmStellarReview(
           context,
@@ -65,7 +88,11 @@ class _SetupState extends State<_SetupSheet> {
           ledger,
           changed: reviews++ > 0,
         );
-      });
+      }
+
+      final result = widget.remove
+          ? await active.removeUsdc(context, confirm)
+          : await active.addUsdc(context, confirm);
       submitted = result != null;
     } catch (_) {
       failed = true;
@@ -81,9 +108,12 @@ class _SetupState extends State<_SetupSheet> {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
-      if (!widget.current() ||
-          setupPreview(widget.target, widget.evidence, DateTime.now()) ==
-              null) {
+      final valid = widget.remove
+          ? removalPreview(widget.target, widget.evidence, DateTime.now()) !=
+                null
+          : setupPreview(widget.target, widget.evidence, DateTime.now()) !=
+                null;
+      if (!widget.current() || !valid) {
         timer.cancel();
         setState(() {});
       }
@@ -100,16 +130,40 @@ class _SetupState extends State<_SetupSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final preview = widget.current()
-        ? setupPreview(widget.target, widget.evidence, DateTime.now())
+    final chain = AppChainTheme.forNetworkKeyInContext(
+      context,
+      widget.target.network.networkKey,
+    );
+    final now = DateTime.now();
+    final preview = !widget.remove && widget.current()
+        ? setupPreview(widget.target, widget.evidence, now)
+        : null;
+    final removal = widget.remove && widget.current()
+        ? removalPreview(widget.target, widget.evidence, now)
         : null;
     Widget line(String label, String value) => Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: 12,
-        children: [Text(label), StellarLtrText(value)],
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: GoogleFonts.outfit(fontSize: 13, color: Colors.white60)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: StellarLtrText(
+              value,
+              style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+            ),
+          ),
+        ],
       ),
+    );
+    Widget card(List<Widget> children) => Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
     return SafeArea(
       top: false,
@@ -123,7 +177,7 @@ class _SetupState extends State<_SetupSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    l.stellarSetup,
+                    widget.remove ? 'Disable USDC' : l.stellarSetup,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -134,46 +188,78 @@ class _SetupState extends State<_SetupSheet> {
               Text(l.stellarSubmitted)
             else if (failed)
               BlockReasonBanner(l.stellarCheckHistory)
-            else if (preview == null || preview.state != SetupState.absent)
+            else if (widget.remove) ...[
+              if (removal == null)
+                BlockReasonBanner(l.stellarUnknown)
+              else ...[
+                NetworkBadge(widget.target.network),
+                const SizedBox(height: 16),
+                card([
+                  Text(l.stellarIssuer, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white54)),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    removal.issuer,
+                    textDirection: TextDirection.ltr,
+                    style: GoogleFonts.robotoMono(fontSize: 12, color: Colors.white),
+                  ),
+                  Divider(height: 18, color: Colors.white.withValues(alpha: 0.1)),
+                  line(l.stellarLimit, stellarAmount(BigInt.zero, l.transactionUnavailable, unit: 'USDC')),
+                  line(l.stellarReserve, '+${stellarAmount(removal.reclaimedReserve, l.transactionUnavailable)}'),
+                  line(l.stellarFee, stellarAmount(removal.fee, l.transactionUnavailable)),
+                  if (removal.shortfall != null)
+                    line(l.stellarShortfall, stellarAmount(removal.shortfall, l.transactionUnavailable)),
+                ]),
+                if (removal.block != null) ...[
+                  const SizedBox(height: 16),
+                  BlockReasonBanner(switch (removal.block!) {
+                    TrustlineBlock.balance =>
+                      'Your USDC balance must be 0 before disabling USDC.',
+                    TrustlineBlock.liabilities =>
+                      'Cancel any open USDC orders before disabling USDC.',
+                    TrustlineBlock.insufficientXlm => l.stellarShortfall,
+                    _ => l.stellarUnknown,
+                  }),
+                ] else ...[
+                  const SizedBox(height: 16),
+                  SendPrimaryButton(
+                    label: 'Disable USDC',
+                    isLoading: busy,
+                    gradient: chain.buttonGradient,
+                    shadowColor: chain.accentColor,
+                    onPressed: _submit,
+                  ),
+                ],
+              ],
+            ] else if (preview == null || preview.state != SetupState.absent)
               BlockReasonBanner(l.stellarUnknown)
             else ...[
               NetworkBadge(widget.target.network),
               const SizedBox(height: 16),
-              Text(l.stellarSetupInfo),
+              Text(l.stellarSetupInfo, style: GoogleFonts.outfit(fontSize: 13, color: Colors.white70)),
               const SizedBox(height: 16),
-              Text(l.stellarIssuer),
-              const SizedBox(height: 8),
-              AddressChunks(preview.issuer),
-              line(
-                l.stellarLimit,
-                stellarAmount(
-                  StellarNumbers.maxI64,
-                  l.transactionUnavailable,
-                  unit: 'USDC',
+              card([
+                Text(l.stellarIssuer, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white54)),
+                const SizedBox(height: 4),
+                SelectableText(
+                  preview.issuer,
+                  textDirection: TextDirection.ltr,
+                  style: GoogleFonts.robotoMono(fontSize: 12, color: Colors.white),
                 ),
-              ),
-              line(
-                l.stellarReserve,
-                stellarAmount(preview.reserve, l.transactionUnavailable),
-              ),
-              line(
-                l.stellarFee,
-                stellarAmount(preview.fee, l.transactionUnavailable),
-              ),
-              if (preview.shortfall != null)
-                line(
-                  l.stellarShortfall,
-                  stellarAmount(preview.shortfall, l.transactionUnavailable),
-                ),
-              const SizedBox(height: 16),
-              BlockReasonBanner(l.stellarBlocked),
-              if (preview.shortfall == null &&
-                  widget.target.network == StellarNetwork.testnet) ...[
+                Divider(height: 18, color: Colors.white.withValues(alpha: 0.1)),
+                line(l.stellarLimit, 'Unlimited'),
+                line(l.stellarReserve, stellarAmount(preview.reserve, l.transactionUnavailable)),
+                line(l.stellarFee, stellarAmount(preview.fee, l.transactionUnavailable)),
+                if (preview.shortfall != null)
+                  line(l.stellarShortfall, stellarAmount(preview.shortfall, l.transactionUnavailable)),
+              ]),
+              if (preview.shortfall == null) ...[
                 const SizedBox(height: 16),
                 SendPrimaryButton(
                   label: l.stellarEnable,
                   isLoading: busy,
-                  onPressed: _enable,
+                  gradient: chain.buttonGradient,
+                  shadowColor: chain.accentColor,
+                  onPressed: _submit,
                 ),
               ],
             ],

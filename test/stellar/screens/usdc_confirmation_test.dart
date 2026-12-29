@@ -6,7 +6,7 @@ import 'package:fomowl_wallet/l10n/owllet_delegates.dart';
 import 'package:fomowl_wallet/models/stellar/transaction.dart';
 import 'package:fomowl_wallet/models/stellar/values.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/review/stellar_confirmation.dart';
-import 'package:fomowl_wallet/screens/wallet/stellar/widgets/address_chunks.dart';
+import 'package:fomowl_wallet/screens/wallet/widgets/transfer_confirmation/confirm_button.dart';
 import 'package:fomowl_wallet/services/stellar/transfers/stellar_intent_service.dart';
 import '../account/reserve_samples.dart';
 import '../transfers/send_gate_property_test.dart' show usdc;
@@ -57,7 +57,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text(l.stellarDuplicate), findsOneWidget);
-        expect(find.byType(AddressChunks), findsNothing);
+        expect(find.text(usdc.issuer), findsNothing);
         await tester.tap(find.text(l.continue_));
         await tester.pumpAndSettle();
         expect(
@@ -66,18 +66,17 @@ void main() {
         );
         expect(find.text(l.stellarDuplicate), findsOneWidget);
         expect(find.text(l.stellarDelay), findsOneWidget);
-        expect(
-          tester.widget<AddressChunks>(find.byType(AddressChunks)).address,
-          usdc.issuer,
-        );
-        final button = find.byType(FilledButton);
-        expect(tester.widget<FilledButton>(button).onPressed, isNull);
+        expect(find.text(usdc.issuer), findsOneWidget);
+        final button = find.byType(ConfirmButton);
+        expect(tester.widget<ConfirmButton>(button).enabled, isFalse);
         await tester.ensureVisible(find.byType(Checkbox));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(Checkbox));
         await tester.pumpAndSettle();
-        expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
-        await tester.tap(find.text(l.cancel));
+        expect(tester.widget<ConfirmButton>(button).enabled, isTrue);
+        await tester.ensureVisible(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.close));
         await tester.pumpAndSettle();
         expect(await result, isFalse);
       }

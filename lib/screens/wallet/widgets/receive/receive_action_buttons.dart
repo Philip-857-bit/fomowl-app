@@ -8,6 +8,7 @@ class ReceiveActionButtons extends StatelessWidget {
   final String shareLabel;
   final String copyLabel;
   final VoidCallback onCopy;
+  final LinearGradient? primaryGradient;
 
   const ReceiveActionButtons({
     super.key,
@@ -15,6 +16,7 @@ class ReceiveActionButtons extends StatelessWidget {
     this.shareLabel = 'Share',
     this.copyLabel = 'Copy',
     required this.onCopy,
+    this.primaryGradient,
   });
 
   @override
@@ -49,7 +51,7 @@ class ReceiveActionButtons extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: primaryGradient ?? AppColors.primaryGradient,
                 borderRadius: BorderRadius.circular(16),
               ),
               alignment: Alignment.center,
