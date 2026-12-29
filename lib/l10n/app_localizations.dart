@@ -4291,6 +4291,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.'**
   String get stellarSetupInfo;
+
+  /// No description provided for @stellarEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable USDC'**
+  String get stellarEnable;
+
+  /// No description provided for @stellarDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee estimates are unavailable or stale. Confirmation may take longer.'**
+  String get stellarDelay;
+
+  /// No description provided for @stellarHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the high network fee.'**
+  String get stellarHigh;
+
+  /// No description provided for @stellarDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar transaction may still settle. Check history before proceeding.'**
+  String get stellarDuplicate;
+
+  /// No description provided for @stellarChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Details changed. Review again.'**
+  String get stellarChanged;
+
+  /// No description provided for @stellarSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for submission. Confirmation is pending.'**
+  String get stellarSubmitted;
+
+  /// No description provided for @stellarCheckHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Check transaction history before trying again.'**
+  String get stellarCheckHistory;
 }
 
 class _AppLocalizationsDelegate

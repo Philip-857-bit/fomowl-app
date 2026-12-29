@@ -83,7 +83,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 77665800;
+  int get rustContentHash => -1722187501;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -559,6 +559,12 @@ abstract class RustLibApi extends BaseApi {
   crateApiBitcoinTransactionVerifyBitcoinTransfer({
     required BitcoinTransactionPlanDto plan,
     required String rawTransactionHex,
+  });
+
+  Future<String> crateApiStellarTransactionVerifyStellarJournalEntry({
+    required StellarIntentDto intent,
+    required List<int> envelope,
+    required String expectedHash,
   });
 
   RustArcIncrementStrongCountFnType
@@ -3837,6 +3843,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "verify_bitcoin_transfer",
         argNames: ["plan", "rawTransactionHex"],
+      );
+
+  @override
+  Future<String> crateApiStellarTransactionVerifyStellarJournalEntry({
+    required StellarIntentDto intent,
+    required List<int> envelope,
+    required String expectedHash,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_stellar_intent_dto(intent, serializer);
+          sse_encode_list_prim_u_8_loose(envelope, serializer);
+          sse_encode_String(expectedHash, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 83,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiStellarTransactionVerifyStellarJournalEntryConstMeta,
+        argValues: [intent, envelope, expectedHash],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiStellarTransactionVerifyStellarJournalEntryConstMeta =>
+      const TaskConstMeta(
+        debugName: "verify_stellar_journal_entry",
+        argNames: ["intent", "envelope", "expectedHash"],
       );
 
   RustArcIncrementStrongCountFnType

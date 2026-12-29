@@ -2190,4 +2190,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stellarSetupInfo => '信任线允许此账户持有 USDC。信任线开启期间，储备金将保留在账户中。';
+
+  @override
+  String get stellarEnable => '启用 USDC';
+
+  @override
+  String get stellarDelay => '费用估算不可用或已过期，确认可能需要更长时间。';
+
+  @override
+  String get stellarHigh => '我接受较高的网络费用。';
+
+  @override
+  String get stellarDuplicate => '类似交易仍可能完成，请先检查历史记录。';
+
+  @override
+  String get stellarChanged => '详情已更改，请重新核对。';
+
+  @override
+  String get stellarSubmitted => '已保存待提交，等待确认。';
+
+  @override
+  String get stellarCheckHistory => '请先检查交易历史再重试。';
 }

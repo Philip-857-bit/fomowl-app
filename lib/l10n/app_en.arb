@@ -768,5 +768,12 @@
   "stellarShortfall": "Additional XLM needed",
   "stellarPending": "Waiting for issuer authorization.",
   "stellarFull": "The USDC trustline has no remaining capacity.",
-  "stellarSetupInfo": "A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open."
+  "stellarSetupInfo": "A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.",
+  "stellarEnable": "Enable USDC",
+  "stellarDelay": "Fee estimates are unavailable or stale. Confirmation may take longer.",
+  "stellarHigh": "I accept the high network fee.",
+  "stellarDuplicate": "A similar transaction may still settle. Check history before proceeding.",
+  "stellarChanged": "Details changed. Review again.",
+  "stellarSubmitted": "Saved for submission. Confirmation is pending.",
+  "stellarCheckHistory": "Check transaction history before trying again."
 }

@@ -2300,4 +2300,27 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get stellarSetupInfo =>
       'Layin amana yana ba asusun damar riƙe USDC. Ajiyar za ta zauna a asusunka muddin layin yana buɗe.';
+
+  @override
+  String get stellarEnable => 'Kunna USDC';
+
+  @override
+  String get stellarDelay =>
+      'Ba a samu sabon kiyasin kuɗin cibiyar ba. Tabbatarwa na iya ɗaukar lokaci.';
+
+  @override
+  String get stellarHigh => 'Na amince da kuɗin cibiyar mai yawa.';
+
+  @override
+  String get stellarDuplicate =>
+      'Wata ma’amala makamanciya na iya kammala. Duba tarihi kafin ci gaba.';
+
+  @override
+  String get stellarChanged => 'Bayanai sun canza. Sake dubawa.';
+
+  @override
+  String get stellarSubmitted => 'An adana don aikawa. Ana jiran tabbaci.';
+
+  @override
+  String get stellarCheckHistory => 'Duba tarihin ma’amala kafin sake gwadawa.';
 }

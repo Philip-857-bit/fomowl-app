@@ -2287,4 +2287,29 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get stellarSetupInfo =>
       'Ìlà ìgbẹ́kẹ̀lé jẹ́ kí àkọọ́lẹ̀ yìí gba USDC. Owó ìpamọ́ yóò wà nínú àkọọ́lẹ̀ rẹ nígbà tí ìlà náà ṣí sílẹ̀.';
+
+  @override
+  String get stellarEnable => 'Mu USDC ṣiṣẹ́';
+
+  @override
+  String get stellarDelay =>
+      'Àfojúsùn owó nẹ́tíwọ́ọ̀kì kò sí tàbí ó ti pẹ́. Ìmúdájú lè pẹ́.';
+
+  @override
+  String get stellarHigh => 'Mo gba owó nẹ́tíwọ́ọ̀kì tó ga.';
+
+  @override
+  String get stellarDuplicate =>
+      'Ìdúnàádúrà tó jọ èyí lè ṣì parí. Ṣàyẹ̀wò ìtàn kí o tó tẹ̀síwájú.';
+
+  @override
+  String get stellarChanged => 'Àwọn àlàyé ti yí padà. Ṣàyẹ̀wò lẹ́ẹ̀kan sí i.';
+
+  @override
+  String get stellarSubmitted =>
+      'A ti fi pamọ́ fún fífi ránṣẹ́. A ń dúró de ìmúdájú.';
+
+  @override
+  String get stellarCheckHistory =>
+      'Ṣàyẹ̀wò ìtàn ìdúnàádúrà kí o tó tún gbìyànjú.';
 }

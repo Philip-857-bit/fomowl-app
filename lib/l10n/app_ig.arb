@@ -768,5 +768,12 @@
   "stellarShortfall": "XLM ọzọ achọrọ",
   "stellarPending": "Na-eche ikike onye nyere ego.",
   "stellarFull": "Ahịrị ntụkwasị obi USDC ejula.",
-  "stellarSetupInfo": "Ahịrị ntụkwasị obi na-enye ohere idobe USDC. Ego e debere ga-adị n’akaụntụ gị mgbe ahịrị ahụ mepere."
+  "stellarSetupInfo": "Ahịrị ntụkwasị obi na-enye ohere idobe USDC. Ego e debere ga-adị n’akaụntụ gị mgbe ahịrị ahụ mepere.",
+  "stellarEnable": "Mee ka USDC rụọ ọrụ",
+  "stellarDelay": "Ọnụ ahịa netwọk adịghị ọhụrụ. Nkwenye nwere ike iwe oge.",
+  "stellarHigh": "Anabatara m ụgwọ netwọk dị elu.",
+  "stellarDuplicate": "Ụgwọ yiri nke a ka nwere ike imezu. Lelee akụkọ tupu ịga n’ihu.",
+  "stellarChanged": "Nkọwa agbanweela. Lelee ọzọ.",
+  "stellarSubmitted": "Echekwara maka izipu. A na-eche nkwenye.",
+  "stellarCheckHistory": "Lelee akụkọ azụmahịa tupu ịnwale ọzọ."
 }

@@ -2288,4 +2288,27 @@ class AppLocalizationsIg extends AppLocalizations {
   @override
   String get stellarSetupInfo =>
       'Ahịrị ntụkwasị obi na-enye ohere idobe USDC. Ego e debere ga-adị n’akaụntụ gị mgbe ahịrị ahụ mepere.';
+
+  @override
+  String get stellarEnable => 'Mee ka USDC rụọ ọrụ';
+
+  @override
+  String get stellarDelay =>
+      'Ọnụ ahịa netwọk adịghị ọhụrụ. Nkwenye nwere ike iwe oge.';
+
+  @override
+  String get stellarHigh => 'Anabatara m ụgwọ netwọk dị elu.';
+
+  @override
+  String get stellarDuplicate =>
+      'Ụgwọ yiri nke a ka nwere ike imezu. Lelee akụkọ tupu ịga n’ihu.';
+
+  @override
+  String get stellarChanged => 'Nkọwa agbanweela. Lelee ọzọ.';
+
+  @override
+  String get stellarSubmitted => 'Echekwara maka izipu. A na-eche nkwenye.';
+
+  @override
+  String get stellarCheckHistory => 'Lelee akụkọ azụmahịa tupu ịnwale ọzọ.';
 }

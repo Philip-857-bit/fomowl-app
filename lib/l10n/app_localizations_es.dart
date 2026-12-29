@@ -2334,4 +2334,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get stellarSetupInfo =>
       'Una línea de confianza permite mantener USDC. La reserva permanece en tu cuenta mientras la línea esté abierta.';
+
+  @override
+  String get stellarEnable => 'Activar USDC';
+
+  @override
+  String get stellarDelay =>
+      'La estimación de la comisión falta o está desactualizada. La confirmación puede tardar más.';
+
+  @override
+  String get stellarHigh => 'Acepto la comisión de red elevada.';
+
+  @override
+  String get stellarDuplicate =>
+      'Una transacción similar aún podría completarse. Consulta el historial antes de continuar.';
+
+  @override
+  String get stellarChanged => 'Los datos cambiaron. Revísalos de nuevo.';
+
+  @override
+  String get stellarSubmitted =>
+      'Guardada para su envío. Confirmación pendiente.';
+
+  @override
+  String get stellarCheckHistory =>
+      'Consulta el historial antes de volver a intentarlo.';
 }

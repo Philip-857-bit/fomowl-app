@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:fomowl_wallet/models/stellar/journal.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,6 +190,40 @@ void main() {
         expect(entry.identity.transactionHash, result!.transactionHash);
         expect(entry.envelopeXdr, isNotEmpty);
         expect(entry.attempts, isEmpty);
+        expect(await verifyJournalEntry(entry), entry.identity.transactionHash);
+        JournalEntry changed({
+          String? body,
+          StellarNetwork? network,
+          BigInt? sequence,
+        }) {
+          final id = entry.identity;
+          return JournalEntry(
+            identity: (
+              network: network ?? id.network,
+              source: id.source,
+              sequence: sequence ?? id.sequence,
+              transactionHash: id.transactionHash,
+              summary: id.summary,
+              intentId: id.intentId,
+            ),
+            envelopeXdr: body ?? entry.envelopeXdr,
+            maxTime: entry.maxTime,
+            state: entry.state,
+            attempts: entry.attempts,
+            createdAt: entry.createdAt,
+            updatedAt: entry.updatedAt,
+          );
+        }
+
+        final bytes = base64Decode(entry.envelopeXdr);
+        bytes.last ^= 1;
+        for (final invalid in [
+          changed(body: base64Encode(bytes)),
+          changed(network: StellarNetwork.pubnet),
+          changed(sequence: BigInt.from(42)),
+        ]) {
+          await expectLater(verifyJournalEntry(invalid), throwsA(anything));
+        }
       });
     },
   );
