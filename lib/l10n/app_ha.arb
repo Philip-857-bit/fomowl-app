@@ -783,5 +783,20 @@
   "stellarActivation": "Wannan biyan zai buɗe asusun Stellar. Za a riƙe mafi ƙarancin kuɗi a asusun mai karɓa.",
   "stellarInvalid": "Duba adireshi, adadi da memo.",
   "stellarMissingMemo": "Mai karɓa yana buƙatar memo.",
-  "stellarRecipientBlocked": "Ba za a iya karɓar wannan kuɗi ba. Duba asusun da layin amana."
+  "stellarRecipientBlocked": "Ba za a iya karɓar wannan kuɗi ba. Duba asusun da layin amana.",
+  "stellarOlder": "Tsofaffin ma’amaloli",
+  "stellarLimited": "Wasu tsofaffin ma’amaloli na iya ɓacewa.",
+  "stellarJournal": "Ba a iya karanta bayanan gida ba. Riƙe walat ɗin kuma tuntuɓi tallafi kafin sake aikawa.",
+  "stellarReview": "Na duba, daina bincike ta atomatik",
+  "stellarUnresolved": "Ba a tabbatar da sakamako ba",
+  "stellarActivated": "Kunna asusu",
+  "stellarSequence": "Lambar jeri",
+  "stellarRetryScan": "Ba a iya duba wasu asusun Stellar ba. Za mu sake gwadawa.",
+  "stellarLimitedScan": "Ba a iya bincika tsohon tarihin Stellar ba. Za ka iya ƙara asusu da kanka.",
+  "stellarRemoveWarning": "Ma’amalolin Stellar masu jira na iya kammala bayan share bayanan na’ura. A ci gaba?",
+  "stellarRejected": "An ƙi",
+  "stellarExpired": "Lokaci ya ƙare",
+  "stellarSuperseded": "Wata ma’amala ta maye gurbinta",
+  "stellarTrustline": "Canjin layin amana",
+  "stellarOperation": "Aiki"
 }

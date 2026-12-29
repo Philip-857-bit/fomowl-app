@@ -783,5 +783,20 @@
   "stellarActivation": "Ìsanwó yìí yóò ṣí àkọọ́lẹ̀ Stellar. Iye tó kéré jù yóò wà ní àhámọ́ nínú àkọọ́lẹ̀ olùgbà.",
   "stellarInvalid": "Ṣàyẹ̀wò àdírẹ́sì, iye àti memo.",
   "stellarMissingMemo": "Olùgbà nílò memo.",
-  "stellarRecipientBlocked": "Olùgbà kò lè gba owó yìí. Ṣàyẹ̀wò àkọọ́lẹ̀ àti ìlà ìgbẹ́kẹ̀lé."
+  "stellarRecipientBlocked": "Olùgbà kò lè gba owó yìí. Ṣàyẹ̀wò àkọọ́lẹ̀ àti ìlà ìgbẹ́kẹ̀lé.",
+  "stellarOlder": "Àwọn ìdúnàádúrà àtijọ́",
+  "stellarLimited": "Àwọn ìdúnàádúrà àtijọ́ kan lè má sí.",
+  "stellarJournal": "A kò lè ka àkọsílẹ̀ lórí ẹ̀rọ. Pa àpò yìí mọ́ kí o sì kàn sí ìrànlọ́wọ́ kí o tó tún fi owó ránṣẹ́.",
+  "stellarReview": "Sàmì pé mo ti ṣàyẹ̀wò kí o sì dá àyẹ̀wò aládàáṣiṣẹ́ dúró",
+  "stellarUnresolved": "Àbájáde kò tíì dájú",
+  "stellarActivated": "Mímú àkọọ́lẹ̀ ṣiṣẹ́",
+  "stellarSequence": "Nọ́mbà ìtẹ̀lé",
+  "stellarRetryScan": "A kò lè ṣàyẹ̀wò àwọn àkọọ́lẹ̀ Stellar kan. A ó tún gbìyànjú.",
+  "stellarLimitedScan": "A kò lè ṣàyẹ̀wò ìtàn Stellar àtijọ́. O lè fi àkọọ́lẹ̀ kún un fúnra rẹ.",
+  "stellarRemoveWarning": "Àwọn ìdúnàádúrà Stellar tó ń dúró lè parí lẹ́yìn tí a bá pa àkọsílẹ̀ lórí ẹ̀rọ rẹ́. Tẹ̀síwájú?",
+  "stellarRejected": "A kọ̀ ọ́",
+  "stellarExpired": "Àkókò ti kọjá",
+  "stellarSuperseded": "Ìdúnàádúrà mìíràn ti rọ́pò rẹ̀",
+  "stellarTrustline": "Àyípadà ìlà ìgbẹ́kẹ̀lé",
+  "stellarOperation": "Ìṣe"
 }

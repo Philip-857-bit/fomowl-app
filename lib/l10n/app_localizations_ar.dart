@@ -2342,4 +2342,52 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get stellarRecipientBlocked =>
       'لا يمكن للمستلم تلقي هذه الدفعة. تحقق من الحساب وخط الثقة.';
+
+  @override
+  String get stellarOlder => 'المعاملات الأقدم';
+
+  @override
+  String get stellarLimited => 'قد تكون بعض المعاملات الأقدم مفقودة.';
+
+  @override
+  String get stellarJournal =>
+      'تعذرت قراءة السجلات المحلية. احتفظ بالمحفظة واتصل بالدعم قبل الإرسال مجددًا.';
+
+  @override
+  String get stellarReview => 'وضع علامة تمت المراجعة وإيقاف الفحص التلقائي';
+
+  @override
+  String get stellarUnresolved => 'النتيجة غير محسومة';
+
+  @override
+  String get stellarActivated => 'تفعيل الحساب';
+
+  @override
+  String get stellarSequence => 'رقم التسلسل';
+
+  @override
+  String get stellarRetryScan => 'تعذر فحص بعض حسابات Stellar. سنعيد المحاولة.';
+
+  @override
+  String get stellarLimitedScan =>
+      'تعذر فحص سجل Stellar الأقدم. يمكنك إضافة الحسابات يدويًا.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'قد تكتمل معاملات Stellar المعلّقة بعد حذف السجلات المحلية. هل تريد المتابعة؟';
+
+  @override
+  String get stellarRejected => 'مرفوضة';
+
+  @override
+  String get stellarExpired => 'منتهية الصلاحية';
+
+  @override
+  String get stellarSuperseded => 'حلّت محلها معاملة أخرى';
+
+  @override
+  String get stellarTrustline => 'تغيير خط الثقة';
+
+  @override
+  String get stellarOperation => 'العملية';
 }

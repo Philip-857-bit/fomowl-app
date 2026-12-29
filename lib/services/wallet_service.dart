@@ -20,6 +20,7 @@ import 'bitcoin/bitcoin_seed_account_discovery.dart';
 import 'bitcoin/bitcoin_host_availability.dart';
 import 'storage_service.dart';
 import 'stellar/account/stellar_provisioning_service.dart';
+import 'stellar/account/stellar_wallet_safety.dart';
 import 'stellar/discovery/stellar_catch_up_scan.dart';
 import 'stellar/discovery/stellar_discovery_probe.dart';
 import 'stellar/discovery/stellar_index_evidence.dart';
@@ -79,6 +80,7 @@ class WalletService {
                account.signTypedData(jsonData));
 
   final StorageService _storage;
+  StellarWalletSafety get stellarSafety => StellarWalletSafety(_storage);
   final SeedAccountActivityChecker? _seedAccountActivityChecker;
   final BitcoinSeedDiscoveryApi? _bitcoinSeedDiscoveryOverride;
   late final BitcoinSeedDiscoveryApi _bitcoinSeedDiscovery =

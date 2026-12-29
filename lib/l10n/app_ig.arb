@@ -783,5 +783,20 @@
   "stellarActivation": "Nke a ga-emepe akaụntụ Stellar. A ga-edobe ego kacha nta n’akaụntụ onye nnata.",
   "stellarInvalid": "Lelee adreesị, ego na memo.",
   "stellarMissingMemo": "Onye nnata chọrọ memo.",
-  "stellarRecipientBlocked": "Onye nnata enweghị ike ịnata ego a. Lelee akaụntụ na ahịrị ntụkwasị obi."
+  "stellarRecipientBlocked": "Onye nnata enweghị ike ịnata ego a. Lelee akaụntụ na ahịrị ntụkwasị obi.",
+  "stellarOlder": "Azụmahịa gara aga",
+  "stellarLimited": "Ụfọdụ azụmahịa gara aga nwere ike ghara ịdị.",
+  "stellarJournal": "Enweghị ike ịgụ ndekọ dị na ngwaọrụ a. Debe obere akpa a ma kpọtụrụ ndị nkwado tupu izipu ọzọ.",
+  "stellarReview": "Kaa na enyochala ma kwụsị nyocha akpaka",
+  "stellarUnresolved": "Achọpụtabeghị nsonaazụ",
+  "stellarActivated": "Ịmalite akaụntụ",
+  "stellarSequence": "Nọmba usoro",
+  "stellarRetryScan": "Enweghị ike ịlele akaụntụ Stellar ụfọdụ. Anyị ga-anwale ọzọ.",
+  "stellarLimitedScan": "Enweghị ike ịlele akụkọ Stellar ochie. Ị nwere ike ịgbakwunye akaụntụ n’onwe gị.",
+  "stellarRemoveWarning": "Azụmahịa Stellar na-echere nwere ike imezu mgbe ehichapụrụ ndekọ ngwaọrụ. Gaa n’ihu?",
+  "stellarRejected": "Ajụrụ ya",
+  "stellarExpired": "Oge agwụla",
+  "stellarSuperseded": "Azụmahịa ọzọ anọchiela ya",
+  "stellarTrustline": "Mgbanwe ahịrị ntụkwasị obi",
+  "stellarOperation": "Ọrụ"
 }

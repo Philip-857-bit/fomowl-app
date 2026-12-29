@@ -783,5 +783,20 @@
   "stellarActivation": "Este pago crea una cuenta de Stellar. El saldo mínimo queda bloqueado en la cuenta del destinatario.",
   "stellarInvalid": "Comprueba la dirección, el importe y el memo.",
   "stellarMissingMemo": "El destinatario requiere un memo.",
-  "stellarRecipientBlocked": "El destino no puede recibir este pago. Comprueba la cuenta y la línea de confianza."
+  "stellarRecipientBlocked": "El destino no puede recibir este pago. Comprueba la cuenta y la línea de confianza.",
+  "stellarOlder": "Transacciones anteriores",
+  "stellarLimited": "Podrían faltar transacciones anteriores.",
+  "stellarJournal": "No se pueden leer los registros locales. Conserva la billetera y contacta con soporte antes de volver a enviar.",
+  "stellarReview": "Marcar como revisada y detener las comprobaciones automáticas",
+  "stellarUnresolved": "Resultado sin resolver",
+  "stellarActivated": "Activación de cuenta",
+  "stellarSequence": "Número de secuencia",
+  "stellarRetryScan": "No se pudieron verificar algunas cuentas Stellar. Volveremos a intentarlo.",
+  "stellarLimitedScan": "No se pudo consultar el historial anterior de Stellar. Puedes añadir cuentas manualmente.",
+  "stellarRemoveWarning": "Las transacciones de Stellar pendientes pueden completarse después de borrar los registros locales. ¿Continuar?",
+  "stellarRejected": "Rechazada",
+  "stellarExpired": "Caducada",
+  "stellarSuperseded": "Sustituida por otra transacción",
+  "stellarTrustline": "Cambio de línea de confianza",
+  "stellarOperation": "Operación"
 }

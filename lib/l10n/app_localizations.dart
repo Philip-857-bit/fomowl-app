@@ -4381,6 +4381,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The destination cannot receive this payment. Check its account and trustline.'**
   String get stellarRecipientBlocked;
+
+  /// No description provided for @stellarOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older transactions'**
+  String get stellarOlder;
+
+  /// No description provided for @stellarLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Older transactions may be missing.'**
+  String get stellarLimited;
+
+  /// No description provided for @stellarJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local transaction records cannot be read. Keep this wallet and contact support before sending again.'**
+  String get stellarJournal;
+
+  /// No description provided for @stellarReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as reviewed and stop automatic checks'**
+  String get stellarReview;
+
+  /// No description provided for @stellarUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unresolved'**
+  String get stellarUnresolved;
+
+  /// No description provided for @stellarActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account activation'**
+  String get stellarActivated;
+
+  /// No description provided for @stellarSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence number'**
+  String get stellarSequence;
+
+  /// No description provided for @stellarRetryScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Some Stellar accounts could not be checked. We will retry.'**
+  String get stellarRetryScan;
+
+  /// No description provided for @stellarLimitedScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier Stellar history could not be checked. You can add accounts manually.'**
+  String get stellarLimitedScan;
+
+  /// No description provided for @stellarRemoveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Stellar transactions may still complete after local records are erased. Continue?'**
+  String get stellarRemoveWarning;
+
+  /// No description provided for @stellarRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get stellarRejected;
+
+  /// No description provided for @stellarExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stellarExpired;
+
+  /// No description provided for @stellarSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by another transaction'**
+  String get stellarSuperseded;
+
+  /// No description provided for @stellarTrustline.
+  ///
+  /// In en, this message translates to:
+  /// **'Trustline change'**
+  String get stellarTrustline;
+
+  /// No description provided for @stellarOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get stellarOperation;
 }
 
 class _AppLocalizationsDelegate

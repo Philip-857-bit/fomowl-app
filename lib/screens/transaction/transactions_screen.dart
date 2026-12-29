@@ -1,3 +1,4 @@
+import '../wallet/stellar/history/stellar_history_screen.dart';
 import 'history_transaction_details_sheet.dart';
 import '../../models/evm_outbound_transaction.dart';
 import 'dart:convert';
@@ -976,6 +977,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ],
               ),
             ),
+            StellarHistoryOption(blockchain.activeWalletAddress),
             const SizedBox(height: 12),
             SizedBox(
               height: 40,

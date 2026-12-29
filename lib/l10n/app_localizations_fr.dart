@@ -2395,4 +2395,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get stellarRecipientBlocked =>
       'Le destinataire ne peut pas recevoir ce paiement. Vérifiez le compte et la ligne de confiance.';
+
+  @override
+  String get stellarOlder => 'Transactions précédentes';
+
+  @override
+  String get stellarLimited => 'Des transactions antérieures peuvent manquer.';
+
+  @override
+  String get stellarJournal =>
+      'Lecture des opérations locales impossible. Conservez ce portefeuille et contactez le support avant tout nouvel envoi.';
+
+  @override
+  String get stellarReview =>
+      'Marquer comme examinée et arrêter les vérifications automatiques';
+
+  @override
+  String get stellarUnresolved => 'Résultat indéterminé';
+
+  @override
+  String get stellarActivated => 'Activation du compte';
+
+  @override
+  String get stellarSequence => 'Numéro de séquence';
+
+  @override
+  String get stellarRetryScan =>
+      'Certains comptes Stellar n’ont pas pu être vérifiés. Nous réessaierons.';
+
+  @override
+  String get stellarLimitedScan =>
+      'L’historique Stellar antérieur est indisponible. Vous pouvez ajouter des comptes manuellement.';
+
+  @override
+  String get stellarRemoveWarning =>
+      'Les transactions Stellar en attente peuvent aboutir après la suppression des données locales. Continuer ?';
+
+  @override
+  String get stellarRejected => 'Rejetée';
+
+  @override
+  String get stellarExpired => 'Expirée';
+
+  @override
+  String get stellarSuperseded => 'Remplacée par une autre transaction';
+
+  @override
+  String get stellarTrustline => 'Modification de la ligne de confiance';
+
+  @override
+  String get stellarOperation => 'Opération';
 }
