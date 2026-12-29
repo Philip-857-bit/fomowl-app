@@ -10,7 +10,6 @@ import 'package:fomowl_wallet/screens/wallet/widgets/receive/address_display_car
 import 'package:fomowl_wallet/screens/wallet/widgets/receive/qr_code_card.dart';
 import 'package:fomowl_wallet/screens/wallet/widgets/receive/receive_action_buttons.dart';
 import 'package:fomowl_wallet/services/stellar/account/stellar_activation.dart';
-import 'package:fomowl_wallet/services/stellar/account/stellar_receive_service.dart';
 import '../account/reserve_samples.dart';
 import '../transfers/send_gate_property_test.dart' show wallet, assets;
 

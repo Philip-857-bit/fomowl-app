@@ -115,8 +115,9 @@ class StellarReceiveContent extends StatelessWidget {
           if (setup?.state == SetupState.absent && current != null)
             OutlinedButton(
               onPressed: () {
-                if (current!())
+                if (current!()) {
                   showUsdcSetup(context, target, evidence!, current!);
+                }
               },
               child: Text(l.stellarSetup),
             ),
