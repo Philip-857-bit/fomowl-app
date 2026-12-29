@@ -768,5 +768,12 @@
   "stellarShortfall": "XLM supplémentaires requis",
   "stellarPending": "En attente de l’autorisation de l’émetteur.",
   "stellarFull": "La ligne de confiance USDC est pleine.",
-  "stellarSetupInfo": "Une ligne de confiance permet de détenir des USDC. La réserve reste sur votre compte tant que la ligne est ouverte."
+  "stellarSetupInfo": "Une ligne de confiance permet de détenir des USDC. La réserve reste sur votre compte tant que la ligne est ouverte.",
+  "stellarEnable": "Activer USDC",
+  "stellarDelay": "Estimation des frais absente ou périmée. La confirmation peut prendre plus de temps.",
+  "stellarHigh": "J’accepte les frais de réseau élevés.",
+  "stellarDuplicate": "Une opération similaire peut encore aboutir. Consultez l’historique avant de continuer.",
+  "stellarChanged": "Les informations ont changé. Vérifiez-les à nouveau.",
+  "stellarSubmitted": "Enregistrée pour envoi. Confirmation en attente.",
+  "stellarCheckHistory": "Consultez l’historique avant de réessayer."
 }

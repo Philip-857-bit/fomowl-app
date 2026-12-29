@@ -100,6 +100,7 @@ class StellarSigningCoordinator {
         }
 
         var review = await load(null);
+        var confirmedReserve = latest.ledger.baseReserveStroops;
         while (true) {
           check();
           if (!await confirm(review)) return;
@@ -109,7 +110,10 @@ class StellarSigningCoordinator {
           }
           check();
           final fresh = await load(review.intent.maxTime);
-          if (needsReconfirmation(review, fresh)) {
+          if (needsReconfirmation(review, fresh) ||
+              (fresh.intent.summary.operation != StellarOperation.payment &&
+                  confirmedReserve != latest.ledger.baseReserveStroops)) {
+            confirmedReserve = latest.ledger.baseReserveStroops;
             review = fresh;
             continue;
           }
@@ -150,7 +154,7 @@ class StellarSigningCoordinator {
             _attempted = true;
             final signed = await crypto.sign(
               authorizationStillValid: current,
-              intent: _dto(i),
+              intent: stellarIntentDto(i),
               encryptedVault: record.encryptedVault,
               key: record.wrappingKey,
               refreshedSequence: latest.source.sequence.toString(),
@@ -196,27 +200,47 @@ class StellarSigningCoordinator {
     if (block != null) throw StateError('Stellar source blocked: $block');
     return persisted;
   }
+}
 
-  StellarIntentDto _dto(StellarTransactionIntent i) {
-    final s = i.summary;
-    final asset = s.asset;
-    return StellarIntentDto(
-      network: StellarNetworkDto.values.byName(network.name),
-      source: source,
-      sequence: i.sequence.toString(),
-      feePerOperation: i.feePerOperation.toString(),
-      confirmedMaxFee: i.confirmedMaxFee.toString(),
-      maxTime: i.maxTime.toString(),
-      memoKind: StellarMemoKindDto.values.byName(s.memo.type.name),
-      memoValue: s.memo.value,
-      operation: StellarOperationDto(
-        kind: StellarOperationKindDto.values.byName(s.operation.name),
-        destination: s.destination?.address,
-        asset: asset is IssuedAsset
-            ? StellarIssuedDto(code: asset.code, issuer: asset.issuer)
-            : null,
-        units: s.amountOrLimit.toString(),
-      ),
-    );
-  }
+StellarIntentDto stellarIntentDto(StellarTransactionIntent i) {
+  final s = i.summary;
+  final asset = s.asset;
+  return StellarIntentDto(
+    network: StellarNetworkDto.values.byName(i.network.name),
+    source: i.source,
+    sequence: i.sequence.toString(),
+    feePerOperation: i.feePerOperation.toString(),
+    confirmedMaxFee: i.confirmedMaxFee.toString(),
+    maxTime: i.maxTime.toString(),
+    memoKind: StellarMemoKindDto.values.byName(s.memo.type.name),
+    memoValue: s.memo.value,
+    operation: StellarOperationDto(
+      kind: StellarOperationKindDto.values.byName(s.operation.name),
+      destination: s.destination?.address,
+      asset: asset is IssuedAsset
+          ? StellarIssuedDto(code: asset.code, issuer: asset.issuer)
+          : null,
+      units: s.amountOrLimit.toString(),
+    ),
+  );
+}
+
+/// Never trust bytes received from the network or a different wallet journal.
+Future<String> verifyJournalEntry(JournalEntry entry) async {
+  final id = entry.identity;
+  final expected = stellarIntentDto((
+    intentId: id.intentId,
+    network: id.network,
+    source: id.source,
+    sequence: id.sequence,
+    feePerOperation: BigInt.zero,
+    confirmedMaxFee: BigInt.zero,
+    maxTime: entry.maxTime,
+    summary: id.summary,
+  ));
+  return verifyStellarJournalEntry(
+    intent: expected,
+    envelope: base64Decode(entry.envelopeXdr),
+    expectedHash: id.transactionHash,
+  );
 }

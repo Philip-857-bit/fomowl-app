@@ -2291,4 +2291,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get stellarSetupInfo =>
       'يسمح خط الثقة بالاحتفاظ بعملة USDC. يبقى الاحتياطي في حسابك ما دام الخط مفتوحًا.';
+
+  @override
+  String get stellarEnable => 'تفعيل USDC';
+
+  @override
+  String get stellarDelay =>
+      'تقديرات الرسوم غير متاحة أو قديمة. قد يستغرق التأكيد وقتًا أطول.';
+
+  @override
+  String get stellarHigh => 'أوافق على رسوم الشبكة المرتفعة.';
+
+  @override
+  String get stellarDuplicate =>
+      'قد تكتمل معاملة مشابهة. راجع السجل قبل المتابعة.';
+
+  @override
+  String get stellarChanged => 'تغيّرت التفاصيل. راجعها مجددًا.';
+
+  @override
+  String get stellarSubmitted => 'حُفظت المعاملة للإرسال. بانتظار التأكيد.';
+
+  @override
+  String get stellarCheckHistory => 'راجع سجل المعاملات قبل إعادة المحاولة.';
 }

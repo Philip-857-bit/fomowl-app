@@ -771,5 +771,12 @@
   "stellarShortfall": "还需的 XLM",
   "stellarPending": "等待发行方授权。",
   "stellarFull": "USDC 信任线已达到限额。",
-  "stellarSetupInfo": "信任线允许此账户持有 USDC。信任线开启期间，储备金将保留在账户中。"
+  "stellarSetupInfo": "信任线允许此账户持有 USDC。信任线开启期间，储备金将保留在账户中。",
+  "stellarEnable": "启用 USDC",
+  "stellarDelay": "费用估算不可用或已过期，确认可能需要更长时间。",
+  "stellarHigh": "我接受较高的网络费用。",
+  "stellarDuplicate": "类似交易仍可能完成，请先检查历史记录。",
+  "stellarChanged": "详情已更改，请重新核对。",
+  "stellarSubmitted": "已保存待提交，等待确认。",
+  "stellarCheckHistory": "请先检查交易历史再重试。"
 }

@@ -768,5 +768,12 @@
   "stellarShortfall": "Ƙarin XLM da ake buƙata",
   "stellarPending": "Ana jiran izinin mai bayarwa.",
   "stellarFull": "Layin amana na USDC ya cika.",
-  "stellarSetupInfo": "Layin amana yana ba asusun damar riƙe USDC. Ajiyar za ta zauna a asusunka muddin layin yana buɗe."
+  "stellarSetupInfo": "Layin amana yana ba asusun damar riƙe USDC. Ajiyar za ta zauna a asusunka muddin layin yana buɗe.",
+  "stellarEnable": "Kunna USDC",
+  "stellarDelay": "Ba a samu sabon kiyasin kuɗin cibiyar ba. Tabbatarwa na iya ɗaukar lokaci.",
+  "stellarHigh": "Na amince da kuɗin cibiyar mai yawa.",
+  "stellarDuplicate": "Wata ma’amala makamanciya na iya kammala. Duba tarihi kafin ci gaba.",
+  "stellarChanged": "Bayanai sun canza. Sake dubawa.",
+  "stellarSubmitted": "An adana don aikawa. Ana jiran tabbaci.",
+  "stellarCheckHistory": "Duba tarihin ma’amala kafin sake gwadawa."
 }

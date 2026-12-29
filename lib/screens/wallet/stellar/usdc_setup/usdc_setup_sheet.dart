@@ -1,4 +1,8 @@
 import 'dart:async';
+import '../../../../models/stellar/network.dart';
+import '../../../../services/stellar/transfers/stellar_testnet_session.dart';
+import '../../widgets/send/send_primary_button.dart';
+import 'usdc_confirmation.dart';
 import 'package:flutter/material.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -38,6 +42,35 @@ class _SetupSheet extends StatefulWidget {
 
 class _SetupState extends State<_SetupSheet> {
   late final Timer _timer;
+  StellarTestnetSession? session;
+  bool busy = false, submitted = false, failed = false;
+
+  Future<void> _enable() async {
+    if (busy || submitted || !widget.current()) return;
+    setState(() {
+      busy = true;
+      failed = false;
+    });
+    final active = session = StellarTestnetSession(
+      widget.target,
+      () => mounted && widget.current(),
+    );
+    var reviews = 0;
+    try {
+      final result = await active.addUsdc(context, (review, ledger) async {
+        if (!mounted || !widget.current()) return false;
+        return confirmUsdc(context, review, ledger, changed: reviews++ > 0);
+      });
+      submitted = result != null;
+    } catch (_) {
+      failed = true;
+    } finally {
+      active.dispose();
+      session = null;
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +88,7 @@ class _SetupState extends State<_SetupSheet> {
   @override
   void dispose() {
     _timer.cancel();
+    session?.dispose();
     super.dispose();
   }
 
@@ -91,7 +125,11 @@ class _SetupState extends State<_SetupSheet> {
                 CloseButton(onPressed: () => Navigator.pop(context)),
               ],
             ),
-            if (preview == null || preview.state != SetupState.absent)
+            if (submitted)
+              Text(l.stellarSubmitted)
+            else if (failed)
+              BlockReasonBanner(l.stellarCheckHistory)
+            else if (preview == null || preview.state != SetupState.absent)
               BlockReasonBanner(l.stellarUnknown)
             else ...[
               NetworkBadge(widget.target.network),
@@ -124,6 +162,15 @@ class _SetupState extends State<_SetupSheet> {
                 ),
               const SizedBox(height: 16),
               BlockReasonBanner(l.stellarBlocked),
+              if (preview.shortfall == null &&
+                  widget.target.network == StellarNetwork.testnet) ...[
+                const SizedBox(height: 16),
+                SendPrimaryButton(
+                  label: l.stellarEnable,
+                  isLoading: busy,
+                  onPressed: _enable,
+                ),
+              ],
             ],
           ],
         ),

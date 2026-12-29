@@ -768,5 +768,12 @@
   "stellarShortfall": "XLM adicional necesario",
   "stellarPending": "Esperando autorización del emisor.",
   "stellarFull": "La línea de confianza de USDC está llena.",
-  "stellarSetupInfo": "Una línea de confianza permite mantener USDC. La reserva permanece en tu cuenta mientras la línea esté abierta."
+  "stellarSetupInfo": "Una línea de confianza permite mantener USDC. La reserva permanece en tu cuenta mientras la línea esté abierta.",
+  "stellarEnable": "Activar USDC",
+  "stellarDelay": "La estimación de la comisión falta o está desactualizada. La confirmación puede tardar más.",
+  "stellarHigh": "Acepto la comisión de red elevada.",
+  "stellarDuplicate": "Una transacción similar aún podría completarse. Consulta el historial antes de continuar.",
+  "stellarChanged": "Los datos cambiaron. Revísalos de nuevo.",
+  "stellarSubmitted": "Guardada para su envío. Confirmación pendiente.",
+  "stellarCheckHistory": "Consulta el historial antes de volver a intentarlo."
 }

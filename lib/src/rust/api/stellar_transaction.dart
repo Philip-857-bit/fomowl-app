@@ -8,6 +8,18 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `asset`, `decimal`, `into_core`
 
+/// Recheck persisted bytes against the journal before any relay. A journal
+/// stores the confirmed hash (which commits to the fee), not the original quote.
+Future<String> verifyStellarJournalEntry({
+  required StellarIntentDto intent,
+  required List<int> envelope,
+  required String expectedHash,
+}) => RustLib.instance.api.crateApiStellarTransactionVerifyStellarJournalEntry(
+  intent: intent,
+  envelope: envelope,
+  expectedHash: expectedHash,
+);
+
 class SignedStellarDto {
   final Uint8List envelope;
   final String hashHex;

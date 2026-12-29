@@ -115,3 +115,30 @@ impl StellarIntentDto {
         })
     }
 }
+
+/// Recheck persisted bytes against the journal before any relay. A journal
+/// stores the confirmed hash (which commits to the fee), not the original quote.
+pub fn verify_stellar_journal_entry(
+    mut intent: StellarIntentDto,
+    envelope: Vec<u8>,
+    expected_hash: String,
+) -> Result<String, String> {
+    use owllet_core::transactions::{
+        stellar_envelope::decode_stellar_envelope, stellar_payload::stellar_transaction_hash,
+        stellar_verify::verify_stellar_envelope,
+    };
+    let decoded = decode_stellar_envelope(&envelope)?;
+    let network = match &intent.network {
+        StellarNetworkDto::Pubnet => StellarNetwork::Pubnet,
+        StellarNetworkDto::Testnet => StellarNetwork::Testnet,
+    };
+    let hash = hex::encode(stellar_transaction_hash(network, &decoded.tx)?);
+    if hash != expected_hash {
+        return Err("Stellar journal hash mismatch".into());
+    }
+    intent.fee_per_operation = decoded.tx.fee.to_string();
+    intent.confirmed_max_fee = decoded.tx.fee.to_string();
+    verify_stellar_envelope(&decoded, &intent.into_core()?)
+        .map_err(|_| "Stellar journal verification failed".to_string())?;
+    Ok(hash)
+}

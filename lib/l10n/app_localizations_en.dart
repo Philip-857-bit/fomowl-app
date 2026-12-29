@@ -2303,4 +2303,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stellarSetupInfo =>
       'A trustline lets this account hold USDC. The reserve stays in your account while the trustline is open.';
+
+  @override
+  String get stellarEnable => 'Enable USDC';
+
+  @override
+  String get stellarDelay =>
+      'Fee estimates are unavailable or stale. Confirmation may take longer.';
+
+  @override
+  String get stellarHigh => 'I accept the high network fee.';
+
+  @override
+  String get stellarDuplicate =>
+      'A similar transaction may still settle. Check history before proceeding.';
+
+  @override
+  String get stellarChanged => 'Details changed. Review again.';
+
+  @override
+  String get stellarSubmitted =>
+      'Saved for submission. Confirmation is pending.';
+
+  @override
+  String get stellarCheckHistory =>
+      'Check transaction history before trying again.';
 }
