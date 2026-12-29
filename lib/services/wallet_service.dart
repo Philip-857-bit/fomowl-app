@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'stellar/account/stellar_provisioning_service.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as pkg_crypto;
@@ -20,6 +19,11 @@ import 'bitcoin/bitcoin_seed_wallet_initializer.dart';
 import 'bitcoin/bitcoin_seed_account_discovery.dart';
 import 'bitcoin/bitcoin_host_availability.dart';
 import 'storage_service.dart';
+import 'stellar/account/stellar_provisioning_service.dart';
+import 'stellar/discovery/stellar_catch_up_scan.dart';
+import 'stellar/discovery/stellar_discovery_probe.dart';
+import 'stellar/discovery/stellar_index_evidence.dart';
+import 'stellar/discovery/stellar_discovery_record_store.dart';
 import 'seed_account_activity_service.dart';
 import 'discovery/discovery_save_guard.dart';
 import '../utils/amount_utils.dart';
@@ -35,6 +39,7 @@ import 'wallet_vault_service.dart';
 import '../src/rust/api/wallet_vault.dart' as rust_vault;
 
 part 'discovery/seed_account_scan.dart';
+part 'discovery/seed_activity_lookup.dart';
 
 typedef SeedAccountActivityChecker =
     Future<bool> Function({
@@ -226,6 +231,8 @@ class WalletService {
   static final discoveryStatus = ValueNotifier(SeedDiscoveryStatus.idle);
   static Future<void>? _discovery;
   static bool _discoveryRequested = false;
+  static bool _stellarRecheckPending = false;
+  static bool get stellarRecheckPending => _stellarRecheckPending;
 
   /// Runs every unfinished search. Safe to call repeatedly; never throws.
   Future<void> resumeSeedAccountDiscovery() {
@@ -311,15 +318,15 @@ class WalletService {
         ChainFamily.tron: material.tronAddress,
       },
     );
-    await _initializeDerivedWallet(material.evmAddress);
+    await _initializeDerivedWallet(material.evmAddress, active: makeActive);
   }
 
-  Future<void> _initializeDerivedWallet(String address) async {
+  Future<void> _initializeDerivedWallet(String address, {bool active = true}) async {
     await migrateWalletVaults();
     await BitcoinSeedWalletInitializer(
       storage: _storage,
     ).initializeSavedSeedWallet(address);
-    unawaited(ensureActiveStellar(address));
+    if (active) unawaited(ensureActiveStellar(address));
   }
 
   Future<void> ensureActiveStellar([String? address]) async {

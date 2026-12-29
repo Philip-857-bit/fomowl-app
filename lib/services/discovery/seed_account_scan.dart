@@ -18,14 +18,21 @@ extension _SeedAccountScan on WalletService {
 
   Future<void> _runPendingDiscoveries() async {
     final attempted = <String>{};
+    var needsRetry = false;
     try {
+      try {
+        await StellarCatchUpScan.schedule(_storage);
+      } catch (_) {
+        debugPrint('Stellar catch-up scheduling deferred');
+      }
       while (true) {
         final pending = await _storage.getPendingSeedDiscoveries();
         final next = pending.keys
             .where((group) => !attempted.contains(group))
             .firstOrNull;
         if (next == null) {
-          WalletService.discoveryStatus.value = pending.isEmpty
+          WalletService._stellarRecheckPending = needsRetry;
+          WalletService.discoveryStatus.value = pending.isEmpty && !needsRetry
               ? SeedDiscoveryStatus.idle
               : SeedDiscoveryStatus.paused;
           return;
@@ -37,6 +44,9 @@ extension _SeedAccountScan on WalletService {
             next,
             pending[next] as Map<String, dynamic>,
           );
+          if ((await _storage.stellarDiscovery.read(next)).recheck.isNotEmpty) {
+            needsRetry = true;
+          }
         } catch (error) {
           debugPrint(
             '[WalletService] Seed account discovery paused: ${error.runtimeType}',
@@ -62,9 +72,15 @@ extension _SeedAccountScan on WalletService {
     }
 
     final guard = DiscoverySaveGuard(_storage, seedGroupId, isCurrent);
+    StellarDiscoveryRecord? progressRecord;
     Future<bool> update(Map<String, dynamic>? progress) =>
         StorageService.withWalletLock(() async {
           if (!await isCurrent() || !guard.active) return false;
+          final record = progressRecord;
+          if (record != null) {
+            await _storage.stellarDiscovery.saveLocked(seedGroupId, record);
+            if (!guard.active) return false;
+          }
           await _storage.writeSeedDiscoveryLocked(seedGroupId, progress);
           return true;
         });
@@ -87,16 +103,50 @@ extension _SeedAccountScan on WalletService {
           orElse: () => accounts.first,
         )
         .address;
+    final stellarOnly = checkpoint['stellarOnly'] == true;
+    final retryOnly = checkpoint['retryOnly'] == true;
+
+    final probe = await StellarDiscoveryProbe.start(
+      _storage,
+      accounts.firstWhere((a) => a.address == identity),
+      () => guard.active,
+    );
+    if (stellarOnly && probe == null) {
+      await update(null);
+      return;
+    }
     var from = checkpoint['from'] as int;
     var unused = checkpoint['unused'] as int;
     var resumeUnused = unused;
     final added = (checkpoint['added'] as List).cast<int>().toSet();
     var incomplete = false;
-    final seed = await NativeCrypto.mnemonicToSeed(mnemonic);
+    final initial = from;
+    Uint8List? buffer;
     try {
-      for (var index = from; index < 20 && unused < 5; index++) {
+      if (!guard.active || !await isCurrent()) return;
+      final state = probe == null
+          ? StellarDiscoveryRecord()
+          : await _storage.stellarDiscovery.read(seedGroupId);
+      if (probe != null) progressRecord = state;
+      final seed = buffer = await NativeCrypto.mnemonicToSeed(mnemonic);
+      if (probe != null) {
+        final anchor = accounts.firstWhere((a) => a.address == identity);
+        final derived = await NativeCrypto.deriveEvmAddressFromSeed(
+          seed,
+          anchor.derivationIndex ?? 0,
+        );
+        if (derived.toLowerCase() != identity.toLowerCase()) {
+          throw StateError('Discovery seed identity mismatch');
+        }
+      }
+      for (
+        var index = from;
+        index < StellarCatchUpScan.limit && unused < StellarCatchUpScan.gap;
+        index++
+      ) {
         // Returning wipes the seed; the checkpoint resumes after unlock.
         if (!guard.active) return;
+        if (retryOnly && !state.recheck.contains(index)) continue;
         final current = await groupAccounts();
         if (current.isEmpty) break;
         final saved = current.any((a) => a.derivationIndex == index);
@@ -109,7 +159,8 @@ extension _SeedAccountScan on WalletService {
         if (!guard.active) return;
         var used = false;
         var unknown = false;
-        if (!saved && !excluded && !added.contains(index)) {
+        final candidate = !saved && !excluded && !added.contains(index);
+        if (candidate && !stellarOnly) {
           try {
             used = await _hasSeedAccountActivity(
               evmAddress: material.evmAddress,
@@ -135,11 +186,30 @@ extension _SeedAccountScan on WalletService {
             }
           }
         }
+        if (!guard.active || !await isCurrent()) return;
+        final stellar = candidate && !used && probe != null
+            ? await probe.check(seed, index)
+            : null;
+        if (!guard.active || !await isCurrent()) return;
+        final decision = evaluateIndex(
+          saved: saved,
+          excluded: excluded || added.contains(index),
+          legacy: used
+              ? LegacyEvidence.positive
+              : unknown
+              ? LegacyEvidence.pending
+              : LegacyEvidence.negative,
+          stellar: stellar != null && probe?.available != true
+              ? unavailableActivity
+              : stellar,
+        );
+        if (stellarOnly && probe?.available != true) return;
         final result = await guard.saveIfStillPermitted(
           index: index,
           address: material.evmAddress,
-          used: used,
-          resume: () => _initializeDerivedWallet(material.evmAddress),
+          used: decision == IndexDecision.used,
+          resume: () =>
+              _initializeDerivedWallet(material.evmAddress, active: false),
           save: () => _saveDerivedWalletMaterial(
             material,
             mnemonic: mnemonic,
@@ -153,22 +223,35 @@ extension _SeedAccountScan on WalletService {
             result == DiscoveryDecision.resume) {
           WalletService.accountsRevision.value++;
           added.add(index);
+          if (probe != null && guard.active && await isCurrent()) {
+            final registered = (await groupAccounts())
+                .where(
+                  (a) =>
+                      a.address.toLowerCase() ==
+                      material.evmAddress.toLowerCase(),
+                )
+                .firstOrNull;
+            if (registered != null) await probe.provision(_storage, registered);
+          }
         }
-        if (result == DiscoveryDecision.unused && unknown) incomplete = true;
-        final definitelyUnused =
-            result == DiscoveryDecision.unused &&
-            !unknown &&
-            !added.contains(index) &&
-            !saved &&
-            !excluded;
-        unused = definitelyUnused ? unused + 1 : 0;
+        final effective = result == DiscoveryDecision.unused
+            ? decision
+            : IndexDecision.saved;
+        if (effective.retryLegacy) incomplete = true;
+        if (probe != null) {
+          StellarCatchUpScan.record(state, index, effective);
+        }
+        unused = retryOnly ? 0 : StellarCatchUpScan.advance(unused, effective);
         // A retry restarts at the first account that could not be checked.
         if (!incomplete) {
           from = index + 1;
           resumeUnused = unused;
         }
         if (!await update({
-          'run': checkpoint['run'],
+          ...checkpoint,
+          'stellarFromStart':
+              probe != null &&
+              (initial <= 1 || checkpoint['stellarFromStart'] == true),
           'from': from,
           'unused': resumeUnused,
           'added': added.toList(),
@@ -176,48 +259,26 @@ extension _SeedAccountScan on WalletService {
           return;
         }
       }
+      if (probe != null) {
+        if ((initial <= 1 || checkpoint['stellarFromStart'] == true) &&
+            !retryOnly) {
+          state.lastStellarScanAt = DateTime.now().toUtc();
+        }
+        await StorageService.withWalletLock(() async {
+          if (guard.active && await isCurrent()) {
+            await _storage.stellarDiscovery.saveLocked(seedGroupId, state);
+          }
+        });
+      }
       if (!incomplete) {
-        await update(null);
+        final finished = await update(null);
+        if (finished && probe != null && state.lastStellarScanAt == null) {
+          WalletService._discoveryRequested = true;
+        }
       }
     } finally {
-      seed.fillRange(0, seed.length, 0);
+      probe?.dispose();
+      buffer?.fillRange(0, buffer.length, 0);
     }
-  }
-
-  Future<bool> _hasSeedAccountActivity({
-    required String evmAddress,
-    required String solanaAddress,
-    required String tronAddress,
-    required int derivationIndex,
-  }) async {
-    final checker = _seedAccountActivityChecker;
-    if (checker != null) {
-      return checker(
-        evmAddress: evmAddress,
-        solanaAddress: solanaAddress,
-        tronAddress: tronAddress,
-        derivationIndex: derivationIndex,
-      );
-    }
-
-    return SeedAccountActivityService().hasActivity(
-      evmAddress: evmAddress,
-      solanaAddress: solanaAddress,
-      tronAddress: tronAddress,
-    );
-  }
-
-  Future<String?> _mnemonicForSeedGroup(String seedGroupId) async {
-    final grouped = await _storage.getMnemonicForSeedGroup(seedGroupId);
-    if (grouped != null && grouped.isNotEmpty) return grouped;
-
-    final accounts = await getWalletAccounts();
-    for (final account in accounts) {
-      if (account.seedGroupId == seedGroupId) {
-        final mnemonic = await _storage.getMnemonic(account.address);
-        if (mnemonic != null && mnemonic.isNotEmpty) return mnemonic;
-      }
-    }
-    return null;
   }
 }
