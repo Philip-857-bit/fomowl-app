@@ -16,6 +16,8 @@ class WalletConnectPolicy {
 
   static const solanaMainnetChain = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
   static const tronMainnetChain = 'tron:0x2b6653dc';
+  static const stellarPubnetChain = 'stellar:pubnet';
+  static const stellarTestnetChain = 'stellar:testnet';
 
   static const evmMethods = <String>{
     'eth_sendTransaction',
@@ -33,6 +35,11 @@ class WalletConnectPolicy {
   static const tronMethods = <String>{
     'tron_signMessage',
     'tron_signTransaction',
+  };
+
+  static const stellarMethods = <String>{
+    'stellar_signXDR',
+    'stellar_signAndSubmitXDR',
   };
 
   static const evmEvents = <String>{'chainChanged', 'accountsChanged'};

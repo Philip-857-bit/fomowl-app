@@ -10,6 +10,7 @@ import 'package:reown_walletkit/reown_walletkit.dart' hide RpcService;
 import '../../app/app_navigator.dart';
 import '../../config/app_environment.dart';
 import '../../models/chain.dart';
+import '../../models/stellar/network.dart';
 import '../../utils/sensitive_access_guard.dart';
 import '../../utils/toast_utils.dart';
 import '../../widgets/walletconnect/wallet_connect_proposal_modal.dart';
@@ -17,27 +18,32 @@ import '../../widgets/walletconnect/wallet_connect_request_modal.dart';
 import '../blockchain/blockchain_catalog.dart';
 import '../app_unlock_gate.dart';
 import '../rpc_service.dart';
+import '../storage_service.dart';
 import '../wallet_service.dart';
 import '../wallet_history_service.dart';
 import 'wallet_connect_models.dart';
 import 'authorization_queue.dart';
 import 'wallet_connect_policy.dart';
 import 'wallet_connect_solana_codec.dart';
+import 'wallet_connect_stellar_codec.dart';
 
 class WalletConnectService extends ChangeNotifier {
   WalletConnectService({
     WalletService? walletService,
     RpcService? rpcService,
     WalletHistoryService? walletHistoryService,
+    StellarXdrSigner? stellarXdrSigner,
   }) : _walletService = walletService ?? WalletService(),
        _rpcService = rpcService ?? RpcService(),
-       _walletHistoryService = walletHistoryService ?? WalletHistoryService();
+       _walletHistoryService = walletHistoryService ?? WalletHistoryService(),
+       _stellarXdrSigner = stellarXdrSigner;
 
   static final WalletConnectService instance = WalletConnectService();
 
   final WalletService _walletService;
   final RpcService _rpcService;
   final WalletHistoryService _walletHistoryService;
+  final StellarXdrSigner? _stellarXdrSigner;
 
   ReownWalletKit? _walletKit;
   bool _isInitialized = false;
@@ -268,6 +274,7 @@ class WalletConnectService extends ChangeNotifier {
     final tronAddress = await _walletService.getWalletAddressForFamily(
       ChainFamily.tron,
     );
+    final stellarAddress = await _resolveStellarAddress(evmAddress);
 
     late final Map<String, Namespace> namespaces;
     try {
@@ -277,6 +284,7 @@ class WalletConnectService extends ChangeNotifier {
         evmAddress: evmAddress,
         solanaAddress: solanaAddress,
         tronAddress: tronAddress,
+        stellarAddress: stellarAddress,
       );
     } on WalletConnectPolicyException catch (error) {
       debugPrint('[WalletConnect] Unsupported proposal: ${error.message}');
@@ -355,26 +363,34 @@ class WalletConnectService extends ChangeNotifier {
     required String? evmAddress,
     required String? solanaAddress,
     required String? tronAddress,
+    String? stellarAddress,
   }) {
     final availableChains = <String, Set<String>>{
       'eip155': supportedEip155Chains,
       'solana': {WalletConnectPolicy.solanaMainnetChain},
       'tron': {WalletConnectPolicy.tronMainnetChain},
+      'stellar': {
+        WalletConnectPolicy.stellarPubnetChain,
+        WalletConnectPolicy.stellarTestnetChain,
+      },
     };
     final addresses = <String, String?>{
       'eip155': evmAddress,
       'solana': solanaAddress,
       'tron': tronAddress,
+      'stellar': stellarAddress,
     };
     const methods = <String, Set<String>>{
       'eip155': WalletConnectPolicy.evmMethods,
       'solana': WalletConnectPolicy.solanaMethods,
       'tron': WalletConnectPolicy.tronMethods,
+      'stellar': WalletConnectPolicy.stellarMethods,
     };
     const events = <String, Set<String>>{
       'eip155': WalletConnectPolicy.evmEvents,
       'solana': <String>{},
       'tron': <String>{},
+      'stellar': <String>{},
     };
 
     final result = <String, Namespace>{};
@@ -687,6 +703,10 @@ class WalletConnectService extends ChangeNotifier {
       'tron' => await _walletService.getWalletAddressForFamily(
         ChainFamily.tron,
       ),
+      'stellar' => await _resolveStellarAddress(
+        await _walletService.getCurrentWalletAddress(),
+        network: StellarNetwork.tryParse(chainId) ?? StellarNetwork.pubnet,
+      ),
       _ => null,
     };
     if (activeAddress == null || activeAddress.isEmpty) {
@@ -780,6 +800,12 @@ class WalletConnectService extends ChangeNotifier {
 
       case 'tron_signTransaction':
         return _signTronTransaction(params, approvedAddress);
+
+      case 'stellar_signXDR':
+        return _signStellarXdr(params, chainId, approvedAddress, submit: false);
+
+      case 'stellar_signAndSubmitXDR':
+        return _signStellarXdr(params, chainId, approvedAddress, submit: true);
 
       default:
         throw const WalletConnectPolicyException(
@@ -1081,6 +1107,56 @@ class WalletConnectService extends ChangeNotifier {
     return signed;
   }
 
+  Future<String?> _resolveStellarAddress(
+    String? evmAddress, {
+    StellarNetwork network = StellarNetwork.pubnet,
+  }) async {
+    final normalized = evmAddress?.trim().toLowerCase() ?? '';
+    if (normalized.isEmpty) return null;
+    try {
+      final store = StorageService().stellarAccounts.publicStore;
+      final primary = await store.read(normalized, network);
+      if (primary != null) return primary.gAddress;
+      final fallbackNetwork = network == StellarNetwork.pubnet
+          ? StellarNetwork.testnet
+          : StellarNetwork.pubnet;
+      final fallback = await store.read(normalized, fallbackNetwork);
+      return fallback?.gAddress;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>> _signStellarXdr(
+    dynamic params,
+    String chainId,
+    String approvedAddress, {
+    required bool submit,
+  }) async {
+    final values = WalletConnectPolicy.normalizeParams(params);
+    if (values.isNotEmpty && values.first is Map) {
+      _validateOptionalAddress(
+        Map<String, dynamic>.from(values.first as Map),
+        approvedAddress,
+        caseSensitive: true,
+      );
+    }
+    final xdr = WalletConnectStellarCodec.extractXdrPayload(params);
+    final signer = _stellarXdrSigner;
+    if (signer == null) {
+      throw const WalletConnectPolicyException(
+        4200,
+        'Arbitrary Stellar XDR signing is not yet enabled on this device.',
+      );
+    }
+    return signer(
+      xdr: xdr,
+      chainId: chainId,
+      address: approvedAddress,
+      submit: submit,
+    );
+  }
+
   void _validateOptionalAddress(
     Map<String, dynamic> request,
     String approvedAddress, {
@@ -1145,6 +1221,12 @@ class WalletConnectService extends ChangeNotifier {
   }
 
   String _formatPayloadPreview(String method, dynamic params) {
+    if (method == 'stellar_signXDR' || method == 'stellar_signAndSubmitXDR') {
+      return WalletConnectStellarCodec.formatPreview(
+        method: method,
+        params: params,
+      );
+    }
     try {
       if (method == 'personal_sign' || method == 'eth_sign') {
         final list = params is List ? params : [params];

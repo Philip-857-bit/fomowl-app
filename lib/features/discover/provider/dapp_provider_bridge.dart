@@ -12,10 +12,12 @@ import '../../../services/blockchain_service.dart';
 import '../../../services/rpc_service.dart';
 import '../../../services/wallet_history_service.dart';
 import '../../../services/wallet_service.dart';
+import '../../../services/walletconnect/wallet_connect_policy.dart';
 import '../../../utils/sensitive_access_guard.dart';
 import '../browser/browser_session_controller.dart';
 import '../discover_url_utils.dart';
 import '../permissions/dapp_permission_service.dart';
+import 'dapp_stellar_provider.dart';
 import 'discover_provider_approval_request.dart';
 
 /// Signature of the biometric/passcode guard used before signing or
@@ -92,6 +94,7 @@ class DappProviderBridge {
         'tron_requestAccounts',
         'tron_sign',
         'tron_signTransaction',
+        ...DappStellarProvider.interactiveMethods,
       }.contains(method);
   static Future<String>? _providerInjectionScriptInFlight;
 
@@ -138,7 +141,9 @@ class DappProviderBridge {
     'solana_signAndSendTransaction',
     'tron_requestAccounts',
     'tron_sign',
-    'tron_signTransaction'
+    'tron_signTransaction',
+    'stellar_setAllowed',
+    'stellar_signTransaction'
   ]);
 
   function normalizeParams(params) {
@@ -487,6 +492,7 @@ class DappProviderBridge {
   window.tronLink = _owlletTronLink;
   window.tronWeb = _owlletTronWeb;
 
+${DappStellarProvider.injectionSnippet}
   window.__owlletProviderInstalled = true;
 })();
 ''';
@@ -648,6 +654,34 @@ class DappProviderBridge {
       final params = payload['params'] is List<dynamic>
           ? (payload['params'] as List<dynamic>)
           : const <dynamic>[];
+
+      if (DappStellarProvider.methods.contains(method)) {
+        try {
+          return _result(
+            await DappStellarProvider.handleMethod(
+              method: method,
+              origin: origin,
+              params: params,
+              walletService: _walletService,
+              permissionService: permissionService,
+              promptApproval: (site) async {
+                final approved = await _approvalHandler?.call(
+                  context,
+                  DiscoverProviderApprovalRequest(
+                    title: 'Connect Stellar Account',
+                    message:
+                        'Allow $site to view your public Stellar address?',
+                    confirmLabel: 'Connect',
+                  ),
+                );
+                return approved ?? false;
+              },
+            ),
+          );
+        } on WalletConnectPolicyException catch (error) {
+          return _error(error.code, error.message);
+        }
+      }
 
       switch (method) {
         case 'eth_chainId':
