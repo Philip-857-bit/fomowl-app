@@ -29,6 +29,7 @@
 
 use crate::api::bitcoin_signing_account::*;
 use crate::api::evm_signing_account::*;
+use crate::api::stellar_signing_account::*;
 use crate::api::wallet_vault::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
@@ -42,7 +43,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 631650944;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 77665800;
 
 // Section: executor
 
@@ -380,6 +381,86 @@ fn wire__crate__api__evm_signing_account__RustEvmSigningAccount_sign_transaction
             }
         },
     )
+}
+fn wire__crate__api__stellar_signing_account__RustStellarSigningAccount_lock_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RustStellarSigningAccount_lock",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, true,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let mut api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::stellar_signing_account::RustStellarSigningAccount::lock(
+                            &mut *api_that_guard,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__stellar_signing_account__RustStellarSigningAccount_sign_transaction_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec,_,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "RustStellarSigningAccount_sign_transaction", port: Some(port_), mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal }, move || {
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>>>::sse_decode(&mut deserializer);
+let api_intent = <crate::api::stellar_transaction::StellarIntentDto>::sse_decode(&mut deserializer);
+let api_refreshed_sequence = <String>::sse_decode(&mut deserializer);
+let api_ledger_close_time = <String>::sse_decode(&mut deserializer);deserializer.end(); move |context|  {
+                    transform_result_sse::<_, String>((move ||  {
+                        let mut api_that_guard = None;
+let decode_indices_ = flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(&api_that, 0, false)]);
+        for i in decode_indices_ {
+            match i {
+                0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                _ => unreachable!(),
+            }
+        }
+        let api_that_guard = api_that_guard.unwrap();
+ let output_ok = crate::api::stellar_signing_account::RustStellarSigningAccount::sign_transaction(&*api_that_guard, api_intent, api_refreshed_sequence, api_ledger_close_time)?;   std::result::Result::Ok(output_ok)
+                    })())
+                } })
 }
 fn wire__crate__api__wallet_vault__RustWalletSigningAccount_address_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
@@ -1570,6 +1651,41 @@ fn wire__crate__api__bip32__derive_solana_private_key_from_seed_impl(
         },
     )
 }
+fn wire__crate__api__stellar_account__derive_stellar_address_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "derive_stellar_address",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_seed = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_index = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::stellar_account::derive_stellar_address(api_seed, api_index)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__bip32__derive_tron_address_from_private_key_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1938,6 +2054,45 @@ fn wire__crate__api__bitcoin_vault__export_bitcoin_vault_xprv_impl(
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::api::bitcoin_vault::export_bitcoin_vault_xprv(
                         api_account,
+                        api_encrypted_vault,
+                        api_wrapping_key,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__stellar_vault__export_stellar_vault_secret_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "export_stellar_vault_secret",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_address = <String>::sse_decode(&mut deserializer);
+            let api_encrypted_vault = <String>::sse_decode(&mut deserializer);
+            let api_wrapping_key = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::stellar_vault::export_stellar_vault_secret(
+                        api_address,
                         api_encrypted_vault,
                         api_wrapping_key,
                     )?;
@@ -2337,6 +2492,45 @@ fn wire__crate__api__evm_signing_account__open_evm_vault_signing_account_impl(
         },
     )
 }
+fn wire__crate__api__stellar_vault__open_stellar_vault_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "open_stellar_vault",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_address = <String>::sse_decode(&mut deserializer);
+            let api_encrypted_vault = <String>::sse_decode(&mut deserializer);
+            let api_wrapping_key = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::stellar_vault::open_stellar_vault(
+                        api_address,
+                        api_encrypted_vault,
+                        api_wrapping_key,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__wallet_vault__open_wallet_vault_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2560,6 +2754,45 @@ fn wire__crate__api__evm_signing_account__seal_evm_vault_impl(
                     let output_ok = crate::api::evm_signing_account::seal_evm_vault(
                         api_private_key_hex,
                         api_expected_address,
+                        api_wrapping_key,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__stellar_vault__seal_stellar_seed_account_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "seal_stellar_seed_account",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_seed = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_index = <u32>::sse_decode(&mut deserializer);
+            let api_wrapping_key = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::stellar_vault::seal_stellar_seed_account(
+                        api_seed,
+                        api_index,
                         api_wrapping_key,
                     )?;
                     std::result::Result::Ok(output_ok)
@@ -2930,6 +3163,74 @@ fn wire__crate__api__chain_rules__solana_transaction_message_bytes_impl(
         },
     )
 }
+fn wire__crate__api__stellar_account__stellar_destination_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "stellar_destination",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_address = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::stellar_account::stellar_destination(api_address)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__stellar_account__stellar_muxed_address_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "stellar_muxed_address",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_base = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::stellar_account::stellar_muxed_address(api_base, api_id)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__chain_rules__tron_personal_message_digest_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3083,6 +3384,9 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustEvmSigningAccount>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustWalletSigningAccount>
 );
 
@@ -3103,6 +3407,16 @@ impl SseDecode for RustEvmSigningAccount {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <RustOpaqueMoi<
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustEvmSigningAccount>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for RustStellarSigningAccount {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
@@ -3133,6 +3447,18 @@ impl SseDecode
 impl SseDecode
     for RustOpaqueMoi<
         flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustEvmSigningAccount>,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<
+        flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>,
     >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -3402,6 +3728,19 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<crate::api::stellar_transaction::StellarIssuedDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::api::stellar_transaction::StellarIssuedDto>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3426,6 +3765,18 @@ impl SseDecode for crate::api::bitcoin_vault::SealedBitcoinAccountDto {
     }
 }
 
+impl SseDecode for crate::api::stellar_vault::SealedStellarAccountDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_address = <String>::sse_decode(deserializer);
+        let mut var_encryptedVault = <String>::sse_decode(deserializer);
+        return crate::api::stellar_vault::SealedStellarAccountDto {
+            address: var_address,
+            encrypted_vault: var_encryptedVault,
+        };
+    }
+}
+
 impl SseDecode for crate::api::bitcoin_transaction::SignedBitcoinTransactionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3444,6 +3795,18 @@ impl SseDecode for crate::api::bitcoin_transaction::SignedBitcoinTransactionDto 
     }
 }
 
+impl SseDecode for crate::api::stellar_transaction::SignedStellarDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_envelope = <Vec<u8>>::sse_decode(deserializer);
+        let mut var_hashHex = <String>::sse_decode(deserializer);
+        return crate::api::stellar_transaction::SignedStellarDto {
+            envelope: var_envelope,
+            hash_hex: var_hashHex,
+        };
+    }
+}
+
 impl SseDecode for crate::api::bip32::SolanaPrivateKeyImport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3452,6 +3815,117 @@ impl SseDecode for crate::api::bip32::SolanaPrivateKeyImport {
         return crate::api::bip32::SolanaPrivateKeyImport {
             private_key_bytes: var_privateKeyBytes,
             address: var_address,
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_account::StellarDestinationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_base = <String>::sse_decode(deserializer);
+        let mut var_muxedId = <Option<String>>::sse_decode(deserializer);
+        return crate::api::stellar_account::StellarDestinationDto {
+            base: var_base,
+            muxed_id: var_muxedId,
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_transaction::StellarIntentDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_network =
+            <crate::api::stellar_transaction::StellarNetworkDto>::sse_decode(deserializer);
+        let mut var_source = <String>::sse_decode(deserializer);
+        let mut var_sequence = <String>::sse_decode(deserializer);
+        let mut var_feePerOperation = <String>::sse_decode(deserializer);
+        let mut var_confirmedMaxFee = <String>::sse_decode(deserializer);
+        let mut var_maxTime = <String>::sse_decode(deserializer);
+        let mut var_memoKind =
+            <crate::api::stellar_transaction::StellarMemoKindDto>::sse_decode(deserializer);
+        let mut var_memoValue = <String>::sse_decode(deserializer);
+        let mut var_operation =
+            <crate::api::stellar_transaction::StellarOperationDto>::sse_decode(deserializer);
+        return crate::api::stellar_transaction::StellarIntentDto {
+            network: var_network,
+            source: var_source,
+            sequence: var_sequence,
+            fee_per_operation: var_feePerOperation,
+            confirmed_max_fee: var_confirmedMaxFee,
+            max_time: var_maxTime,
+            memo_kind: var_memoKind,
+            memo_value: var_memoValue,
+            operation: var_operation,
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_transaction::StellarIssuedDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_code = <String>::sse_decode(deserializer);
+        let mut var_issuer = <String>::sse_decode(deserializer);
+        return crate::api::stellar_transaction::StellarIssuedDto {
+            code: var_code,
+            issuer: var_issuer,
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_transaction::StellarMemoKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::stellar_transaction::StellarMemoKindDto::None,
+            1 => crate::api::stellar_transaction::StellarMemoKindDto::Text,
+            2 => crate::api::stellar_transaction::StellarMemoKindDto::Id,
+            3 => crate::api::stellar_transaction::StellarMemoKindDto::Hash,
+            4 => crate::api::stellar_transaction::StellarMemoKindDto::ReturnHash,
+            _ => unreachable!("Invalid variant for StellarMemoKindDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_transaction::StellarNetworkDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::stellar_transaction::StellarNetworkDto::Pubnet,
+            1 => crate::api::stellar_transaction::StellarNetworkDto::Testnet,
+            _ => unreachable!("Invalid variant for StellarNetworkDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_transaction::StellarOperationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind =
+            <crate::api::stellar_transaction::StellarOperationKindDto>::sse_decode(deserializer);
+        let mut var_destination = <Option<String>>::sse_decode(deserializer);
+        let mut var_asset =
+            <Option<crate::api::stellar_transaction::StellarIssuedDto>>::sse_decode(deserializer);
+        let mut var_units = <String>::sse_decode(deserializer);
+        return crate::api::stellar_transaction::StellarOperationDto {
+            kind: var_kind,
+            destination: var_destination,
+            asset: var_asset,
+            units: var_units,
+        };
+    }
+}
+
+impl SseDecode for crate::api::stellar_transaction::StellarOperationKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::stellar_transaction::StellarOperationKindDto::Payment,
+            1 => crate::api::stellar_transaction::StellarOperationKindDto::CreateAccount,
+            2 => crate::api::stellar_transaction::StellarOperationKindDto::ChangeTrust,
+            _ => unreachable!("Invalid variant for StellarOperationKindDto: {}", inner),
         };
     }
 }
@@ -3505,72 +3979,80 @@ fn pde_ffi_dispatcher_primary_impl(
 5 => wire__crate__api__evm_signing_account__RustEvmSigningAccount_address_impl(port, ptr, rust_vec_len, data_len),
 6 => wire__crate__api__evm_signing_account__RustEvmSigningAccount_close_impl(port, ptr, rust_vec_len, data_len),
 7 => wire__crate__api__evm_signing_account__RustEvmSigningAccount_sign_transaction_impl(port, ptr, rust_vec_len, data_len),
-8 => wire__crate__api__wallet_vault__RustWalletSigningAccount_address_impl(port, ptr, rust_vec_len, data_len),
-9 => wire__crate__api__wallet_vault__RustWalletSigningAccount_build_and_sign_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
-10 => wire__crate__api__wallet_vault__RustWalletSigningAccount_close_impl(port, ptr, rust_vec_len, data_len),
-11 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_personal_message_impl(port, ptr, rust_vec_len, data_len),
-12 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_serialized_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
-13 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_solana_message_impl(port, ptr, rust_vec_len, data_len),
-14 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_solana_transaction_message_impl(port, ptr, rust_vec_len, data_len),
-15 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_transaction_impl(port, ptr, rust_vec_len, data_len),
-16 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_tron_message_impl(port, ptr, rust_vec_len, data_len),
-17 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_tron_raw_hash_impl(port, ptr, rust_vec_len, data_len),
-18 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_tron_transaction_impl(port, ptr, rust_vec_len, data_len),
-19 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_typed_data_impl(port, ptr, rust_vec_len, data_len),
-20 => wire__crate__api__chain_rules__attach_solana_transaction_signature_impl(port, ptr, rust_vec_len, data_len),
-21 => wire__crate__api__solana_tx__build_and_sign_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
-22 => wire__crate__api__bitcoin_transaction__create_bitcoin_transfer_psbt_impl(port, ptr, rust_vec_len, data_len),
-23 => wire__crate__api__evm_signing_account__create_evm_signing_account_impl(port, ptr, rust_vec_len, data_len),
-24 => wire__crate__api__chain_rules__decode_abi_uint256_result_impl(port, ptr, rust_vec_len, data_len),
-25 => wire__crate__api__bitcoin_account__derive_bitcoin_account_address_impl(port, ptr, rust_vec_len, data_len),
-26 => wire__crate__api__bitcoin_account__derive_bitcoin_account_metadata_impl(port, ptr, rust_vec_len, data_len),
-27 => wire__crate__api__bitcoin_account__derive_bitcoin_owned_script_impl(port, ptr, rust_vec_len, data_len),
-28 => wire__crate__api__bip32__derive_evm_address_from_private_key_impl(port, ptr, rust_vec_len, data_len),
-29 => wire__crate__api__bip32__derive_evm_address_from_seed_impl(port, ptr, rust_vec_len, data_len),
-30 => wire__crate__api__bip32__derive_evm_private_key_from_seed_impl(port, ptr, rust_vec_len, data_len),
-31 => wire__crate__api__bip32__derive_evm_public_key_from_private_key_impl(port, ptr, rust_vec_len, data_len),
-32 => wire__crate__api__argon2__derive_passcode_hash_argon2_impl(port, ptr, rust_vec_len, data_len),
-33 => wire__crate__api__bip32__derive_solana_address_from_private_key_impl(port, ptr, rust_vec_len, data_len),
-34 => wire__crate__api__bip32__derive_solana_address_from_seed_impl(port, ptr, rust_vec_len, data_len),
-35 => wire__crate__api__bip32__derive_solana_private_key_from_seed_impl(port, ptr, rust_vec_len, data_len),
-36 => wire__crate__api__bip32__derive_tron_address_from_private_key_impl(port, ptr, rust_vec_len, data_len),
-37 => wire__crate__api__bip32__derive_tron_address_from_seed_impl(port, ptr, rust_vec_len, data_len),
-38 => wire__crate__api__bip32__derive_tron_private_key_from_seed_impl(port, ptr, rust_vec_len, data_len),
-39 => wire__crate__api__bip32__derive_wallet_from_seed_impl(port, ptr, rust_vec_len, data_len),
-40 => wire__crate__api__chain_rules__encode_erc1155_transfer_call_impl(port, ptr, rust_vec_len, data_len),
-41 => wire__crate__api__chain_rules__encode_erc20_allowance_call_impl(port, ptr, rust_vec_len, data_len),
-42 => wire__crate__api__chain_rules__encode_erc20_approve_call_impl(port, ptr, rust_vec_len, data_len),
-43 => wire__crate__api__chain_rules__encode_erc20_transfer_call_impl(port, ptr, rust_vec_len, data_len),
-44 => wire__crate__api__chain_rules__encode_erc721_transfer_call_impl(port, ptr, rust_vec_len, data_len),
-45 => wire__crate__api__bitcoin_vault__export_bitcoin_vault_xprv_impl(port, ptr, rust_vec_len, data_len),
-46 => wire__crate__api__wallet_vault__export_wallet_vault_key_impl(port, ptr, rust_vec_len, data_len),
-47 => wire__crate__api__bitcoin_transaction__finalize_bitcoin_transfer_psbt_impl(port, ptr, rust_vec_len, data_len),
-48 => wire__crate__api__bip39__generate_mnemonic_impl(port, ptr, rust_vec_len, data_len),
-49 => wire__crate__api__evm_signing_account__generate_vault_wrapping_key_impl(port, ptr, rust_vec_len, data_len),
-51 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-52 => wire__crate__api__bitcoin_transaction__inspect_bitcoin_transfer_psbt_impl(port, ptr, rust_vec_len, data_len),
-53 => wire__crate__api__bip39__mnemonic_to_seed_impl(port, ptr, rust_vec_len, data_len),
-54 => wire__crate__api__bip32__normalize_solana_private_key_impl(port, ptr, rust_vec_len, data_len),
-55 => wire__crate__api__bitcoin_signing_account__open_bitcoin_signing_account_impl(port, ptr, rust_vec_len, data_len),
-56 => wire__crate__api__evm_signing_account__open_evm_vault_signing_account_impl(port, ptr, rust_vec_len, data_len),
-57 => wire__crate__api__wallet_vault__open_wallet_vault_impl(port, ptr, rust_vec_len, data_len),
-58 => wire__crate__api__bitcoin_transaction__plan_bitcoin_transfer_impl(port, ptr, rust_vec_len, data_len),
-59 => wire__crate__api__bitcoin_transaction__plan_bitcoin_transfer_replacement_impl(port, ptr, rust_vec_len, data_len),
-60 => wire__crate__api__bitcoin_vault__seal_bitcoin_seed_account_impl(port, ptr, rust_vec_len, data_len),
-61 => wire__crate__api__evm_signing_account__seal_evm_vault_impl(port, ptr, rust_vec_len, data_len),
-62 => wire__crate__api__wallet_vault__seal_wallet_vault_impl(port, ptr, rust_vec_len, data_len),
-63 => wire__crate__api__evm_tx__sign_evm_transaction_impl(port, ptr, rust_vec_len, data_len),
-64 => wire__crate__api__evm_tx__sign_legacy_evm_transaction_impl(port, ptr, rust_vec_len, data_len),
-65 => wire__crate__api__secp256k1_api__sign_personal_message_impl(port, ptr, rust_vec_len, data_len),
-66 => wire__crate__api__solana_tx__sign_serialized_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
-67 => wire__crate__api__bip32__sign_solana_message_impl(port, ptr, rust_vec_len, data_len),
-68 => wire__crate__api__bip32__sign_tron_raw_hash_impl(port, ptr, rust_vec_len, data_len),
-69 => wire__crate__api__secp256k1_api__sign_typed_data_impl(port, ptr, rust_vec_len, data_len),
-70 => wire__crate__api__chain_rules__solana_transaction_message_bytes_impl(port, ptr, rust_vec_len, data_len),
-71 => wire__crate__api__chain_rules__tron_personal_message_digest_impl(port, ptr, rust_vec_len, data_len),
-72 => wire__crate__api__bitcoin_transaction__validate_bitcoin_transfer_plan_impl(port, ptr, rust_vec_len, data_len),
-73 => wire__crate__api__bip39__validate_mnemonic_impl(port, ptr, rust_vec_len, data_len),
-74 => wire__crate__api__bitcoin_transaction__verify_bitcoin_transfer_impl(port, ptr, rust_vec_len, data_len),
+8 => wire__crate__api__stellar_signing_account__RustStellarSigningAccount_lock_impl(port, ptr, rust_vec_len, data_len),
+9 => wire__crate__api__stellar_signing_account__RustStellarSigningAccount_sign_transaction_impl(port, ptr, rust_vec_len, data_len),
+10 => wire__crate__api__wallet_vault__RustWalletSigningAccount_address_impl(port, ptr, rust_vec_len, data_len),
+11 => wire__crate__api__wallet_vault__RustWalletSigningAccount_build_and_sign_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
+12 => wire__crate__api__wallet_vault__RustWalletSigningAccount_close_impl(port, ptr, rust_vec_len, data_len),
+13 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_personal_message_impl(port, ptr, rust_vec_len, data_len),
+14 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_serialized_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
+15 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_solana_message_impl(port, ptr, rust_vec_len, data_len),
+16 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_solana_transaction_message_impl(port, ptr, rust_vec_len, data_len),
+17 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_transaction_impl(port, ptr, rust_vec_len, data_len),
+18 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_tron_message_impl(port, ptr, rust_vec_len, data_len),
+19 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_tron_raw_hash_impl(port, ptr, rust_vec_len, data_len),
+20 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_tron_transaction_impl(port, ptr, rust_vec_len, data_len),
+21 => wire__crate__api__wallet_vault__RustWalletSigningAccount_sign_typed_data_impl(port, ptr, rust_vec_len, data_len),
+22 => wire__crate__api__chain_rules__attach_solana_transaction_signature_impl(port, ptr, rust_vec_len, data_len),
+23 => wire__crate__api__solana_tx__build_and_sign_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
+24 => wire__crate__api__bitcoin_transaction__create_bitcoin_transfer_psbt_impl(port, ptr, rust_vec_len, data_len),
+25 => wire__crate__api__evm_signing_account__create_evm_signing_account_impl(port, ptr, rust_vec_len, data_len),
+26 => wire__crate__api__chain_rules__decode_abi_uint256_result_impl(port, ptr, rust_vec_len, data_len),
+27 => wire__crate__api__bitcoin_account__derive_bitcoin_account_address_impl(port, ptr, rust_vec_len, data_len),
+28 => wire__crate__api__bitcoin_account__derive_bitcoin_account_metadata_impl(port, ptr, rust_vec_len, data_len),
+29 => wire__crate__api__bitcoin_account__derive_bitcoin_owned_script_impl(port, ptr, rust_vec_len, data_len),
+30 => wire__crate__api__bip32__derive_evm_address_from_private_key_impl(port, ptr, rust_vec_len, data_len),
+31 => wire__crate__api__bip32__derive_evm_address_from_seed_impl(port, ptr, rust_vec_len, data_len),
+32 => wire__crate__api__bip32__derive_evm_private_key_from_seed_impl(port, ptr, rust_vec_len, data_len),
+33 => wire__crate__api__bip32__derive_evm_public_key_from_private_key_impl(port, ptr, rust_vec_len, data_len),
+34 => wire__crate__api__argon2__derive_passcode_hash_argon2_impl(port, ptr, rust_vec_len, data_len),
+35 => wire__crate__api__bip32__derive_solana_address_from_private_key_impl(port, ptr, rust_vec_len, data_len),
+36 => wire__crate__api__bip32__derive_solana_address_from_seed_impl(port, ptr, rust_vec_len, data_len),
+37 => wire__crate__api__bip32__derive_solana_private_key_from_seed_impl(port, ptr, rust_vec_len, data_len),
+38 => wire__crate__api__stellar_account__derive_stellar_address_impl(port, ptr, rust_vec_len, data_len),
+39 => wire__crate__api__bip32__derive_tron_address_from_private_key_impl(port, ptr, rust_vec_len, data_len),
+40 => wire__crate__api__bip32__derive_tron_address_from_seed_impl(port, ptr, rust_vec_len, data_len),
+41 => wire__crate__api__bip32__derive_tron_private_key_from_seed_impl(port, ptr, rust_vec_len, data_len),
+42 => wire__crate__api__bip32__derive_wallet_from_seed_impl(port, ptr, rust_vec_len, data_len),
+43 => wire__crate__api__chain_rules__encode_erc1155_transfer_call_impl(port, ptr, rust_vec_len, data_len),
+44 => wire__crate__api__chain_rules__encode_erc20_allowance_call_impl(port, ptr, rust_vec_len, data_len),
+45 => wire__crate__api__chain_rules__encode_erc20_approve_call_impl(port, ptr, rust_vec_len, data_len),
+46 => wire__crate__api__chain_rules__encode_erc20_transfer_call_impl(port, ptr, rust_vec_len, data_len),
+47 => wire__crate__api__chain_rules__encode_erc721_transfer_call_impl(port, ptr, rust_vec_len, data_len),
+48 => wire__crate__api__bitcoin_vault__export_bitcoin_vault_xprv_impl(port, ptr, rust_vec_len, data_len),
+49 => wire__crate__api__stellar_vault__export_stellar_vault_secret_impl(port, ptr, rust_vec_len, data_len),
+50 => wire__crate__api__wallet_vault__export_wallet_vault_key_impl(port, ptr, rust_vec_len, data_len),
+51 => wire__crate__api__bitcoin_transaction__finalize_bitcoin_transfer_psbt_impl(port, ptr, rust_vec_len, data_len),
+52 => wire__crate__api__bip39__generate_mnemonic_impl(port, ptr, rust_vec_len, data_len),
+53 => wire__crate__api__evm_signing_account__generate_vault_wrapping_key_impl(port, ptr, rust_vec_len, data_len),
+55 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+56 => wire__crate__api__bitcoin_transaction__inspect_bitcoin_transfer_psbt_impl(port, ptr, rust_vec_len, data_len),
+57 => wire__crate__api__bip39__mnemonic_to_seed_impl(port, ptr, rust_vec_len, data_len),
+58 => wire__crate__api__bip32__normalize_solana_private_key_impl(port, ptr, rust_vec_len, data_len),
+59 => wire__crate__api__bitcoin_signing_account__open_bitcoin_signing_account_impl(port, ptr, rust_vec_len, data_len),
+60 => wire__crate__api__evm_signing_account__open_evm_vault_signing_account_impl(port, ptr, rust_vec_len, data_len),
+61 => wire__crate__api__stellar_vault__open_stellar_vault_impl(port, ptr, rust_vec_len, data_len),
+62 => wire__crate__api__wallet_vault__open_wallet_vault_impl(port, ptr, rust_vec_len, data_len),
+63 => wire__crate__api__bitcoin_transaction__plan_bitcoin_transfer_impl(port, ptr, rust_vec_len, data_len),
+64 => wire__crate__api__bitcoin_transaction__plan_bitcoin_transfer_replacement_impl(port, ptr, rust_vec_len, data_len),
+65 => wire__crate__api__bitcoin_vault__seal_bitcoin_seed_account_impl(port, ptr, rust_vec_len, data_len),
+66 => wire__crate__api__evm_signing_account__seal_evm_vault_impl(port, ptr, rust_vec_len, data_len),
+67 => wire__crate__api__stellar_vault__seal_stellar_seed_account_impl(port, ptr, rust_vec_len, data_len),
+68 => wire__crate__api__wallet_vault__seal_wallet_vault_impl(port, ptr, rust_vec_len, data_len),
+69 => wire__crate__api__evm_tx__sign_evm_transaction_impl(port, ptr, rust_vec_len, data_len),
+70 => wire__crate__api__evm_tx__sign_legacy_evm_transaction_impl(port, ptr, rust_vec_len, data_len),
+71 => wire__crate__api__secp256k1_api__sign_personal_message_impl(port, ptr, rust_vec_len, data_len),
+72 => wire__crate__api__solana_tx__sign_serialized_solana_transaction_impl(port, ptr, rust_vec_len, data_len),
+73 => wire__crate__api__bip32__sign_solana_message_impl(port, ptr, rust_vec_len, data_len),
+74 => wire__crate__api__bip32__sign_tron_raw_hash_impl(port, ptr, rust_vec_len, data_len),
+75 => wire__crate__api__secp256k1_api__sign_typed_data_impl(port, ptr, rust_vec_len, data_len),
+76 => wire__crate__api__chain_rules__solana_transaction_message_bytes_impl(port, ptr, rust_vec_len, data_len),
+77 => wire__crate__api__stellar_account__stellar_destination_impl(port, ptr, rust_vec_len, data_len),
+78 => wire__crate__api__stellar_account__stellar_muxed_address_impl(port, ptr, rust_vec_len, data_len),
+79 => wire__crate__api__chain_rules__tron_personal_message_digest_impl(port, ptr, rust_vec_len, data_len),
+80 => wire__crate__api__bitcoin_transaction__validate_bitcoin_transfer_plan_impl(port, ptr, rust_vec_len, data_len),
+81 => wire__crate__api__bip39__validate_mnemonic_impl(port, ptr, rust_vec_len, data_len),
+82 => wire__crate__api__bitcoin_transaction__verify_bitcoin_transfer_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -3583,7 +4065,7 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        50 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3626,6 +4108,26 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<RustEvmSigningAccount>>
     for RustEvmSigningAccount
 {
     fn into_into_dart(self) -> FrbWrapper<RustEvmSigningAccount> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<RustStellarSigningAccount> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<RustStellarSigningAccount>
+{
+}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<RustStellarSigningAccount>>
+    for RustStellarSigningAccount
+{
+    fn into_into_dart(self) -> FrbWrapper<RustStellarSigningAccount> {
         self.into()
     }
 }
@@ -3900,6 +4402,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::bitcoin_vault::SealedBitcoinA
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_vault::SealedStellarAccountDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.address.into_into_dart().into_dart(),
+            self.encrypted_vault.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_vault::SealedStellarAccountDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_vault::SealedStellarAccountDto>
+    for crate::api::stellar_vault::SealedStellarAccountDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_vault::SealedStellarAccountDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart
     for crate::api::bitcoin_transaction::SignedBitcoinTransactionDto
 {
@@ -3926,6 +4449,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::bitcoin_transaction::SignedBi
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::SignedStellarDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.envelope.into_into_dart().into_dart(),
+            self.hash_hex.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::SignedStellarDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::SignedStellarDto>
+    for crate::api::stellar_transaction::SignedStellarDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::SignedStellarDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::bip32::SolanaPrivateKeyImport {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -3943,6 +4487,166 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::bip32::SolanaPrivateKeyImport
     for crate::api::bip32::SolanaPrivateKeyImport
 {
     fn into_into_dart(self) -> crate::api::bip32::SolanaPrivateKeyImport {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_account::StellarDestinationDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.base.into_into_dart().into_dart(),
+            self.muxed_id.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_account::StellarDestinationDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_account::StellarDestinationDto>
+    for crate::api::stellar_account::StellarDestinationDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_account::StellarDestinationDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::StellarIntentDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.network.into_into_dart().into_dart(),
+            self.source.into_into_dart().into_dart(),
+            self.sequence.into_into_dart().into_dart(),
+            self.fee_per_operation.into_into_dart().into_dart(),
+            self.confirmed_max_fee.into_into_dart().into_dart(),
+            self.max_time.into_into_dart().into_dart(),
+            self.memo_kind.into_into_dart().into_dart(),
+            self.memo_value.into_into_dart().into_dart(),
+            self.operation.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::StellarIntentDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::StellarIntentDto>
+    for crate::api::stellar_transaction::StellarIntentDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::StellarIntentDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::StellarIssuedDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.code.into_into_dart().into_dart(),
+            self.issuer.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::StellarIssuedDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::StellarIssuedDto>
+    for crate::api::stellar_transaction::StellarIssuedDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::StellarIssuedDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::StellarMemoKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::None => 0.into_dart(),
+            Self::Text => 1.into_dart(),
+            Self::Id => 2.into_dart(),
+            Self::Hash => 3.into_dart(),
+            Self::ReturnHash => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::StellarMemoKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::StellarMemoKindDto>
+    for crate::api::stellar_transaction::StellarMemoKindDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::StellarMemoKindDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::StellarNetworkDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Pubnet => 0.into_dart(),
+            Self::Testnet => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::StellarNetworkDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::StellarNetworkDto>
+    for crate::api::stellar_transaction::StellarNetworkDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::StellarNetworkDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::StellarOperationDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.destination.into_into_dart().into_dart(),
+            self.asset.into_into_dart().into_dart(),
+            self.units.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::StellarOperationDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::StellarOperationDto>
+    for crate::api::stellar_transaction::StellarOperationDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::StellarOperationDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::stellar_transaction::StellarOperationKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Payment => 0.into_dart(),
+            Self::CreateAccount => 1.into_dart(),
+            Self::ChangeTrust => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::stellar_transaction::StellarOperationKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::stellar_transaction::StellarOperationKindDto>
+    for crate::api::stellar_transaction::StellarOperationKindDto
+{
+    fn into_into_dart(self) -> crate::api::stellar_transaction::StellarOperationKindDto {
         self
     }
 }
@@ -3964,6 +4668,18 @@ impl SseEncode for RustEvmSigningAccount {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <RustOpaqueMoi<
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustEvmSigningAccount>,
+        >>::sse_encode(
+            flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self),
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for RustStellarSigningAccount {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>,
         >>::sse_encode(
             flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self),
             serializer,
@@ -3999,6 +4715,19 @@ impl SseEncode
 impl SseEncode
     for RustOpaqueMoi<
         flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustEvmSigningAccount>,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<
+        flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>,
     >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -4224,6 +4953,16 @@ impl SseEncode for Option<String> {
     }
 }
 
+impl SseEncode for Option<crate::api::stellar_transaction::StellarIssuedDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::stellar_transaction::StellarIssuedDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4242,6 +4981,14 @@ impl SseEncode for crate::api::bitcoin_vault::SealedBitcoinAccountDto {
     }
 }
 
+impl SseEncode for crate::api::stellar_vault::SealedStellarAccountDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.address, serializer);
+        <String>::sse_encode(self.encrypted_vault, serializer);
+    }
+}
+
 impl SseEncode for crate::api::bitcoin_transaction::SignedBitcoinTransactionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4253,11 +5000,122 @@ impl SseEncode for crate::api::bitcoin_transaction::SignedBitcoinTransactionDto 
     }
 }
 
+impl SseEncode for crate::api::stellar_transaction::SignedStellarDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<u8>>::sse_encode(self.envelope, serializer);
+        <String>::sse_encode(self.hash_hex, serializer);
+    }
+}
+
 impl SseEncode for crate::api::bip32::SolanaPrivateKeyImport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.private_key_bytes, serializer);
         <String>::sse_encode(self.address, serializer);
+    }
+}
+
+impl SseEncode for crate::api::stellar_account::StellarDestinationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.base, serializer);
+        <Option<String>>::sse_encode(self.muxed_id, serializer);
+    }
+}
+
+impl SseEncode for crate::api::stellar_transaction::StellarIntentDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::stellar_transaction::StellarNetworkDto>::sse_encode(self.network, serializer);
+        <String>::sse_encode(self.source, serializer);
+        <String>::sse_encode(self.sequence, serializer);
+        <String>::sse_encode(self.fee_per_operation, serializer);
+        <String>::sse_encode(self.confirmed_max_fee, serializer);
+        <String>::sse_encode(self.max_time, serializer);
+        <crate::api::stellar_transaction::StellarMemoKindDto>::sse_encode(
+            self.memo_kind,
+            serializer,
+        );
+        <String>::sse_encode(self.memo_value, serializer);
+        <crate::api::stellar_transaction::StellarOperationDto>::sse_encode(
+            self.operation,
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::stellar_transaction::StellarIssuedDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.code, serializer);
+        <String>::sse_encode(self.issuer, serializer);
+    }
+}
+
+impl SseEncode for crate::api::stellar_transaction::StellarMemoKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::stellar_transaction::StellarMemoKindDto::None => 0,
+                crate::api::stellar_transaction::StellarMemoKindDto::Text => 1,
+                crate::api::stellar_transaction::StellarMemoKindDto::Id => 2,
+                crate::api::stellar_transaction::StellarMemoKindDto::Hash => 3,
+                crate::api::stellar_transaction::StellarMemoKindDto::ReturnHash => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::stellar_transaction::StellarNetworkDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::stellar_transaction::StellarNetworkDto::Pubnet => 0,
+                crate::api::stellar_transaction::StellarNetworkDto::Testnet => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::stellar_transaction::StellarOperationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::stellar_transaction::StellarOperationKindDto>::sse_encode(
+            self.kind, serializer,
+        );
+        <Option<String>>::sse_encode(self.destination, serializer);
+        <Option<crate::api::stellar_transaction::StellarIssuedDto>>::sse_encode(
+            self.asset, serializer,
+        );
+        <String>::sse_encode(self.units, serializer);
+    }
+}
+
+impl SseEncode for crate::api::stellar_transaction::StellarOperationKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::stellar_transaction::StellarOperationKindDto::Payment => 0,
+                crate::api::stellar_transaction::StellarOperationKindDto::CreateAccount => 1,
+                crate::api::stellar_transaction::StellarOperationKindDto::ChangeTrust => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -4307,6 +5165,7 @@ mod io {
     use super::*;
     use crate::api::bitcoin_signing_account::*;
     use crate::api::evm_signing_account::*;
+    use crate::api::stellar_signing_account::*;
     use crate::api::wallet_vault::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
@@ -4347,6 +5206,20 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_fomowl_wallet_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_fomowl_wallet_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>>::decrement_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_fomowl_wallet_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
         ptr: *const std::ffi::c_void,
     ) {
@@ -4374,6 +5247,7 @@ mod web {
     use super::*;
     use crate::api::bitcoin_signing_account::*;
     use crate::api::evm_signing_account::*;
+    use crate::api::stellar_signing_account::*;
     use crate::api::wallet_vault::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
@@ -4413,6 +5287,20 @@ mod web {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustEvmSigningAccount>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>>::decrement_strong_count(ptr as _);
     }
 
     #[wasm_bindgen]

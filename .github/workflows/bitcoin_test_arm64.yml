@@ -37,11 +37,11 @@ jobs:
           for name in ["rust/Cargo.toml", "rust/consumers/owllet-core-smoke/Cargo.toml"]:
               dependency = tomllib.loads(Path(name).read_text())["dependencies"]["owllet-core"]
               assert dependency["version"] == "=0.3.0", f"Unexpected SDK version in {name}"
-              assert dependency["rev"] == "2f468c957e311f7e851cd17ca39e7e159a479a54", f"Unexpected SDK revision in {name}"
+              assert dependency["rev"] == "99cb2aac3ee8b7557532812c78f55f0f389edb50", f"Unexpected SDK revision in {name}"
               assert dependency["git"] == "https://github.com/Philip-857-bit/owllet-core.git"
               assert "path" not in dependency
               assert {"bitcoin", "stellar", "signing-session", "vault"}.issubset(dependency["features"])
-          print("Both SDK manifests pin owllet-core 0.3.0 at 2f468c957e311f7e851cd17ca39e7e159a479a54")
+          print("Both SDK manifests pin owllet-core 0.3.0 at 99cb2aac3ee8b7557532812c78f55f0f389edb50")
       - uses: ./.github/actions/setup-owllet-core
         with:
           ssh-private-key: ${{ secrets.OWLLET_CORE_SSH_KEY }}
