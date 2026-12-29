@@ -16,6 +16,17 @@ extension _SeedAccountScan on WalletService {
     throw StateError('No remaining seed account');
   }
 
+  Future<void> _drainDiscoveryRequests() async {
+    try {
+      do {
+        WalletService._discoveryRequested = false;
+        await _runPendingDiscoveries();
+      } while (WalletService._discoveryRequested);
+    } finally {
+      WalletService._discovery = null;
+    }
+  }
+
   Future<void> _runPendingDiscoveries() async {
     final attempted = <String>{};
     var needsRetry = false;
