@@ -2217,4 +2217,74 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Àfojúsùn àpapọ̀';
+
+  @override
+  String get stellarNoMemo => 'Àdírẹ́sì yìí kò nílò memo.';
+
+  @override
+  String get stellarCheck => 'Ṣàyẹ̀wò ohun tí fífi owó sílẹ̀ nílò';
+
+  @override
+  String get stellarFirst =>
+      'XLM ni owó àkọ́kọ́ gbọdọ̀ jẹ́. Lo olùfiránṣẹ́ tó lè ṣí àkọọ́lẹ̀ Stellar.';
+
+  @override
+  String get stellarMinimum => 'Iye tó kéré jù fún ìfipamọ́ àkọ́kọ́';
+
+  @override
+  String get stellarUnknown =>
+      'Ipò àkọọ́lẹ̀ kò sí báyìí. Ṣàyẹ̀wò kí o tó fi owó sílẹ̀.';
+
+  @override
+  String get stellarReady => 'Àkọọ́lẹ̀ yìí lè gba USDC lórí Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'USDC lè má dé tàbí kí ìfipamọ́ kùnà. Ṣàyẹ̀wò kí o tó fi ránṣẹ́.';
+
+  @override
+  String get stellarTestnet => 'Nẹ́tíwọ́ọ̀kì ìdánwò';
+
+  @override
+  String get stellarCopy => 'Ṣẹ̀dà';
+
+  @override
+  String get stellarShare => 'Pín';
+
+  @override
+  String get stellarReserve => 'Owó tí a gbọdọ̀ fi pamọ́';
+
+  @override
+  String get stellarSpendable => 'Iye tí o lè fi ránṣẹ́';
+
+  @override
+  String get stellarMemo => 'Memo';
+
+  @override
+  String get stellarAddress => 'Àdírẹ́sì Stellar';
+
+  @override
+  String get stellarFee => 'Owó nẹ́tíwọ́ọ̀kì';
+
+  @override
+  String get stellarSetup => 'Ṣàyẹ̀wò ètò USDC';
+
+  @override
+  String get stellarIssuer => 'Olùpèsè';
+
+  @override
+  String get stellarLimit => 'Ààlà ìlà ìgbẹ́kẹ̀lé';
+
+  @override
+  String get stellarShortfall => 'Àfikún XLM tí a nílò';
+
+  @override
+  String get stellarPending => 'A ń dúró de ìfọwọ́sí olùpèsè.';
+
+  @override
+  String get stellarFull => 'Ìlà ìgbẹ́kẹ̀lé USDC ti kún.';
+
+  @override
+  String get stellarSetupInfo =>
+      'Ìlà ìgbẹ́kẹ̀lé jẹ́ kí àkọọ́lẹ̀ yìí gba USDC. Owó ìpamọ́ yóò wà nínú àkọọ́lẹ̀ rẹ nígbà tí ìlà náà ṣí sílẹ̀.';
 }

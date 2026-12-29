@@ -2218,4 +2218,74 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Nchịkọta e mere atụmatụ';
+
+  @override
+  String get stellarNoMemo => 'Adreesị a achọghị memo.';
+
+  @override
+  String get stellarCheck => 'Lelee ihe a chọrọ maka itinye ego';
+
+  @override
+  String get stellarFirst =>
+      'Ego mbụ a ga-etinye ga-abụ XLM. Jiri onye na-eziga ego nwere ike imepe akaụntụ Stellar.';
+
+  @override
+  String get stellarMinimum => 'Ego mbụ kacha nta';
+
+  @override
+  String get stellarUnknown =>
+      'Ọnọdụ akaụntụ adịghị ugbu a. Lelee tupu itinye ego.';
+
+  @override
+  String get stellarReady => 'Akaụntụ a nwere ike ịnata USDC na Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'Itinye USDC nwere ike ịda ma ọ bụ ghara ịbanye na akaụntụ. Lelee tupu izipu.';
+
+  @override
+  String get stellarTestnet => 'Netwọk ule';
+
+  @override
+  String get stellarCopy => 'Detuo';
+
+  @override
+  String get stellarShare => 'Kekọrịta';
+
+  @override
+  String get stellarReserve => 'Ego a ga-edobe';
+
+  @override
+  String get stellarSpendable => 'Ego ị nwere ike izipu';
+
+  @override
+  String get stellarMemo => 'Memo';
+
+  @override
+  String get stellarAddress => 'Adreesị Stellar';
+
+  @override
+  String get stellarFee => 'Ụgwọ netwọk';
+
+  @override
+  String get stellarSetup => 'Lelee nhazi USDC';
+
+  @override
+  String get stellarIssuer => 'Onye nyere ego';
+
+  @override
+  String get stellarLimit => 'Oke ahịrị ntụkwasị obi';
+
+  @override
+  String get stellarShortfall => 'XLM ọzọ achọrọ';
+
+  @override
+  String get stellarPending => 'Na-eche ikike onye nyere ego.';
+
+  @override
+  String get stellarFull => 'Ahịrị ntụkwasị obi USDC ejula.';
+
+  @override
+  String get stellarSetupInfo =>
+      'Ahịrị ntụkwasị obi na-enye ohere idobe USDC. Ego e debere ga-adị n’akaụntụ gị mgbe ahịrị ahụ mepere.';
 }

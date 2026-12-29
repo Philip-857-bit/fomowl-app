@@ -2222,4 +2222,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'الإجمالي المقدر';
+
+  @override
+  String get stellarNoMemo => 'لا تحتاج إلى مذكرة لهذا العنوان.';
+
+  @override
+  String get stellarCheck => 'تحقق من متطلبات الإيداع';
+
+  @override
+  String get stellarFirst =>
+      'يجب أن يكون أول إيداع بعملة XLM. استخدم خدمة إرسال تدعم إنشاء حساب Stellar.';
+
+  @override
+  String get stellarMinimum => 'الحد الأدنى لأول إيداع';
+
+  @override
+  String get stellarUnknown => 'حالة الحساب غير متاحة. تحقق منها قبل الإيداع.';
+
+  @override
+  String get stellarReady => 'يمكن لهذا الحساب استقبال USDC عبر Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'قد تفشل إيداعات USDC أو لا تُضاف إلى رصيدك. تحقّق قبل الإرسال.';
+
+  @override
+  String get stellarTestnet => 'شبكة الاختبار';
+
+  @override
+  String get stellarCopy => 'نسخ';
+
+  @override
+  String get stellarShare => 'مشاركة';
+
+  @override
+  String get stellarReserve => 'الاحتياطي المطلوب';
+
+  @override
+  String get stellarSpendable => 'المتاح للإرسال';
+
+  @override
+  String get stellarMemo => 'مذكرة';
+
+  @override
+  String get stellarAddress => 'عنوان Stellar';
+
+  @override
+  String get stellarFee => 'رسوم الشبكة';
+
+  @override
+  String get stellarSetup => 'مراجعة إعداد USDC';
+
+  @override
+  String get stellarIssuer => 'الجهة المُصدرة';
+
+  @override
+  String get stellarLimit => 'حد خط الثقة';
+
+  @override
+  String get stellarShortfall => 'كمية XLM الإضافية المطلوبة';
+
+  @override
+  String get stellarPending => 'بانتظار موافقة الجهة المُصدرة.';
+
+  @override
+  String get stellarFull => 'لا توجد سعة متبقية في خط ثقة USDC.';
+
+  @override
+  String get stellarSetupInfo =>
+      'يسمح خط الثقة بالاحتفاظ بعملة USDC. يبقى الاحتياطي في حسابك ما دام الخط مفتوحًا.';
 }

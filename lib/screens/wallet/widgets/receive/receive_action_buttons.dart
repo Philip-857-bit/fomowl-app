@@ -5,11 +5,15 @@ import '../../../../constants/app_colors.dart';
 
 class ReceiveActionButtons extends StatelessWidget {
   final VoidCallback onShare;
+  final String shareLabel;
+  final String copyLabel;
   final VoidCallback onCopy;
 
   const ReceiveActionButtons({
     super.key,
     required this.onShare,
+    this.shareLabel = 'Share',
+    this.copyLabel = 'Copy',
     required this.onCopy,
   });
 
@@ -28,7 +32,7 @@ class ReceiveActionButtons extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                'Share',
+                shareLabel,
                 style: GoogleFonts.outfit(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -50,7 +54,7 @@ class ReceiveActionButtons extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                'Copy',
+                copyLabel,
                 style: GoogleFonts.outfit(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,

@@ -2270,4 +2270,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get transactionEstimatedTotal => 'Total estimé';
+
+  @override
+  String get stellarNoMemo => 'Aucun mémo requis pour cette adresse.';
+
+  @override
+  String get stellarCheck => 'Vérifier les conditions de dépôt';
+
+  @override
+  String get stellarFirst =>
+      'Le premier dépôt doit être en XLM. Utilisez un service pouvant créer un compte Stellar.';
+
+  @override
+  String get stellarMinimum => 'Premier dépôt minimum';
+
+  @override
+  String get stellarUnknown =>
+      'État du compte indisponible. Vérifiez-le avant tout dépôt.';
+
+  @override
+  String get stellarReady => 'Ce compte peut recevoir des USDC sur Stellar.';
+
+  @override
+  String get stellarBlocked =>
+      'Les dépôts en USDC peuvent échouer ou ne pas être crédités. Vérifiez avant tout envoi.';
+
+  @override
+  String get stellarTestnet => 'Réseau de test';
+
+  @override
+  String get stellarCopy => 'Copier';
+
+  @override
+  String get stellarShare => 'Partager';
+
+  @override
+  String get stellarReserve => 'Réserve requise';
+
+  @override
+  String get stellarSpendable => 'Disponible à l’envoi';
+
+  @override
+  String get stellarMemo => 'Mémo';
+
+  @override
+  String get stellarAddress => 'Adresse Stellar';
+
+  @override
+  String get stellarFee => 'Frais de réseau';
+
+  @override
+  String get stellarSetup => 'Vérifier la configuration USDC';
+
+  @override
+  String get stellarIssuer => 'Émetteur';
+
+  @override
+  String get stellarLimit => 'Plafond de la ligne de confiance';
+
+  @override
+  String get stellarShortfall => 'XLM supplémentaires requis';
+
+  @override
+  String get stellarPending => 'En attente de l’autorisation de l’émetteur.';
+
+  @override
+  String get stellarFull => 'La ligne de confiance USDC est pleine.';
+
+  @override
+  String get stellarSetupInfo =>
+      'Une ligne de confiance permet de détenir des USDC. La réserve reste sur votre compte tant que la ligne est ouverte.';
 }
