@@ -16,6 +16,10 @@ import 'api/evm_tx.dart';
 import 'api/secp256k1_api.dart';
 import 'api/simple.dart';
 import 'api/solana_tx.dart';
+import 'api/stellar_account.dart';
+import 'api/stellar_signing_account.dart';
+import 'api/stellar_transaction.dart';
+import 'api/stellar_vault.dart';
 import 'api/wallet_vault.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -40,6 +44,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccountPtr;
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_RustStellarSigningAccountPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccountPtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_RustWalletSigningAccountPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccountPtr;
 
@@ -52,6 +60,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustEvmSigningAccount
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
+    dynamic raw,
+  );
+
+  @protected
+  RustStellarSigningAccount
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
     dynamic raw,
   );
 
@@ -74,6 +88,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStellarSigningAccount
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    dynamic raw,
+  );
+
+  @protected
   RustWalletSigningAccount
   dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
     dynamic raw,
@@ -92,6 +112,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStellarSigningAccount
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    dynamic raw,
+  );
+
+  @protected
   RustWalletSigningAccount
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
     dynamic raw,
@@ -106,6 +132,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustEvmSigningAccount
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
+    dynamic raw,
+  );
+
+  @protected
+  RustStellarSigningAccount
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
     dynamic raw,
   );
 
@@ -164,6 +196,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StellarIntentDto dco_decode_box_autoadd_stellar_intent_dto(dynamic raw);
+
+  @protected
+  StellarIssuedDto dco_decode_box_autoadd_stellar_issued_dto(dynamic raw);
+
+  @protected
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
@@ -190,10 +228,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  StellarIssuedDto? dco_decode_opt_box_autoadd_stellar_issued_dto(dynamic raw);
+
+  @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
 
   @protected
   SealedBitcoinAccountDto dco_decode_sealed_bitcoin_account_dto(dynamic raw);
+
+  @protected
+  SealedStellarAccountDto dco_decode_sealed_stellar_account_dto(dynamic raw);
 
   @protected
   SignedBitcoinTransactionDto dco_decode_signed_bitcoin_transaction_dto(
@@ -201,7 +245,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  SignedStellarDto dco_decode_signed_stellar_dto(dynamic raw);
+
+  @protected
   SolanaPrivateKeyImport dco_decode_solana_private_key_import(dynamic raw);
+
+  @protected
+  StellarDestinationDto dco_decode_stellar_destination_dto(dynamic raw);
+
+  @protected
+  StellarIntentDto dco_decode_stellar_intent_dto(dynamic raw);
+
+  @protected
+  StellarIssuedDto dco_decode_stellar_issued_dto(dynamic raw);
+
+  @protected
+  StellarMemoKindDto dco_decode_stellar_memo_kind_dto(dynamic raw);
+
+  @protected
+  StellarNetworkDto dco_decode_stellar_network_dto(dynamic raw);
+
+  @protected
+  StellarOperationDto dco_decode_stellar_operation_dto(dynamic raw);
+
+  @protected
+  StellarOperationKindDto dco_decode_stellar_operation_kind_dto(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -231,6 +299,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStellarSigningAccount
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustWalletSigningAccount
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
     SseDeserializer deserializer,
@@ -245,6 +319,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustEvmSigningAccount
   sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStellarSigningAccount
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
     SseDeserializer deserializer,
   );
 
@@ -267,6 +347,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStellarSigningAccount
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustWalletSigningAccount
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
     SseDeserializer deserializer,
@@ -281,6 +367,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustEvmSigningAccount
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStellarSigningAccount
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
     SseDeserializer deserializer,
   );
 
@@ -355,6 +447,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StellarIntentDto sse_decode_box_autoadd_stellar_intent_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarIssuedDto sse_decode_box_autoadd_stellar_issued_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
@@ -385,10 +487,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  StellarIssuedDto? sse_decode_opt_box_autoadd_stellar_issued_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
   SealedBitcoinAccountDto sse_decode_sealed_bitcoin_account_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SealedStellarAccountDto sse_decode_sealed_stellar_account_dto(
     SseDeserializer deserializer,
   );
 
@@ -398,7 +510,41 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  SignedStellarDto sse_decode_signed_stellar_dto(SseDeserializer deserializer);
+
+  @protected
   SolanaPrivateKeyImport sse_decode_solana_private_key_import(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarDestinationDto sse_decode_stellar_destination_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarIntentDto sse_decode_stellar_intent_dto(SseDeserializer deserializer);
+
+  @protected
+  StellarIssuedDto sse_decode_stellar_issued_dto(SseDeserializer deserializer);
+
+  @protected
+  StellarMemoKindDto sse_decode_stellar_memo_kind_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarNetworkDto sse_decode_stellar_network_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarOperationDto sse_decode_stellar_operation_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarOperationKindDto sse_decode_stellar_operation_kind_dto(
     SseDeserializer deserializer,
   );
 
@@ -433,6 +579,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    RustStellarSigningAccount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
     RustWalletSigningAccount self,
     SseSerializer serializer,
@@ -449,6 +602,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     RustEvmSigningAccount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    RustStellarSigningAccount self,
     SseSerializer serializer,
   );
 
@@ -475,6 +635,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    RustStellarSigningAccount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustWalletSigningAccount(
     RustWalletSigningAccount self,
     SseSerializer serializer,
@@ -491,6 +658,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     RustEvmSigningAccount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    RustStellarSigningAccount self,
     SseSerializer serializer,
   );
 
@@ -580,6 +754,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_stellar_intent_dto(
+    StellarIntentDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_stellar_issued_dto(
+    StellarIssuedDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
 
   @protected
@@ -616,11 +802,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_stellar_issued_dto(
+    StellarIssuedDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
 
   @protected
   void sse_encode_sealed_bitcoin_account_dto(
     SealedBitcoinAccountDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sealed_stellar_account_dto(
+    SealedStellarAccountDto self,
     SseSerializer serializer,
   );
 
@@ -631,8 +829,56 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_signed_stellar_dto(
+    SignedStellarDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_solana_private_key_import(
     SolanaPrivateKeyImport self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_destination_dto(
+    StellarDestinationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_intent_dto(
+    StellarIntentDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_issued_dto(
+    StellarIssuedDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_memo_kind_dto(
+    StellarMemoKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_network_dto(
+    StellarNetworkDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_operation_dto(
+    StellarOperationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_operation_kind_dto(
+    StellarOperationKindDto self,
     SseSerializer serializer,
   );
 
@@ -732,6 +978,40 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccountPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccountPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_fomowl_wallet_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccountPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccountPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_fomowl_wallet_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccountPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void

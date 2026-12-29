@@ -1,0 +1,117 @@
+use owllet_core::{
+    decode_stellar_account_id as account, decode_stellar_destination,
+    transactions::{
+        stellar::{StellarAsset, StellarOperationIntent as Operation, StellarTransactionIntent},
+        stellar_memo::{parse_stellar_memo, StellarMemoType},
+    },
+    StellarNetwork,
+};
+
+pub(crate) fn decimal<T: std::str::FromStr>(text: &str) -> Result<T, String> {
+    if text.is_empty()
+        || (text.len() > 1 && text.starts_with('0'))
+        || !text.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err("Invalid Stellar unsigned decimal".into());
+    }
+    text.parse()
+        .map_err(|_| "Stellar value out of range".into())
+}
+pub enum StellarNetworkDto {
+    Pubnet,
+    Testnet,
+}
+pub enum StellarMemoKindDto {
+    None,
+    Text,
+    Id,
+    Hash,
+    ReturnHash,
+}
+pub struct StellarIssuedDto {
+    pub code: String,
+    pub issuer: String,
+}
+impl StellarIssuedDto {
+    fn asset(self) -> Result<StellarAsset, String> {
+        Ok(StellarAsset::Issued {
+            code: self.code,
+            issuer: account(&self.issuer)?,
+        })
+    }
+}
+pub enum StellarOperationKindDto {
+    Payment,
+    CreateAccount,
+    ChangeTrust,
+}
+pub struct StellarOperationDto {
+    pub kind: StellarOperationKindDto,
+    pub destination: Option<String>,
+    pub asset: Option<StellarIssuedDto>,
+    /// Payment amount, starting balance or trust limit, in 10^-7 units.
+    pub units: String,
+}
+pub struct StellarIntentDto {
+    pub network: StellarNetworkDto,
+    pub source: String,
+    pub sequence: String,
+    pub fee_per_operation: String,
+    pub confirmed_max_fee: String,
+    pub max_time: String,
+    pub memo_kind: StellarMemoKindDto,
+    pub memo_value: String,
+    pub operation: StellarOperationDto,
+}
+pub struct SignedStellarDto {
+    pub envelope: Vec<u8>,
+    pub hash_hex: String,
+}
+
+impl StellarIntentDto {
+    pub(crate) fn into_core(self) -> Result<StellarTransactionIntent, String> {
+        let kind = match self.memo_kind {
+            StellarMemoKindDto::None => StellarMemoType::None,
+            StellarMemoKindDto::Text => StellarMemoType::Text,
+            StellarMemoKindDto::Id => StellarMemoType::Id,
+            StellarMemoKindDto::Hash => StellarMemoType::Hash,
+            StellarMemoKindDto::ReturnHash => StellarMemoType::Return,
+        };
+        let op = self.operation;
+        let units = decimal(&op.units)?;
+        let operation = match (op.kind, op.destination, op.asset) {
+            (StellarOperationKindDto::Payment, Some(dest), asset) => Operation::Payment {
+                destination: decode_stellar_destination(&dest)?,
+                asset: asset
+                    .map(StellarIssuedDto::asset)
+                    .transpose()?
+                    .unwrap_or(StellarAsset::Native),
+                amount: units,
+            },
+            (StellarOperationKindDto::CreateAccount, Some(dest), None) => {
+                Operation::CreateAccount {
+                    destination: account(&dest)?,
+                    starting_balance: units,
+                }
+            }
+            (StellarOperationKindDto::ChangeTrust, None, Some(asset)) => Operation::ChangeTrust {
+                asset: asset.asset()?,
+                limit: units,
+            },
+            _ => return Err("Invalid Stellar operation fields".into()),
+        };
+        Ok(StellarTransactionIntent {
+            network: match self.network {
+                StellarNetworkDto::Pubnet => StellarNetwork::Pubnet,
+                StellarNetworkDto::Testnet => StellarNetwork::Testnet,
+            },
+            source: account(&self.source)?,
+            sequence: decimal(&self.sequence)?,
+            fee_per_operation: decimal(&self.fee_per_operation)?,
+            confirmed_max_fee: decimal(&self.confirmed_max_fee)?,
+            max_time: decimal(&self.max_time)?,
+            memo: parse_stellar_memo(kind, &self.memo_value)?,
+            operation,
+        })
+    }
+}

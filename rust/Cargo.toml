@@ -16,7 +16,7 @@ ed25519-dalek = "3.0.0"
 flutter_rust_bridge = "=2.13.0"
 hex = "0.4.3"
 hmac = "0.13.0"
-owllet-core = { git = "https://github.com/Philip-857-bit/owllet-core.git", rev = "2f468c957e311f7e851cd17ca39e7e159a479a54", version = "=0.3.0", features = ["bitcoin", "stellar", "signing-session", "vault"] }
+owllet-core = { git = "https://github.com/Philip-857-bit/owllet-core.git", rev = "99cb2aac3ee8b7557532812c78f55f0f389edb50", version = "=0.3.0", features = ["bitcoin", "stellar", "signing-session", "vault"] }
 rand = "0.10.5"
 secp256k1 = { version = "0.33.1", features = ["recovery"] }
 serde_json = "1.0"
