@@ -775,5 +775,13 @@
   "stellarDuplicate": "Ìdúnàádúrà tó jọ èyí lè ṣì parí. Ṣàyẹ̀wò ìtàn kí o tó tẹ̀síwájú.",
   "stellarChanged": "Àwọn àlàyé ti yí padà. Ṣàyẹ̀wò lẹ́ẹ̀kan sí i.",
   "stellarSubmitted": "A ti fi pamọ́ fún fífi ránṣẹ́. A ń dúró de ìmúdájú.",
-  "stellarCheckHistory": "Ṣàyẹ̀wò ìtàn ìdúnàádúrà kí o tó tún gbìyànjú."
+  "stellarCheckHistory": "Ṣàyẹ̀wò ìtàn ìdúnàádúrà kí o tó tún gbìyànjú.",
+  "stellarWithout": "Láìsí memo",
+  "stellarPublic": "Gbogbo ènìyàn lè rí memo. Má ṣe tẹ ọ̀rọ̀ aṣínà tàbí gbólóhùn ìgbàpadà.",
+  "stellarMuxed": "Àdírẹ́sì M ní ìtọ́sọ́nà. Yọ memo kí o tó tẹ̀síwájú.",
+  "stellarAcknowledge": "Mo ti ṣàyẹ̀wò pé olùgbà gba owó láìsí memo.",
+  "stellarActivation": "Ìsanwó yìí yóò ṣí àkọọ́lẹ̀ Stellar. Iye tó kéré jù yóò wà ní àhámọ́ nínú àkọọ́lẹ̀ olùgbà.",
+  "stellarInvalid": "Ṣàyẹ̀wò àdírẹ́sì, iye àti memo.",
+  "stellarMissingMemo": "Olùgbà nílò memo.",
+  "stellarRecipientBlocked": "Olùgbà kò lè gba owó yìí. Ṣàyẹ̀wò àkọọ́lẹ̀ àti ìlà ìgbẹ́kẹ̀lé."
 }

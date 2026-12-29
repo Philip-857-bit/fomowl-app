@@ -2211,4 +2211,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stellarCheckHistory => '请先检查交易历史再重试。';
+
+  @override
+  String get stellarWithout => '无备注';
+
+  @override
+  String get stellarPublic => '备注是公开的。切勿输入密码或助记词。';
+
+  @override
+  String get stellarMuxed => 'M 地址已包含路由信息，请移除备注后继续。';
+
+  @override
+  String get stellarAcknowledge => '我已确认收款方接受无备注付款。';
+
+  @override
+  String get stellarActivation => '此付款将创建 Stellar 账户。最低余额将锁定在收款方账户中。';
+
+  @override
+  String get stellarInvalid => '请检查地址、金额和备注。';
+
+  @override
+  String get stellarMissingMemo => '收款方要求填写备注。';
+
+  @override
+  String get stellarRecipientBlocked => '收款方无法接收此付款。请检查账户和信任线。';
 }

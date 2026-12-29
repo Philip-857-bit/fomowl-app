@@ -2314,4 +2314,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stellarCheckHistory => 'راجع سجل المعاملات قبل إعادة المحاولة.';
+
+  @override
+  String get stellarWithout => 'بلا مذكرة';
+
+  @override
+  String get stellarPublic =>
+      'المذكرات عامة. لا تدخل كلمة مرور أو عبارة استرداد.';
+
+  @override
+  String get stellarMuxed =>
+      'يتضمن عنوان M معلومات التوجيه. احذف المذكرة للمتابعة.';
+
+  @override
+  String get stellarAcknowledge => 'تحققت من أن المستلم يقبل الدفع بلا مذكرة.';
+
+  @override
+  String get stellarActivation =>
+      'ينشئ هذا الدفع حساب Stellar. يظل الحد الأدنى للرصيد محجوزًا في حساب المستلم.';
+
+  @override
+  String get stellarInvalid => 'تحقق من العنوان والمبلغ والمذكرة.';
+
+  @override
+  String get stellarMissingMemo => 'يشترط المستلم مذكرة.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'لا يمكن للمستلم تلقي هذه الدفعة. تحقق من الحساب وخط الثقة.';
 }

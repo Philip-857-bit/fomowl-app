@@ -7,12 +7,16 @@ class AddressInputField extends StatelessWidget {
   final TextEditingController controller;
   final bool isInterTransfer;
   final VoidCallback? onQrTap;
+  final String? label;
+  final String? hint;
 
   const AddressInputField({
     super.key,
     required this.controller,
     required this.isInterTransfer,
     this.onQrTap,
+    this.label,
+    this.hint,
   });
 
   @override
@@ -21,7 +25,7 @@ class AddressInputField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'TO',
+          label ?? 'TO',
           style: GoogleFonts.outfit(
             fontSize: 11,
             fontWeight: FontWeight.w500,
@@ -40,9 +44,11 @@ class AddressInputField extends StatelessWidget {
             controller: controller,
             style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
             decoration: InputDecoration(
-              hintText: isInterTransfer
-                  ? 'Fomowl Email or Username'
-                  : 'Receiving address',
+              hintText:
+                  hint ??
+                  (isInterTransfer
+                      ? 'Fomowl Email or Username'
+                      : 'Receiving address'),
               hintStyle: GoogleFonts.outfit(
                 fontSize: 14,
                 color: Colors.white.withValues(alpha: 0.3),

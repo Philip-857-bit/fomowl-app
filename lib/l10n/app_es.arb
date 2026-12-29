@@ -775,5 +775,13 @@
   "stellarDuplicate": "Una transacción similar aún podría completarse. Consulta el historial antes de continuar.",
   "stellarChanged": "Los datos cambiaron. Revísalos de nuevo.",
   "stellarSubmitted": "Guardada para su envío. Confirmación pendiente.",
-  "stellarCheckHistory": "Consulta el historial antes de volver a intentarlo."
+  "stellarCheckHistory": "Consulta el historial antes de volver a intentarlo.",
+  "stellarWithout": "Sin memo",
+  "stellarPublic": "Los memos son públicos. Nunca escribas contraseñas ni frases de recuperación.",
+  "stellarMuxed": "Una dirección M incluye datos de enrutamiento. Quita el memo para continuar.",
+  "stellarAcknowledge": "Confirmé que el destinatario acepta pagos sin memo.",
+  "stellarActivation": "Este pago crea una cuenta de Stellar. El saldo mínimo queda bloqueado en la cuenta del destinatario.",
+  "stellarInvalid": "Comprueba la dirección, el importe y el memo.",
+  "stellarMissingMemo": "El destinatario requiere un memo.",
+  "stellarRecipientBlocked": "El destino no puede recibir este pago. Comprueba la cuenta y la línea de confianza."
 }

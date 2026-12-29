@@ -11,6 +11,10 @@ import '../account/stellar_admission_service.dart';
 import '../account/stellar_receive_service.dart';
 import '../assets/stellar_pinned_assets.dart';
 import '../network/endpoints/meta_client.dart';
+import '../network/endpoints/account_client.dart';
+import '../network/codecs/account_codec.dart';
+import '../account/stellar_reserves.dart';
+import '../crypto/stellar_native_crypto.dart';
 import '../network/stellar_http_transport.dart';
 import '../submission/journal_store.dart';
 import '../submission/reconciliation_service.dart';
@@ -50,6 +54,32 @@ class StellarTestnetSession {
   Future<JournalIdentity?> addUsdc(
     BuildContext context,
     Future<bool> Function(StellarReview, LedgerParameters) confirm,
+  ) => _execute(context, confirm, null, false);
+
+  Future<JournalIdentity?> send(
+    BuildContext context,
+    StellarSummary payment,
+    bool acknowledged,
+    Future<bool> Function(StellarReview, LedgerParameters) confirm,
+  ) async {
+    final d = payment.destination;
+    if (payment.operation != StellarOperation.payment || d == null) {
+      throw StateError('Invalid payment');
+    }
+    final parsed = await const StellarNativeCrypto().decode(d.address);
+    if (parsed.baseAccount != d.baseAccount ||
+        parsed.muxedId != d.muxedId ||
+        !context.mounted) {
+      throw StateError('Invalid destination');
+    }
+    return _execute(context, confirm, payment, acknowledged);
+  }
+
+  Future<JournalIdentity?> _execute(
+    BuildContext context,
+    Future<bool> Function(StellarReview, LedgerParameters) confirm,
+    StellarSummary? payment,
+    bool acknowledged,
   ) async {
     if (!_active || _policy != null) throw StateError('Invalid session');
     final id = target.wallet;
@@ -84,6 +114,8 @@ class StellarTestnetSession {
           _active &&
           switch (op) {
             'getCapabilities' => policy.mayProbe(n),
+            'postAccount' ||
+            'postDestination' ||
             'postSubmit' => mode() == RelayMode.enabled,
             'postTransaction' ||
             'postSequenceLookup' ||
@@ -126,14 +158,16 @@ class StellarTestnetSession {
     late LedgerParameters latest;
     final pending = await coordinator.confirmAndPersist(
       context: context,
-      request: (
-        operation: StellarOperation.changeTrust,
-        destination: null,
-        asset: pinnedUsdc(network),
-        amountOrLimit: StellarNumbers.maxI64,
-        memo: MemoInput(StellarMemoType.none, '', MemoOrigin.manual),
-      ),
-      acknowledgedNoMemo: false,
+      request:
+          payment ??
+          (
+            operation: StellarOperation.changeTrust,
+            destination: null,
+            asset: pinnedUsdc(network),
+            amountOrLimit: StellarNumbers.maxI64,
+            memo: MemoInput(StellarMemoType.none, '', MemoOrigin.manual),
+          ),
+      acknowledgedNoMemo: acknowledged,
       refresh: () async {
         if (mode() != RelayMode.enabled) throw StateError('Session ended');
         final evidence = await _reader.check(target);
@@ -144,14 +178,59 @@ class StellarTestnetSession {
           throw StateError('Refresh required');
         }
         latest = evidence!.ledger!;
+        StellarAccountState? recipient;
+        ObservedLedger? observation;
+        var flag = MemoFlag.unavailable;
+        if (payment != null) {
+          final destination = payment.destination!;
+          final asset = payment.asset;
+          final wire = await transport.destination(
+            network,
+            destination,
+            asset: asset is IssuedAsset ? asset : null,
+          );
+          observation = observed(wire['observedLedger']);
+          if (!freshLedger(
+            observation,
+            DateTime.now(),
+            const Duration(seconds: 30),
+          )) {
+            throw StateError('Stale destination');
+          }
+          recipient = await transport.account(network, destination.baseAccount);
+          final expected = recipient is ActiveStellarAccount
+              ? 'found'
+              : 'not_found';
+          if (recipient is AccountUnavailable ||
+              expected != wire['existence']) {
+            throw StateError('Inconsistent destination');
+          }
+          flag = switch (wire['memoRequired']) {
+            'required' => MemoFlag.required,
+            'not_set' => MemoFlag.notSet,
+            _ => MemoFlag.unavailable,
+          };
+          if (asset is IssuedAsset) {
+            final line = wire['trustline'];
+            if (line is! Map ||
+                line['status'] != 'present' ||
+                line['authorization'] != 'authorized' ||
+                StellarNumbers.stroops(
+                      line['receiveCapacityStroops'] as String,
+                    ) <
+                    payment.amountOrLimit) {
+              throw const StellarDestinationBlocked();
+            }
+          }
+        }
         return (
           source: account,
-          recipient: null,
+          recipient: recipient,
           ledger: latest,
           fees: evidence.stats,
           assets: evidence.assets,
-          flag: MemoFlag.unavailable,
-          memoObservation: null,
+          flag: flag,
+          memoObservation: observation,
         );
       },
       confirm: (review) => confirm(review, latest),
@@ -165,4 +244,8 @@ class StellarTestnetSession {
     }
     return pending;
   }
+}
+
+class StellarDestinationBlocked implements Exception {
+  const StellarDestinationBlocked();
 }

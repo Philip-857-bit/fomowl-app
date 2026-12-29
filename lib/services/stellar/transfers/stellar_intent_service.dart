@@ -60,6 +60,11 @@ bool needsReconfirmation(StellarReview a, StellarReview b) {
   return fields(a) != fields(b);
 }
 
+class StellarMemoBlocked extends StateError {
+  final MemoBlock reason;
+  StellarMemoBlocked(this.reason) : super('Stellar memo blocked');
+}
+
 class StellarIntentService {
   static String newId() {
     final random = Random.secure();
@@ -140,7 +145,7 @@ class StellarIntentService {
             )
           : mergeMemos(d, [request.memo]);
       if (decision.block != null) {
-        throw StateError('Memo blocked: ${decision.block}');
+        throw StellarMemoBlocked(decision.block!);
       }
     } else if (d != null || request.memo.type != StellarMemoType.none) {
       throw StateError('Invalid trustline fields');

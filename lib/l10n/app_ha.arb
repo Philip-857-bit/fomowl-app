@@ -775,5 +775,13 @@
   "stellarDuplicate": "Wata ma’amala makamanciya na iya kammala. Duba tarihi kafin ci gaba.",
   "stellarChanged": "Bayanai sun canza. Sake dubawa.",
   "stellarSubmitted": "An adana don aikawa. Ana jiran tabbaci.",
-  "stellarCheckHistory": "Duba tarihin ma’amala kafin sake gwadawa."
+  "stellarCheckHistory": "Duba tarihin ma’amala kafin sake gwadawa.",
+  "stellarWithout": "Ba memo",
+  "stellarPublic": "Kowa zai iya ganin memo. Kada a saka kalmar sirri ko kalmomin dawo da asusu.",
+  "stellarMuxed": "Adireshin M yana da bayanan isarwa. Cire memo kafin ci gaba.",
+  "stellarAcknowledge": "Na tabbatar mai karɓa yana karɓar kuɗi ba tare da memo ba.",
+  "stellarActivation": "Wannan biyan zai buɗe asusun Stellar. Za a riƙe mafi ƙarancin kuɗi a asusun mai karɓa.",
+  "stellarInvalid": "Duba adireshi, adadi da memo.",
+  "stellarMissingMemo": "Mai karɓa yana buƙatar memo.",
+  "stellarRecipientBlocked": "Ba za a iya karɓar wannan kuɗi ba. Duba asusun da layin amana."
 }

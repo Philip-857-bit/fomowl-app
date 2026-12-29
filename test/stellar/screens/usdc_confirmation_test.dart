@@ -5,7 +5,7 @@ import 'package:fomowl_wallet/l10n/app_localizations.dart';
 import 'package:fomowl_wallet/l10n/owllet_delegates.dart';
 import 'package:fomowl_wallet/models/stellar/transaction.dart';
 import 'package:fomowl_wallet/models/stellar/values.dart';
-import 'package:fomowl_wallet/screens/wallet/stellar/usdc_setup/usdc_confirmation.dart';
+import 'package:fomowl_wallet/screens/wallet/stellar/review/stellar_confirmation.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/widgets/address_chunks.dart';
 import 'package:fomowl_wallet/services/stellar/transfers/stellar_intent_service.dart';
 import '../account/reserve_samples.dart';
@@ -49,7 +49,7 @@ void main() {
         duplicate: true,
       );
       for (final changed in [false, true]) {
-        final result = confirmUsdc(
+        final result = confirmStellarReview(
           context,
           review,
           params(5000000),
