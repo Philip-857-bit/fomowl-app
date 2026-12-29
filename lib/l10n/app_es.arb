@@ -1,5 +1,7 @@
 {
   "@@locale": "es",
+  "accountSearch": "Buscando más cuentas…",
+  "accountRecoveryPaused": "Recuperación en pausa. Es posible que falten cuentas.",
   "appName": "Owllet",
   "welcomeTitle": "Hola, Bienvenido Owlian",
   "welcomeSubtitle": "Crea tu billetera segura, respáldala y sumérgete en el ecosistema Owllet",

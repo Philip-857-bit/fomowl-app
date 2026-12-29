@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as pkg_crypto;
@@ -18,6 +19,8 @@ import 'bitcoin/bitcoin_seed_wallet_initializer.dart';
 import 'bitcoin/bitcoin_seed_account_discovery.dart';
 import 'bitcoin/bitcoin_host_availability.dart';
 import 'storage_service.dart';
+import 'seed_account_activity_service.dart';
+import 'discovery/discovery_save_guard.dart';
 import '../utils/amount_utils.dart';
 import '../utils/app_error_utils.dart';
 import 'native_crypto.dart';
@@ -29,6 +32,8 @@ import 'evm_outbound_store.dart';
 import 'evm_replacement_service.dart';
 import 'wallet_vault_service.dart';
 import '../src/rust/api/wallet_vault.dart' as rust_vault;
+
+part 'discovery/seed_account_scan.dart';
 
 typedef SeedAccountActivityChecker =
     Future<bool> Function({
@@ -43,6 +48,8 @@ typedef EvmTypedDataSigner =
       required EvmSigningAccount account,
       required String jsonData,
     });
+
+enum SeedDiscoveryStatus { idle, searching, paused }
 
 /// Wallet Service
 /// Handles wallet creation, import, and key management
@@ -116,6 +123,20 @@ class WalletService {
     String? walletName,
     int derivationIndex = 0,
     String? seedGroupId,
+  }) => StorageService.withWalletLock(
+    () => _createWalletFromMnemonicLocked(
+      mnemonic,
+      walletName: walletName,
+      derivationIndex: derivationIndex,
+      seedGroupId: seedGroupId,
+    ),
+  );
+
+  Future<Map<String, String>> _createWalletFromMnemonicLocked(
+    String mnemonic, {
+    String? walletName,
+    int derivationIndex = 0,
+    String? seedGroupId,
   }) async {
     final normalizedMnemonic = normalizeMnemonic(mnemonic);
     if (!await validateMnemonic(normalizedMnemonic)) {
@@ -139,6 +160,10 @@ class WalletService {
       seedGroupId: resolvedSeedGroupId,
     );
 
+    await _storage.discoveryExclusions.remove(
+      resolvedSeedGroupId,
+      derivationIndex,
+    );
     return material.toResult();
   }
 
@@ -152,6 +177,8 @@ class WalletService {
     restoreRemovedWallet: restoreRemovedWallet,
   );
 
+  /// Opens the first non-excluded account. Other used accounts are
+  /// found in the background by [resumeSeedAccountDiscovery].
   Future<List<Map<String, String>>> importWalletsFromMnemonic(
     String mnemonic, {
     String? walletName,
@@ -160,72 +187,60 @@ class WalletService {
     if (!await validateMnemonic(normalizedMnemonic)) {
       throw Exception('Invalid mnemonic phrase');
     }
-
-    final seed = await NativeCrypto.mnemonicToSeed(normalizedMnemonic);
-    try {
-      final seedGroupId = _seedGroupIdFromMnemonic(normalizedMnemonic);
-      final imported = <Map<String, String>>[];
-      var consecutiveUnused = 0;
-      String? discoveryIdentity;
-      var discoveryPartial = false;
-
-      for (var index = 0; index < 20; index++) {
-        final material = await _deriveWalletMaterialFromSeed(seed, index);
-        var shouldSave = index == 0;
-
-        if (index > 0) {
-          try {
-            shouldSave = await _hasSeedAccountActivity(
-              evmAddress: material.evmAddress,
-              solanaAddress: material.solanaAddress,
-              tronAddress: material.tronAddress,
-              derivationIndex: index,
-            );
-            if (!shouldSave &&
-                _bitcoinDiscoveryEnabled() &&
-                discoveryIdentity != null) {
-              shouldSave = await _bitcoinSeedDiscovery.hasActivity(
-                seed,
-                discoveryIdentity,
-                index,
-              );
-            }
-          } catch (error) {
-            discoveryPartial = true;
-            debugPrint(
-              '[WalletService] Seed account discovery stopped at index $index: $error',
-            );
-            break;
-          }
-
-          if (!shouldSave) {
-            consecutiveUnused++;
-            if (consecutiveUnused >= 5) break;
-            continue;
-          }
-          consecutiveUnused = 0;
-        }
-
+    final seedGroupId = _seedGroupIdFromMnemonic(normalizedMnemonic);
+    late final _DerivedWalletMaterial material;
+    await StorageService.withWalletLock(() async {
+      final index = await _importIndex(seedGroupId);
+      final seed = await NativeCrypto.mnemonicToSeed(normalizedMnemonic);
+      try {
+        material = await _deriveWalletMaterialFromSeed(seed, index);
+      } finally {
+        seed.fillRange(0, seed.length, 0);
+      }
+      if (index == 0) {
         await _saveDerivedWalletMaterial(
           material,
           mnemonic: normalizedMnemonic,
-          walletName: index == 0
-              ? (walletName?.trim().isNotEmpty == true
-                    ? walletName!.trim()
-                    : 'Wallet 1')
-              : 'Wallet ${index + 1}',
+          walletName: walletName?.trim().isNotEmpty == true
+              ? walletName!.trim()
+              : 'Wallet 1',
           seedGroupId: seedGroupId,
         );
-        imported.add(material.toResult());
-        discoveryIdentity ??= material.evmAddress;
+      } else {
+        await _storage.setActiveWallet(material.evmAddress);
       }
+      await _storage.writeSeedDiscoveryLocked(seedGroupId, {
+        'run': DateTime.now().microsecondsSinceEpoch,
+        'from': 1,
+        'unused': 0,
+        'added': <int>[],
+      });
+    });
+    unawaited(resumeSeedAccountDiscovery());
+    return [material.toResult()];
+  }
 
-      if (discoveryPartial && imported.isNotEmpty) {
-        imported.first['discoveryPartial'] = 'true';
-      }
-      return imported;
+  /// Bumped whenever background discovery adds an account.
+  static final ValueNotifier<int> accountsRevision = ValueNotifier(0);
+  static final discoveryStatus = ValueNotifier(SeedDiscoveryStatus.idle);
+  static Future<void>? _discovery;
+  static bool _discoveryRequested = false;
+
+  /// Runs every unfinished search. Safe to call repeatedly; never throws.
+  Future<void> resumeSeedAccountDiscovery() {
+    // A run that is stopping (for example on lock) must be followed by another.
+    _discoveryRequested = true;
+    return _discovery ??= _drainDiscoveryRequests();
+  }
+
+  Future<void> _drainDiscoveryRequests() async {
+    try {
+      do {
+        _discoveryRequested = false;
+        await _runPendingDiscoveries();
+      } while (_discoveryRequested);
     } finally {
-      seed.fillRange(0, seed.length, 0);
+      _discovery = null;
     }
   }
 
@@ -278,8 +293,10 @@ class WalletService {
     required String mnemonic,
     required String walletName,
     required String seedGroupId,
+    bool makeActive = true,
   }) async {
     await _storage.saveWallet(
+      makeActive: makeActive,
       address: material.evmAddress,
       privateKey: material.privateKey,
       mnemonic: mnemonic,
@@ -293,63 +310,19 @@ class WalletService {
         ChainFamily.tron: material.tronAddress,
       },
     );
+    await _initializeDerivedWallet(material.evmAddress);
+  }
+
+  Future<void> _initializeDerivedWallet(String address) async {
     await migrateWalletVaults();
     await BitcoinSeedWalletInitializer(
       storage: _storage,
-    ).initializeSavedSeedWallet(material.evmAddress);
+    ).initializeSavedSeedWallet(address);
   }
 
   String _seedGroupIdFromMnemonic(String normalizedMnemonic) {
     final digest = pkg_crypto.sha256.convert(utf8.encode(normalizedMnemonic));
     return 'seed_${digest.toString().substring(0, 16)}';
-  }
-
-  Future<bool> _hasSeedAccountActivity({
-    required String evmAddress,
-    required String solanaAddress,
-    required String tronAddress,
-    required int derivationIndex,
-  }) async {
-    final checker = _seedAccountActivityChecker;
-    if (checker != null) {
-      return checker(
-        evmAddress: evmAddress,
-        solanaAddress: solanaAddress,
-        tronAddress: tronAddress,
-        derivationIndex: derivationIndex,
-      );
-    }
-
-    final response = await _httpClientService
-        .sendWithRetry(
-          () => _httpClientService.client.get(
-            AppEnvironment.blockchain('/portfolio/${evmAddress.toLowerCase()}'),
-          ),
-        )
-        .timeout(const Duration(seconds: 5));
-    if (response.statusCode != 200) return false;
-
-    final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, dynamic>) return false;
-    final sections = decoded['sections'];
-    if (sections is! List) return false;
-    for (final section in sections) {
-      if (section is! Map) continue;
-      final tokens = section['tokens'];
-      if (tokens is! List) continue;
-      for (final token in tokens) {
-        if (token is! Map) continue;
-        final balance = _asDouble(token['balance']);
-        final valueUsd = _asDouble(token['valueUsd']);
-        if (balance > 0 || valueUsd > 0) return true;
-      }
-    }
-    return false;
-  }
-
-  double _asDouble(Object? value) {
-    if (value is num) return value.toDouble();
-    return double.tryParse(value?.toString() ?? '') ?? 0;
   }
 
   /// Import wallet from private key
@@ -525,7 +498,9 @@ class WalletService {
 
     switch (family) {
       case ChainFamily.bitcoin || ChainFamily.stellar:
-        throw UnsupportedError('This network is unavailable for this operation.');
+        throw UnsupportedError(
+          'This network is unavailable for this operation.',
+        );
       case ChainFamily.evm:
         final privateKey = await _storage.getPrivateKeyForAddress(
           account.address,
@@ -721,6 +696,19 @@ class WalletService {
   Future<Map<String, String>> createAdditionalWallet({
     String? walletName,
     String? seedGroupId,
+    int? restoreIndex,
+  }) => StorageService.withWalletLock(
+    () => _createAdditionalWallet(
+      walletName: walletName,
+      seedGroupId: seedGroupId,
+      restoreIndex: restoreIndex,
+    ),
+  );
+
+  Future<Map<String, String>> _createAdditionalWallet({
+    String? walletName,
+    String? seedGroupId,
+    int? restoreIndex,
   }) async {
     final targetSeedGroupId = await _resolveSeedGroupId(seedGroupId);
     if (targetSeedGroupId == null) {
@@ -735,8 +723,17 @@ class WalletService {
         'Original seed phrase not available. Unable to derive new wallet.',
       );
     }
-    final index = await _storage.getNextDerivationIndex(targetSeedGroupId);
-    return await createWalletFromMnemonic(
+    if (restoreIndex != null &&
+        !await _storage.discoveryExclusions.contains(
+          targetSeedGroupId,
+          restoreIndex,
+        )) {
+      throw StateError('Account is not excluded');
+    }
+    final index =
+        restoreIndex ??
+        await _storage.nextManualDerivationIndex(targetSeedGroupId);
+    return await _createWalletFromMnemonicLocked(
       mnemonic,
       walletName: walletName ?? 'Wallet ${index + 1}',
       derivationIndex: index,
@@ -759,20 +756,6 @@ class WalletService {
           group != null &&
           group.isNotEmpty) {
         return group;
-      }
-    }
-    return null;
-  }
-
-  Future<String?> _mnemonicForSeedGroup(String seedGroupId) async {
-    final grouped = await _storage.getMnemonicForSeedGroup(seedGroupId);
-    if (grouped != null && grouped.isNotEmpty) return grouped;
-
-    final accounts = await getWalletAccounts();
-    for (final account in accounts) {
-      if (account.seedGroupId == seedGroupId) {
-        final mnemonic = await _storage.getMnemonic(account.address);
-        if (mnemonic != null && mnemonic.isNotEmpty) return mnemonic;
       }
     }
     return null;

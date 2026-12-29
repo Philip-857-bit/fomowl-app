@@ -23,6 +23,7 @@ import 'package:fomowl_wallet/services/blockchain_service.dart';
 import 'package:fomowl_wallet/services/runtime_config_service.dart';
 import '../test_support/discover/fake_dapp_permission_service.dart';
 import '../test_support/discover/fake_discover_catalog_service.dart';
+import 'package:fomowl_wallet/services/wallet_service.dart';
 import '../test_support/discover/fake_wallet_service.dart';
 import 'helpers/bitcoin_memory_store.dart';
 import 'helpers/test_fonts.dart';
@@ -218,6 +219,39 @@ void main() {
     await tester.pump();
     expect(find.text('Loading...'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('wallet shows recovery progress and can retry while unlocked', (
+    tester,
+  ) async {
+    final chain = await _chain('bitcoin:mainnet');
+    final status = WalletService.discoveryStatus;
+    addTearDown(() => status.value = SeedDiscoveryStatus.idle);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<BlockchainService>.value(value: chain),
+          ChangeNotifierProvider(create: (_) => AppShellController()),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AppShellScreen(walletPage: Text('Wallet fixture')),
+        ),
+      ),
+    );
+    await tester.pump();
+    status.value = SeedDiscoveryStatus.searching;
+    await tester.pump();
+    expect(find.text('Searching for additional accounts…'), findsOneWidget);
+    status.value = SeedDiscoveryStatus.paused;
+    await tester.pump();
+    expect(find.textContaining('Account recovery paused'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+    await tester.pump();
+    await tester.pump();
+    expect(status.value, SeedDiscoveryStatus.idle);
+    expect(find.textContaining('Account recovery paused'), findsNothing);
   });
 
   testWidgets('shell Pay opens OwlletPay when Bitcoin mainnet is selected', (

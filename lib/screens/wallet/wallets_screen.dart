@@ -38,6 +38,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
   @override
   void initState() {
     super.initState();
+    WalletService.accountsRevision.addListener(_loadWallets);
     _loadWallets();
   }
 
@@ -55,6 +56,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
   @override
   void dispose() {
     _blockchain?.removeListener(_handleBlockchainChange);
+    WalletService.accountsRevision.removeListener(_loadWallets);
     super.dispose();
   }
 

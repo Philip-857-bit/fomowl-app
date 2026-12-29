@@ -9,6 +9,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get accountSearch => '正在搜索更多账户…';
+
+  @override
+  String get accountRecoveryPaused => '账户恢复已暂停。部分账户可能尚未显示。';
+
+  @override
   String get appName => 'Owllet';
 
   @override

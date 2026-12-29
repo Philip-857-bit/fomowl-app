@@ -1,5 +1,7 @@
 {
   "@@locale": "yo",
+  "accountSearch": "À ń wá àwọn àkọọ́lẹ̀ míì…",
+  "accountRecoveryPaused": "A dá ìmúpadàbọ̀sípò dúró fún ìgbà díẹ̀. Àwọn àkọọ́lẹ̀ kan lè má hàn.",
   "appName": "Owllet",
   "welcomeTitle": "Pẹlẹ o, Kaabọ Owlian",
   "welcomeSubtitle": "Ṣẹda apo-iwe ti o ni aabo, ṣe afẹyinti rẹ ki o bẹrẹ si lo ilana Owllet",

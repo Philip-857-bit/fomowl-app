@@ -1,5 +1,7 @@
 {
   "@@locale": "zh",
+  "accountSearch": "正在搜索更多账户…",
+  "accountRecoveryPaused": "账户恢复已暂停。部分账户可能尚未显示。",
   "appName": "Owllet",
   "welcomeTitle": "你好，欢迎 Owlian",
   "welcomeSubtitle": "创建您的安全钱包，备份它，然后立即进入 Owllet 生态系统",

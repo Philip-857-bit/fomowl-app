@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/swap/swap_screen.dart';
 import '../../services/blockchain_service.dart';
@@ -36,6 +37,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
     super.initState();
     _runtimeConfig.addListener(_recoverFromDisabledFeature);
     unawaited(_migrateWalletVaults());
+    unawaited(WalletService().resumeSeedAccountDiscovery());
   }
 
   Future<void> _migrateWalletVaults() async {
@@ -207,15 +209,60 @@ class _AppShellScreenState extends State<AppShellScreen> {
             const DiscoverScreen(),
           ],
         ),
-        bottomNavigationBar: AppShellBottomNavigation(
-          bitcoinBridgeOnly:
-              context.watch<BlockchainService>().activeFamily ==
-              ChainFamily.bitcoin,
-          currentTab: controller.currentTab,
-          onTabTap: _selectTab,
-          onPayTap: _openOwlletPay,
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (controller.currentTab == AppShellTab.wallet)
+              const _RecoveryNotice(),
+            AppShellBottomNavigation(
+              bitcoinBridgeOnly:
+                  context.watch<BlockchainService>().activeFamily ==
+                  ChainFamily.bitcoin,
+              currentTab: controller.currentTab,
+              onTabTap: _selectTab,
+              onPayTap: _openOwlletPay,
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _RecoveryNotice extends StatelessWidget {
+  const _RecoveryNotice();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: WalletService.discoveryStatus,
+    builder: (context, status, _) {
+      if (status == SeedDiscoveryStatus.idle) return const SizedBox.shrink();
+      final l = AppLocalizations.of(context);
+      final paused = status == SeedDiscoveryStatus.paused;
+      return Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              if (!paused)
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(paused ? l.accountRecoveryPaused : l.accountSearch),
+              ),
+              if (paused)
+                TextButton(
+                  onPressed: () => WalletService().resumeSeedAccountDiscovery(),
+                  child: Text(l.retry),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

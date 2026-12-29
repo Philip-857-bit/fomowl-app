@@ -1,5 +1,7 @@
 {
   "@@locale": "ar",
+  "accountSearch": "جارٍ البحث عن حسابات إضافية…",
+  "accountRecoveryPaused": "توقفت الاستعادة مؤقتًا. قد لا تظهر بعض الحسابات.",
   "appName": "Owllet",
   "welcomeTitle": "مرحباً يا Owlian",
   "welcomeSubtitle": "أنشئ محفظتك الآمنة، قم بنسخها احتياطياً وانطلق في نظام Owllet البيئي",

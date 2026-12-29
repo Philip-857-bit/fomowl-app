@@ -120,10 +120,13 @@
         }
       ],
       "expected": {
-        "verifiedUsdcIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "gatewayUsdcEntry": "unverified",
         "diagnostic": "pinned_issuer_mismatch",
-        "trustlineIssuerUsed": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+        "pinnedUsdcVerified": false,
+        "pinnedUsdcReason": "pinned_issuer_not_approved_by_gateway",
+        "onlyVerifiableUsdcIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "addTrustlineDecision": "block",
+        "sendDecision": "block"
       }
     },
     {

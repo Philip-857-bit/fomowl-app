@@ -9,6 +9,13 @@ class AppLocalizationsIg extends AppLocalizations {
   AppLocalizationsIg([String locale = 'ig']) : super(locale);
 
   @override
+  String get accountSearch => 'A na-achọ akaụntụ ndị ọzọ…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'A kwụsịtụrụ iweghachi akaụntụ. Ụfọdụ akaụntụ nwere ike ghara ịpụta.';
+
+  @override
   String get appName => 'Owllet';
 
   @override

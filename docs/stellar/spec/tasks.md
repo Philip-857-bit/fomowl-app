@@ -356,19 +356,19 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/crypto/stellar_native_crypto.dart`, `test/stellar/crypto/stellar_native_crypto_ffi_test.dart`.
     - Verify: `$env:FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR='<repo>/rust/target/debug/'; flutter test --concurrency=1 test/stellar/crypto`.
     - _Requirements: 2.11, 3.2, 3.4, 3.5, 3.8_
-  - [ ] 9.3 Add the Stellar family with explicit decoding
+  - [x] 9.3 Add the Stellar family with explicit decoding
     - Owner: Codex. Repository: `fomowl_wallet/`. Integration edits: `lib/models/chain.dart` (`ChainFamily.stellar`, `tryFromWireValue`, `NetworkKey.stellar`), `lib/models/wallet_account.dart` (ignore `stellar` keys), exhaustive switches in existing services, `lib/services/blockchain_service.dart` (dispatch to Stellar views; separate `stellar_active_network_v1` key).
     - Verify: APP `test/` (full suite).
     - _Requirements: 1.6, 1.7, 1.11, 4.8, 22.10_
-  - [ ]* 9.4 Write property test for the family codec
+  - [x]* 9.4 Write property test for the family codec
     - **Property 4: Family codec**
     - **Validates: Requirements 1.6, 1.7, 1.11**
     - File: `test/stellar/models/chain_family_codec_property_test.dart`. Verify: APP `test/stellar/models`.
-  - [ ] 9.5 Add Stellar value types
+  - [x] 9.5 Add Stellar value types
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/models/stellar/*.dart` (account state, ledger params, asset, destination, memo input, intent, journal entry, terminal record, history item, cached value, sequence observation).
     - Verify: APP `test/stellar/models`.
     - _Requirements: 1.3, 7.4, 19.23_
-  - [ ] 9.6 Implement Stellar account and public stores
+  - [x] 9.6 Implement Stellar account and public stores
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/account/stellar_account_store.dart`, `stellar_public_store.dart`. Integration edit: `lib/services/storage_service.dart` removal and reset delegate deletion.
     - Verify: APP `test/stellar/account`.
     - _Requirements: 1.3, 3.6, 4.8, 4.9, 4.11_
@@ -380,11 +380,11 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - **Property 9: Provisioning idempotence and legacy isolation**
     - **Validates: Requirements 4.3, 4.8, 22.10**
     - File: `test/stellar/account/provisioning_property_test.dart`. Verify: APP `test/stellar/account`.
-  - [ ] 9.9 Implement rollout policy and admission
+  - [x] 9.9 Implement rollout policy and admission
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/account/stellar_rollout_policy.dart` (pure), `stellar_admission_service.dart`. Integration edit: `lib/services/runtime_config_service.dart` parses the three Stellar fields.
     - Verify: APP `test/stellar/account`.
     - _Requirements: 1.5, 2.7, 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.8, 22.11, 22.12_
-  - [ ]* 9.10 Write property test for rollout admission
+  - [x]* 9.10 Write property test for rollout admission
     - **Property 36: Rollout admission**
     - **Validates: Requirements 1.5, 22.2**
     - File: `test/stellar/account/rollout_policy_property_test.dart`. Verify: APP `test/stellar/account`.
@@ -396,77 +396,77 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - **Property 39: Discovery save guard**
     - **Validates: Requirements 18.31**
     - File: `test/discovery/save_guard_property_test.dart`. Verify: APP `test/discovery`.
-  - [ ] 9.13 Implement the gateway transport, codecs and endpoint clients
+  - [x] 9.13 Implement the gateway transport, codecs and endpoint clients
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/network/stellar_http_transport.dart` (session header, budgets, coalescing, Retry-After), `stellar_error_mapper.dart` (v1 and legacy middleware bodies), `codecs/*.dart`, `endpoints/*.dart`.
     - Verify: APP `test/stellar/network` with Kiro `contract/` fixtures.
     - _Requirements: 3.8, 18.18, 19.9, 21.9_
-  - [ ] 9.14 Write property test for secret-free gateway requests
+  - [x] 9.14 Write property test for secret-free gateway requests
     - **Property 33: No secret material crosses to the gateway**
     - **Validates: Requirements 3.8, 18.18, 19.6**
     - File: `test/stellar/network/no_secret_property_test.dart`. Verify: APP `test/stellar/network`.
-  - [ ]* 9.15 Write property test for network-scoped state
+  - [x]* 9.15 Write property test for network-scoped state
     - **Property 5: Network-scoped state**
     - **Validates: Requirements 1.3, 17.8**
     - File: `test/stellar/account/network_scope_property_test.dart`. Verify: APP `test/stellar/account`.
 
-- [ ] 10. Flutter pure policy modules
-  - [ ] 10.1 Implement activation and reserve rules
+- [x] 10. Flutter pure policy modules
+  - [x] 10.1 Implement activation and reserve rules
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/account/stellar_activation.dart`, `stellar_reserves.dart`.
     - Verify: APP `test/stellar/account` with Kiro `reserves/` fixtures.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 7.1, 7.2, 7.7, 7.8, 7.10, 7.11_
-  - [ ] 10.2 Write property test for activation classification
+  - [x] 10.2 Write property test for activation classification
     - **Property 10: Activation classification**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.11**
     - File: `test/stellar/account/activation_property_test.dart`. Verify: APP `test/stellar/account`.
-  - [ ] 10.3 Write property test for the reserve and spendability model
+  - [x] 10.3 Write property test for the reserve and spendability model
     - **Property 11: Reserve and spendability model**
     - **Validates: Requirements 7.1, 7.2, 7.7, 7.10**
     - File: `test/stellar/account/reserves_property_test.dart`. Verify: APP `test/stellar/account`.
-  - [ ] 10.4 Implement asset verification and trustline policy
+  - [x] 10.4 Implement asset verification and trustline policy
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/assets/stellar_pinned_assets.dart`, `stellar_asset_verification.dart`, `stellar_trustline_policy.dart`.
     - Verify: APP `test/stellar/assets` with Kiro `assets/` fixtures.
     - _Requirements: 6.4, 6.5, 6.9, 8.1, 8.2, 8.4, 8.5, 8.8, 8.9, 8.10, 8.12, 8.13, 8.15, 10.2_
-  - [ ] 10.5 Write property test for asset verification
+  - [x] 10.5 Write property test for asset verification
     - **Property 13: Asset verification**
     - **Validates: Requirements 8.1, 8.2, 8.4, 8.5, 8.15, 10.2**
     - File: `test/stellar/assets/asset_verification_property_test.dart`. Verify: APP `test/stellar/assets`.
-  - [ ]* 10.6 Write property test for the receive predicate
+  - [x]* 10.6 Write property test for the receive predicate
     - **Property 14: Receive predicate**
     - **Validates: Requirements 6.4, 6.5, 6.9, 8.9, 8.10**
     - File: `test/stellar/assets/receive_predicate_property_test.dart`. Verify: APP `test/stellar/assets`.
-  - [ ] 10.7 Implement operation selection and fee policy
+  - [x] 10.7 Implement operation selection and fee policy
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/transfers/stellar_operation_selector.dart`, `stellar_fee_policy.dart`.
     - Verify: APP `test/stellar/transfers`.
     - _Requirements: 9.1, 9.2, 9.3, 9.5, 9.10, 10.3, 10.10, 13.4, 13.5, 14.3, 14.5, 14.6, 14.7, 14.8, 14.9_
-  - [ ] 10.8 Write property test for operation selection
+  - [x] 10.8 Write property test for operation selection
     - **Property 15: Operation selection**
     - **Validates: Requirements 9.1, 9.2, 9.3, 9.5, 13.5**
     - File: `test/stellar/transfers/operation_selector_property_test.dart`. Verify: APP `test/stellar/transfers`.
-  - [ ] 10.9 Implement memo source merge and the SEP-29 gate
+  - [x] 10.9 Implement memo source merge and the SEP-29 gate
     - Owner: Codex. Repository: `fomowl_wallet/`. File: `lib/services/stellar/transfers/stellar_memo_policy.dart` (parsing stays in Stellar_Core through the crypto facade).
     - Verify: APP `test/stellar/transfers` with Kiro `memo/` fixtures.
     - _Requirements: 11.14, 11.15, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 13.6_
-  - [ ] 10.10 Write property test for memo source merge
+  - [x] 10.10 Write property test for memo source merge
     - **Property 20: Memo source merge**
     - **Validates: Requirements 11.15, 13.6**
     - File: `test/stellar/transfers/memo_merge_property_test.dart`. Verify: APP `test/stellar/transfers`.
-  - [ ] 10.11 Write property test for the SEP-29 gate
+  - [x] 10.11 Write property test for the SEP-29 gate
     - **Property 21: SEP-29 memo gate**
     - **Validates: Requirements 12.2, 12.3, 12.4, 12.5, 12.6, 12.7**
     - File: `test/stellar/transfers/sep29_gate_property_test.dart`. Verify: APP `test/stellar/transfers`.
-  - [ ] 10.12 Implement the send gate
+  - [x] 10.12 Implement the send gate
     - Owner: Codex. Repository: `fomowl_wallet/`. File: `lib/services/stellar/transfers/stellar_send_gate.dart` (typed block reasons, multi-signature guard).
     - Verify: APP `test/stellar/transfers`.
     - _Requirements: 8.8, 8.12, 8.13, 9.4, 9.10, 9.11, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 14.7, 15.14_
-  - [ ] 10.13 Write property test for the send gate
+  - [x] 10.13 Write property test for the send gate
     - **Property 16: Send gate**
     - **Validates: Requirements 8.8, 8.12, 8.13, 9.4, 9.10, 9.11, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 14.7, 15.14**
     - File: `test/stellar/transfers/send_gate_property_test.dart`. Verify: APP `test/stellar/transfers`.
-  - [ ] 10.14 Implement the duplicate intent policy
+  - [x] 10.14 Implement the duplicate intent policy
     - Owner: Codex. Repository: `fomowl_wallet/`. File: `lib/services/stellar/submission/duplicate_intent_policy.dart`.
     - Verify: APP `test/stellar/submission`.
     - _Requirements: 16.30_
-  - [ ]* 10.15 Write property test for the duplicate intent warning
+  - [x]* 10.15 Write property test for the duplicate intent warning
     - **Property 26: Duplicate intent warning**
     - **Validates: Requirements 16.30**
     - File: `test/stellar/submission/duplicate_intent_property_test.dart`. Verify: APP `test/stellar/submission`.
@@ -480,33 +480,33 @@ Property tests use `proptest` in Rust (256 cases) and `glados` in Dart (at least
     - **Property 17: Reconfirmation on change**
     - **Validates: Requirements 9.7, 9.9, 12.8**
     - File: `test/stellar/transfers/reconfirmation_property_test.dart`. Verify: APP `test/stellar/transfers`.
-  - [ ] 11.3 Implement the source lock, journal state machine and evidence rules
+  - [x] 11.3 Implement the source lock, journal state machine and evidence rules
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/submission/source_lock.dart`, `journal_state_machine.dart`, `submission_evidence.dart`.
     - Verify: APP `test/stellar/submission` with Kiro `submission/` event scripts.
     - _Requirements: 16.5, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 16.15, 16.28, 16.29, 16.32, 16.34, 16.35_
-  - [ ] 11.4 Implement journal persistence and compaction
+  - [x] 11.4 Implement journal persistence and compaction
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/submission/journal_store.dart` (write, read-back, bounds, fail closed), `journal_codec.dart` (entries, attempts, terminal records).
     - Verify: APP `test/stellar/submission`.
     - _Requirements: 16.3, 16.4, 16.17, 16.19, 16.20, 16.36_
-  - [ ] 11.5 Write property test for submission state machine safety
+  - [x] 11.5 Write property test for submission state machine safety
     - **Property 24: Submission state machine safety**
     - **Validates: Requirements 16.1, 16.2, 16.3, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12, 16.13, 16.14, 16.15, 16.16, 16.28, 16.29, 16.32, 16.34, 16.35**
     - File: `test/stellar/submission/journal_state_machine_property_test.dart` (model-based, crash injection at every step). Verify: APP `test/stellar/submission`.
-  - [ ] 11.6 Write property test for journal capacity and compaction
+  - [x] 11.6 Write property test for journal capacity and compaction
     - **Property 25: Journal capacity and compaction**
     - **Validates: Requirements 16.19, 16.20, 16.36**
     - File: `test/stellar/submission/journal_capacity_property_test.dart`. Verify: APP `test/stellar/submission`.
-  - [ ] 11.7 Implement the relay scheduler and reconciliation service
+  - [x] 11.7 Implement the relay scheduler and reconciliation service
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/submission/relay_scheduler.dart`, `reconciliation_service.dart`.
     - One initial relay plus up to three identical-byte retries before `maxTime`; observation, escalation and needs-review schedule; pause on Emergency_Shutdown; read-only during rollout pause.
     - Verify: APP `test/stellar/submission`.
     - _Requirements: 16.6, 16.16, 16.18, 16.21, 16.27, 16.31, 16.33, 22.11, 22.12_
-  - [ ] 11.8 Implement history paging and merge
+  - [x] 11.8 Implement history paging and merge
     - Owner: Codex. Repository: `fomowl_wallet/`. Files: `lib/services/stellar/history/stellar_history_service.dart`, `stellar_history_merge.dart`.
     - History loading runs separately from account-state loading; a history failure, truncation or coverage limit never delays, hides or changes current balances.
     - Verify: APP `test/stellar/history`, including Kiro `compatibility/storage-and-policy.json` case `balances_independent_of_history`.
     - _Requirements: 17.4, 17.5, 17.8, 17.9, 17.10, 17.11, 17.12_
-  - [ ]* 11.9 Write property test for history merge idempotence
+  - [x]* 11.9 Write property test for history merge idempotence
     - **Property 30: History merge idempotence**
     - **Validates: Requirements 17.5**
     - File: `test/stellar/history/history_merge_property_test.dart`. Verify: APP `test/stellar/history`.

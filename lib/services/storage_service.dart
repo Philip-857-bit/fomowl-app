@@ -12,6 +12,7 @@ import '../models/chain.dart';
 import '../models/wallet_account.dart';
 import '../utils/language_utils.dart';
 import 'secure_store.dart';
+import 'discovery/discovery_exclusion_store.dart';
 import 'stellar/account/stellar_account_store.dart';
 import 'bitcoin/bitcoin_account_store.dart';
 import 'wallet_vault_service.dart';
@@ -27,6 +28,8 @@ class StorageService implements WalletVaultStore {
        _sharedPreferences = sharedPreferences;
 
   final SecureStore _secureStore;
+  DiscoveryExclusionStore get discoveryExclusions =>
+      DiscoveryExclusionStore(() => _prefs);
   StellarAccountStore get stellarAccounts =>
       StellarAccountStore(_secureStore, () => _prefs);
   BitcoinAccountStore get bitcoinAccounts => BitcoinAccountStore(_secureStore);
@@ -48,6 +51,7 @@ class StorageService implements WalletVaultStore {
   static const String _keySeedGroupNextDerivationIndexPrefix =
       'seed_group_next_derivation_index_';
 
+  static const String _keyPendingSeedDiscoveries = 'pending_seed_discoveries';
   static const String _keyBiometricEnabled = 'biometric_enabled';
   static const String _keyFaceIdEnabled = 'face_id_enabled';
   static const String _keyFingerprintEnabled = 'fingerprint_enabled';
@@ -94,9 +98,12 @@ class StorageService implements WalletVaultStore {
     String? seedGroupId,
     DateTime? createdAt,
     Map<ChainFamily, String>? addressesByFamily,
+    bool makeActive = true,
   }) async {
-    await _secureStore.write(key: _keyAddress, value: address);
-    await _secureStore.write(key: _keyPrivateKey, value: privateKey);
+    if (makeActive) {
+      await _secureStore.write(key: _keyAddress, value: address);
+      await _secureStore.write(key: _keyPrivateKey, value: privateKey);
+    }
     await _secureStore.write(
       key: _walletPrivateKeyKey(address),
       value: privateKey,
@@ -115,10 +122,12 @@ class StorageService implements WalletVaultStore {
         value: mnemonic,
       );
       // Keep global key for legacy single-wallet access
-      await _secureStore.write(key: _keyMnemonic, value: mnemonic);
+      if (makeActive) {
+        await _secureStore.write(key: _keyMnemonic, value: mnemonic);
+      }
     }
 
-    if (walletName != null) {
+    if (makeActive && walletName != null) {
       await _secureStore.write(key: _keyWalletName, value: walletName);
     }
 
@@ -134,7 +143,7 @@ class StorageService implements WalletVaultStore {
     await _upsertWalletAccount(account);
 
     if (derivationIndex != null) {
-      await _setCurrentDerivationIndex(derivationIndex);
+      if (makeActive) await _setCurrentDerivationIndex(derivationIndex);
       final nextIndex = await getNextDerivationIndex();
       if (derivationIndex >= nextIndex) {
         await setNextDerivationIndex(derivationIndex + 1);
@@ -144,6 +153,19 @@ class StorageService implements WalletVaultStore {
         final groupNextIndex = await getNextDerivationIndex(
           normalizedSeedGroupId,
         );
+        // Only background discovery can create gaps. Explicitly removed
+        // wallets must not become candidates for manual creation again.
+        final prefs = await _prefs;
+        final key = 'discovery_gaps_$normalizedSeedGroupId';
+        final gaps = prefs.getStringList(key) ?? <String>[];
+        if (!makeActive && derivationIndex > groupNextIndex) {
+          for (var i = groupNextIndex; i < derivationIndex; i++) {
+            gaps.add('$i');
+          }
+          await prefs.setStringList(key, gaps);
+        } else if (gaps.remove('$derivationIndex')) {
+          await prefs.setStringList(key, gaps);
+        }
         if (derivationIndex >= groupNextIndex) {
           await setNextDerivationIndex(
             derivationIndex + 1,
@@ -154,7 +176,46 @@ class StorageService implements WalletVaultStore {
     }
   }
 
+  Future<int> nextManualDerivationIndex(String group) async {
+    final gaps = (await _prefs).getStringList('discovery_gaps_$group');
+    if (gaps != null && gaps.isNotEmpty) {
+      final excluded = await discoveryExclusions.read(group);
+      for (final gap in gaps.map(int.parse)) {
+        if (!excluded.contains(gap)) return gap;
+      }
+    }
+    return getNextDerivationIndex(group);
+  }
+
   Future<String?> getWalletAddress() => _secureStore.read(key: _keyAddress);
+
+  /// Unfinished seed account searches, keyed by seed group. Stores scan progress and a run ID.
+  Future<Map<String, dynamic>> getPendingSeedDiscoveries() async {
+    final raw = (await _prefs).getString(_keyPendingSeedDiscoveries);
+    return raw == null ? {} : jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  Future<void> setPendingSeedDiscovery(
+    String seedGroupId,
+    Map<String, dynamic>? checkpoint,
+  ) => withWalletLock(() => writeSeedDiscoveryLocked(seedGroupId, checkpoint));
+
+  /// Caller holds the wallet lock across the wallet and checkpoint writes.
+  Future<void> writeSeedDiscoveryLocked(
+    String seedGroupId,
+    Map<String, dynamic>? checkpoint,
+  ) async {
+    final pending = await getPendingSeedDiscoveries();
+    if (checkpoint == null) {
+      pending.remove(seedGroupId);
+    } else {
+      pending[seedGroupId] = checkpoint;
+    }
+    await (await _prefs).setString(
+      _keyPendingSeedDiscoveries,
+      jsonEncode(pending),
+    );
+  }
 
   /// Compatibility/private-key export boundary. Routine signing opens vaults.
   Future<String?> getPrivateKey() async {
@@ -453,7 +514,9 @@ class StorageService implements WalletVaultStore {
     return null;
   }
 
-  Future<void> deleteWallet() async {
+  Future<void> deleteWallet() => withWalletLock(_deleteWallet);
+
+  Future<void> _deleteWallet() async {
     final address = await getWalletAddress();
     if (address != null) {
       final account = await _findWallet(address);
@@ -548,7 +611,27 @@ class StorageService implements WalletVaultStore {
     }
   }
 
-  Future<void> removeWalletAccount(String address) async {
+  static Future<void>? _walletLock;
+
+  /// Serializes wallet removal with writes that must not resurrect a wallet.
+  /// Not reentrant.
+  static Future<T> withWalletLock<T>(Future<T> Function() action) async {
+    final previous = _walletLock;
+    final done = Completer<void>();
+    _walletLock = done.future;
+    if (previous != null) await previous;
+    try {
+      return await action();
+    } finally {
+      done.complete();
+      if (identical(_walletLock, done.future)) _walletLock = null;
+    }
+  }
+
+  Future<void> removeWalletAccount(String address) =>
+      withWalletLock(() => _removeWalletAccount(address));
+
+  Future<void> _removeWalletAccount(String address) async {
     final accounts = await getWalletAccounts();
     final normalized = address.toLowerCase();
     final index = accounts.indexWhere(
@@ -605,7 +688,21 @@ class StorageService implements WalletVaultStore {
     }
 
     final removedAccount = accounts.removeAt(index);
+    final group = removedAccount.seedGroupId;
+    final removedIndex = removedAccount.derivationIndex;
+    if (removedAccount.origin == WalletOrigin.derived &&
+        group != null &&
+        removedIndex != null) {
+      await discoveryExclusions.add(group, removedIndex);
+    }
     await _saveWalletAccounts(accounts);
+    if (group != null && !accounts.any((a) => a.seedGroupId == group)) {
+      await writeSeedDiscoveryLocked(group, null);
+      await discoveryExclusions.deleteGroup(group);
+      final prefs = await _prefs;
+      await prefs.remove('stellar_discovery_v1_$group');
+      await prefs.remove('discovery_gaps_$group');
+    }
     await _deleteAccountVaults(removedAccount);
     await _secureStore.delete(key: _walletPrivateKeyKey(address));
   }
@@ -672,7 +769,10 @@ class StorageService implements WalletVaultStore {
   Future<void> _saveWalletAccounts(List<WalletAccount> accounts) async {
     final prefs = await _prefs;
     final jsonStr = jsonEncode(accounts.map((a) => a.toJson()).toList());
-    await prefs.setString(_keyWalletList, jsonStr);
+    if (!await prefs.setString(_keyWalletList, jsonStr)) {
+      await prefs.reload();
+      throw StateError('Wallet list could not be saved');
+    }
   }
 
   Future<void> _upsertWalletAccount(WalletAccount account) async {
@@ -1027,7 +1127,9 @@ class StorageService implements WalletVaultStore {
     }
   }
 
-  Future<void> clearAll() async {
+  Future<void> clearAll() => withWalletLock(_clearAll);
+
+  Future<void> _clearAll() async {
     bitcoinAccounts.invalidateAll();
     await evmOutbound.invalidateAllAndDrain();
     await stellarAccounts.reset(() async {

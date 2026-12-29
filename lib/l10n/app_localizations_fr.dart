@@ -9,6 +9,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get accountSearch => 'Recherche d’autres comptes…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'Récupération en pause. Certains comptes peuvent manquer.';
+
+  @override
   String get appName => 'Owllet';
 
   @override

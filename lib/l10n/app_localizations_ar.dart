@@ -9,6 +9,13 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get accountSearch => 'جارٍ البحث عن حسابات إضافية…';
+
+  @override
+  String get accountRecoveryPaused =>
+      'توقفت الاستعادة مؤقتًا. قد لا تظهر بعض الحسابات.';
+
+  @override
   String get appName => 'Owllet';
 
   @override
