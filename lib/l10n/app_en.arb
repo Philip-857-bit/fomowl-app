@@ -775,5 +775,13 @@
   "stellarDuplicate": "A similar transaction may still settle. Check history before proceeding.",
   "stellarChanged": "Details changed. Review again.",
   "stellarSubmitted": "Saved for submission. Confirmation is pending.",
-  "stellarCheckHistory": "Check transaction history before trying again."
+  "stellarCheckHistory": "Check transaction history before trying again.",
+  "stellarWithout": "No memo",
+  "stellarPublic": "Memos are public. Never enter a password or recovery phrase.",
+  "stellarMuxed": "An M-address includes routing information. Remove the memo to continue.",
+  "stellarAcknowledge": "I checked that the recipient accepts payments without a memo.",
+  "stellarActivation": "This payment creates a Stellar account. The minimum balance stays locked in the recipient’s account.",
+  "stellarInvalid": "Check the address, amount and memo.",
+  "stellarMissingMemo": "The recipient requires a memo.",
+  "stellarRecipientBlocked": "The destination cannot receive this payment. Check its account and trustline."
 }

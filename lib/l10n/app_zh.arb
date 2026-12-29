@@ -778,5 +778,13 @@
   "stellarDuplicate": "类似交易仍可能完成，请先检查历史记录。",
   "stellarChanged": "详情已更改，请重新核对。",
   "stellarSubmitted": "已保存待提交，等待确认。",
-  "stellarCheckHistory": "请先检查交易历史再重试。"
+  "stellarCheckHistory": "请先检查交易历史再重试。",
+  "stellarWithout": "无备注",
+  "stellarPublic": "备注是公开的。切勿输入密码或助记词。",
+  "stellarMuxed": "M 地址已包含路由信息，请移除备注后继续。",
+  "stellarAcknowledge": "我已确认收款方接受无备注付款。",
+  "stellarActivation": "此付款将创建 Stellar 账户。最低余额将锁定在收款方账户中。",
+  "stellarInvalid": "请检查地址、金额和备注。",
+  "stellarMissingMemo": "收款方要求填写备注。",
+  "stellarRecipientBlocked": "收款方无法接收此付款。请检查账户和信任线。"
 }

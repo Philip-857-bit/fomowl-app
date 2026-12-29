@@ -2311,4 +2311,33 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get stellarCheckHistory => 'Lelee akụkọ azụmahịa tupu ịnwale ọzọ.';
+
+  @override
+  String get stellarWithout => 'Enweghị memo';
+
+  @override
+  String get stellarPublic =>
+      'Onye ọ bụla na-ahụ memo. Etinyela okwuntughe ma ọ bụ mkpụrụokwu mgbake.';
+
+  @override
+  String get stellarMuxed =>
+      'Adreesị M nwere ozi ụzọ. Wepụ memo ka ị gaa n’ihu.';
+
+  @override
+  String get stellarAcknowledge =>
+      'Achọpụtala m na onye nnata na-anabata ego na-enweghị memo.';
+
+  @override
+  String get stellarActivation =>
+      'Nke a ga-emepe akaụntụ Stellar. A ga-edobe ego kacha nta n’akaụntụ onye nnata.';
+
+  @override
+  String get stellarInvalid => 'Lelee adreesị, ego na memo.';
+
+  @override
+  String get stellarMissingMemo => 'Onye nnata chọrọ memo.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'Onye nnata enweghị ike ịnata ego a. Lelee akaụntụ na ahịrị ntụkwasị obi.';
 }

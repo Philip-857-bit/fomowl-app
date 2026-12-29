@@ -4333,6 +4333,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check transaction history before trying again.'**
   String get stellarCheckHistory;
+
+  /// No description provided for @stellarWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'No memo'**
+  String get stellarWithout;
+
+  /// No description provided for @stellarPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos are public. Never enter a password or recovery phrase.'**
+  String get stellarPublic;
+
+  /// No description provided for @stellarMuxed.
+  ///
+  /// In en, this message translates to:
+  /// **'An M-address includes routing information. Remove the memo to continue.'**
+  String get stellarMuxed;
+
+  /// No description provided for @stellarAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked that the recipient accepts payments without a memo.'**
+  String get stellarAcknowledge;
+
+  /// No description provided for @stellarActivation.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment creates a Stellar account. The minimum balance stays locked in the recipient’s account.'**
+  String get stellarActivation;
+
+  /// No description provided for @stellarInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the address, amount and memo.'**
+  String get stellarInvalid;
+
+  /// No description provided for @stellarMissingMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'The recipient requires a memo.'**
+  String get stellarMissingMemo;
+
+  /// No description provided for @stellarRecipientBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination cannot receive this payment. Check its account and trustline.'**
+  String get stellarRecipientBlocked;
 }
 
 class _AppLocalizationsDelegate

@@ -2323,4 +2323,33 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get stellarCheckHistory => 'Duba tarihin ma’amala kafin sake gwadawa.';
+
+  @override
+  String get stellarWithout => 'Ba memo';
+
+  @override
+  String get stellarPublic =>
+      'Kowa zai iya ganin memo. Kada a saka kalmar sirri ko kalmomin dawo da asusu.';
+
+  @override
+  String get stellarMuxed =>
+      'Adireshin M yana da bayanan isarwa. Cire memo kafin ci gaba.';
+
+  @override
+  String get stellarAcknowledge =>
+      'Na tabbatar mai karɓa yana karɓar kuɗi ba tare da memo ba.';
+
+  @override
+  String get stellarActivation =>
+      'Wannan biyan zai buɗe asusun Stellar. Za a riƙe mafi ƙarancin kuɗi a asusun mai karɓa.';
+
+  @override
+  String get stellarInvalid => 'Duba adireshi, adadi da memo.';
+
+  @override
+  String get stellarMissingMemo => 'Mai karɓa yana buƙatar memo.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'Ba za a iya karɓar wannan kuɗi ba. Duba asusun da layin amana.';
 }

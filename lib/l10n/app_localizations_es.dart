@@ -2359,4 +2359,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get stellarCheckHistory =>
       'Consulta el historial antes de volver a intentarlo.';
+
+  @override
+  String get stellarWithout => 'Sin memo';
+
+  @override
+  String get stellarPublic =>
+      'Los memos son públicos. Nunca escribas contraseñas ni frases de recuperación.';
+
+  @override
+  String get stellarMuxed =>
+      'Una dirección M incluye datos de enrutamiento. Quita el memo para continuar.';
+
+  @override
+  String get stellarAcknowledge =>
+      'Confirmé que el destinatario acepta pagos sin memo.';
+
+  @override
+  String get stellarActivation =>
+      'Este pago crea una cuenta de Stellar. El saldo mínimo queda bloqueado en la cuenta del destinatario.';
+
+  @override
+  String get stellarInvalid => 'Comprueba la dirección, el importe y el memo.';
+
+  @override
+  String get stellarMissingMemo => 'El destinatario requiere un memo.';
+
+  @override
+  String get stellarRecipientBlocked =>
+      'El destino no puede recibir este pago. Comprueba la cuenta y la línea de confianza.';
 }

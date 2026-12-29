@@ -775,5 +775,13 @@
   "stellarDuplicate": "Ụgwọ yiri nke a ka nwere ike imezu. Lelee akụkọ tupu ịga n’ihu.",
   "stellarChanged": "Nkọwa agbanweela. Lelee ọzọ.",
   "stellarSubmitted": "Echekwara maka izipu. A na-eche nkwenye.",
-  "stellarCheckHistory": "Lelee akụkọ azụmahịa tupu ịnwale ọzọ."
+  "stellarCheckHistory": "Lelee akụkọ azụmahịa tupu ịnwale ọzọ.",
+  "stellarWithout": "Enweghị memo",
+  "stellarPublic": "Onye ọ bụla na-ahụ memo. Etinyela okwuntughe ma ọ bụ mkpụrụokwu mgbake.",
+  "stellarMuxed": "Adreesị M nwere ozi ụzọ. Wepụ memo ka ị gaa n’ihu.",
+  "stellarAcknowledge": "Achọpụtala m na onye nnata na-anabata ego na-enweghị memo.",
+  "stellarActivation": "Nke a ga-emepe akaụntụ Stellar. A ga-edobe ego kacha nta n’akaụntụ onye nnata.",
+  "stellarInvalid": "Lelee adreesị, ego na memo.",
+  "stellarMissingMemo": "Onye nnata chọrọ memo.",
+  "stellarRecipientBlocked": "Onye nnata enweghị ike ịnata ego a. Lelee akaụntụ na ahịrị ntụkwasị obi."
 }

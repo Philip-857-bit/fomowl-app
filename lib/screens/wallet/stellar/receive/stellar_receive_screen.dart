@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../models/stellar/network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +20,9 @@ import 'stellar_receive_content.dart';
 /// Optional network choices below the wallet's existing receive selector.
 class StellarReceiveOptions extends StatefulWidget {
   final String wallet;
-  StellarReceiveOptions(this.wallet) : super(key: ValueKey(wallet));
+  final Widget Function(ReceiveTarget)? sendBuilder;
+  StellarReceiveOptions(this.wallet, {this.sendBuilder})
+    : super(key: ValueKey(wallet));
   @override
   State<StellarReceiveOptions> createState() => _OptionsState();
 }
@@ -55,14 +58,23 @@ class _OptionsState extends State<StellarReceiveOptions> {
     alignment: WrapAlignment.center,
     children: [
       for (final target in targets)
-        if (service.current(target, widget.wallet))
+        if (service.current(target, widget.wallet) &&
+            (widget.sendBuilder == null ||
+                target.network == StellarNetwork.testnet))
           TextButton.icon(
-            icon: const Icon(Icons.qr_code_rounded, color: AppColors.accentRed),
+            icon: Icon(
+              widget.sendBuilder == null
+                  ? Icons.qr_code_rounded
+                  : Icons.north_east_rounded,
+              color: AppColors.accentRed,
+            ),
             label: Wrap(
               spacing: 6,
               children: [
                 NetworkBadge(target.network),
-                const StellarLtrText('XLM'),
+                StellarLtrText(
+                  widget.sendBuilder == null ? 'XLM' : 'XLM / USDC',
+                ),
               ],
             ),
             onPressed: () {
@@ -74,7 +86,9 @@ class _OptionsState extends State<StellarReceiveOptions> {
               }
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => StellarReceiveScreen(target: target),
+                  builder: (_) =>
+                      widget.sendBuilder?.call(target) ??
+                      StellarReceiveScreen(target: target),
                 ),
               );
             },

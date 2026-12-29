@@ -2,7 +2,7 @@ import 'dart:async';
 import '../../../../models/stellar/network.dart';
 import '../../../../services/stellar/transfers/stellar_testnet_session.dart';
 import '../../widgets/send/send_primary_button.dart';
-import 'usdc_confirmation.dart';
+import '../review/stellar_confirmation.dart';
 import 'package:flutter/material.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -59,7 +59,12 @@ class _SetupState extends State<_SetupSheet> {
     try {
       final result = await active.addUsdc(context, (review, ledger) async {
         if (!mounted || !widget.current()) return false;
-        return confirmUsdc(context, review, ledger, changed: reviews++ > 0);
+        return confirmStellarReview(
+          context,
+          review,
+          ledger,
+          changed: reviews++ > 0,
+        );
       });
       submitted = result != null;
     } catch (_) {

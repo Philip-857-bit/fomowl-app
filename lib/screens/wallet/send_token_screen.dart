@@ -33,6 +33,7 @@ import 'widgets/send/bitcoin_fee_tier_selector.dart';
 import 'widgets/send/bitcoin_submission_recovery_sheet.dart';
 import 'widgets/send/token_selector_card.dart';
 import 'widgets/send/send_primary_button.dart';
+import 'stellar/send/stellar_send_screen.dart';
 import 'widgets/send/send_receiver_step.dart';
 
 /// Send Token Screen
@@ -947,6 +948,7 @@ class _SendTokenScreenState extends State<SendTokenScreen> {
 
     if (!_receiverSelected) {
       return SendReceiverStep(
+        networkOption: StellarSendOption(blockchain.activeWalletAddress),
         networkKey: blockchain.activeNetworkKey,
         walletScope: blockchain.activeWalletAddress,
         controller: _addressController,

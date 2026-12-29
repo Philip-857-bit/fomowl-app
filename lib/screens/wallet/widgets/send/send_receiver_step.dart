@@ -18,8 +18,10 @@ class SendReceiverStep extends StatefulWidget {
     required this.onSelected,
     required this.onBack,
     required this.onQrTap,
+    this.networkOption,
   });
 
+  final Widget? networkOption;
   final String networkKey;
   final String walletScope;
   final TextEditingController controller;
@@ -324,6 +326,7 @@ class _SendReceiverStepState extends State<SendReceiverStep> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (widget.networkOption != null) widget.networkOption!,
                     Text(
                       'Send To:',
                       style: GoogleFonts.inter(

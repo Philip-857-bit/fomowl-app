@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../models/stellar/transaction.dart';
+import '../widgets/memo_display.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../models/stellar/account.dart';
 import '../../../../models/stellar/values.dart';
@@ -8,7 +10,7 @@ import '../widgets/block_reason_banner.dart';
 import '../widgets/network_badge.dart';
 import '../widgets/stellar_ltr_text.dart';
 
-Future<bool> confirmUsdc(
+Future<bool> confirmStellarReview(
   BuildContext context,
   StellarReview review,
   LedgerParameters ledger, {
@@ -16,14 +18,18 @@ Future<bool> confirmUsdc(
 }) async {
   final l = AppLocalizations.of(context);
   final i = review.intent;
-  final asset = i.summary.asset as IssuedAsset;
+  final asset = i.summary.asset;
+  final setup = i.summary.operation == StellarOperation.changeTrust;
+  final create = i.summary.operation == StellarOperation.createAccount;
+  final memo = i.summary.memo;
+  final label = setup ? l.stellarEnable : l.confirmTransfer;
   var accepted = false;
   return await showDialog<bool>(
         context: context,
         builder: (dialog) => StatefulBuilder(
           builder: (context, update) => AlertDialog(
             scrollable: true,
-            title: Text(l.stellarEnable),
+            title: Text(label),
             content: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -31,11 +37,35 @@ Future<bool> confirmUsdc(
                 NetworkBadge(i.network),
                 if (changed) BlockReasonBanner(l.stellarChanged),
                 if (review.duplicate) BlockReasonBanner(l.stellarDuplicate),
-                Text(l.stellarIssuer),
-                AddressChunks(asset.issuer),
+                if (!setup) ...[
+                  if (create) BlockReasonBanner(l.stellarActivation),
+                  Text(l.stellarAddress),
+                  AddressChunks(i.summary.destination!.address),
+                  if (memo.type == StellarMemoType.none)
+                    Text(l.stellarWithout)
+                  else ...[
+                    Text(memo.type.name),
+                    MemoDisplay(memo.value),
+                  ],
+                ],
+                if (asset is IssuedAsset) ...[
+                  Text(l.stellarIssuer),
+                  AddressChunks(asset.issuer),
+                ],
                 for (final item in [
-                  (l.stellarLimit, i.summary.amountOrLimit, asset.code),
-                  (l.stellarReserve, ledger.baseReserveStroops, 'XLM'),
+                  (
+                    setup ? l.stellarLimit : l.amount,
+                    i.summary.amountOrLimit,
+                    asset is IssuedAsset ? asset.code : 'XLM',
+                  ),
+                  if (setup)
+                    (l.stellarReserve, ledger.baseReserveStroops, 'XLM'),
+                  if (create)
+                    (
+                      l.stellarMinimum,
+                      ledger.baseReserveStroops * BigInt.two,
+                      'XLM',
+                    ),
                   (l.stellarFee, i.confirmedMaxFee, 'XLM'),
                 ]) ...[
                   const SizedBox(height: 12),
@@ -67,7 +97,7 @@ Future<bool> confirmUsdc(
                 onPressed: review.highFee && !accepted
                     ? null
                     : () => Navigator.pop(dialog, true),
-                child: Text(l.stellarEnable),
+                child: Text(label),
               ),
             ],
           ),
