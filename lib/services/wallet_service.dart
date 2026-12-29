@@ -241,17 +241,6 @@ class WalletService {
     return _discovery ??= _drainDiscoveryRequests();
   }
 
-  Future<void> _drainDiscoveryRequests() async {
-    try {
-      do {
-        _discoveryRequested = false;
-        await _runPendingDiscoveries();
-      } while (_discoveryRequested);
-    } finally {
-      _discovery = null;
-    }
-  }
-
   Future<_DerivedWalletMaterial> _deriveWalletMaterialFromSeed(
     Uint8List seed,
     int derivationIndex,
