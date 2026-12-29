@@ -36,13 +36,24 @@ class _AppShellScreenState extends State<AppShellScreen> {
   void initState() {
     super.initState();
     _runtimeConfig.addListener(_recoverFromDisabledFeature);
+    _runtimeConfig.addListener(_provisionStellar);
     unawaited(_migrateWalletVaults());
     unawaited(WalletService().resumeSeedAccountDiscovery());
+  }
+
+  DateTime? _lastStellarCheck;
+
+  void _provisionStellar() {
+    final checkedAt = _runtimeConfig.stellarPolicy?.checkedAt;
+    if (!mounted || checkedAt == _lastStellarCheck) return;
+    _lastStellarCheck = checkedAt;
+    unawaited(WalletService().ensureActiveStellar());
   }
 
   Future<void> _migrateWalletVaults() async {
     try {
       await WalletService().migrateWalletVaults();
+      _provisionStellar();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -56,6 +67,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
   @override
   void dispose() {
     _runtimeConfig.removeListener(_recoverFromDisabledFeature);
+    _runtimeConfig.removeListener(_provisionStellar);
     super.dispose();
   }
 

@@ -201,6 +201,7 @@ class StellarAccountStore {
     int index,
     StellarVaultRecord record, {
     required Object generation,
+    bool Function()? stillValid,
   }) => _queue.run(() async {
     checkStellarSlot(index, record.gAddress);
     final manifest = await _manifest(wallet);
@@ -212,6 +213,9 @@ class StellarAccountStore {
     final key = _key(wallet, index);
     final existing = await _read(key);
     _queue.check(wallet, generation);
+    if (stillValid?.call() == false) {
+      throw StateError('Stellar session changed');
+    }
     if (existing != null) {
       if (slot == null) throw StateError('Missing Stellar manifest');
       StellarVaultRecord._decode(existing, record.gAddress).wipe();
@@ -227,11 +231,20 @@ class StellarAccountStore {
     };
     await _save(wallet, manifest.accounts);
     _queue.check(wallet, generation);
+    if (stillValid?.call() == false) {
+      throw StateError('Stellar session changed');
+    }
     await _write(key, encoded);
     _queue.check(wallet, generation);
+    if (stillValid?.call() == false) {
+      throw StateError('Stellar session changed');
+    }
     manifest.accounts['$index'] = {'gAddress': record.gAddress};
     await _save(wallet, manifest.accounts);
     _queue.check(wallet, generation);
+    if (stillValid?.call() == false) {
+      throw StateError('Stellar session changed');
+    }
     return true;
   });
 

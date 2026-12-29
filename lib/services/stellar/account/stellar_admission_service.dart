@@ -156,6 +156,9 @@ class StellarAdmissionService {
     return true;
   }
 
+  bool matchesWallet(String address) =>
+      _eligible && _wallet.address.toLowerCase() == address.toLowerCase();
+
   bool canTransact(StellarNetwork network) {
     final policy = _runtime.stellarPolicy?.policy;
     return policy != null &&

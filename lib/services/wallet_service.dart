@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'stellar/account/stellar_provisioning_service.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as pkg_crypto;
@@ -318,6 +319,16 @@ class WalletService {
     await BitcoinSeedWalletInitializer(
       storage: _storage,
     ).initializeSavedSeedWallet(address);
+    unawaited(ensureActiveStellar(address));
+  }
+
+  Future<void> ensureActiveStellar([String? address]) async {
+    try {
+      await StellarProvisioningService(_storage).ensureActive(address);
+    } catch (_) {
+      // Gateway availability must not prevent access to legacy wallets.
+      debugPrint('Stellar provisioning deferred until next unlock');
+    }
   }
 
   String _seedGroupIdFromMnemonic(String normalizedMnemonic) {
@@ -680,6 +691,7 @@ class WalletService {
   Future<void> setActiveWallet(String address) async {
     await WalletVaultService.invalidateOpenAccounts();
     await _storage.setActiveWallet(address);
+    unawaited(ensureActiveStellar(address));
   }
 
   Future<void> removeWalletAccount(String address) async {
@@ -687,6 +699,7 @@ class WalletService {
     // Perform storage removal first.
     // This will handle active wallet replacement internally in StorageService.
     await _storage.removeWalletAccount(address);
+    unawaited(ensureActiveStellar());
 
     // We don't need to manually setActiveWallet here anymore because
     // StorageService.removeWalletAccount handles the active wallet swap
