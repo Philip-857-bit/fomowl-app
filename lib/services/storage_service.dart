@@ -14,6 +14,7 @@ import '../utils/language_utils.dart';
 import 'secure_store.dart';
 import 'discovery/discovery_exclusion_store.dart';
 import 'stellar/account/stellar_account_store.dart';
+import 'stellar/discovery/stellar_discovery_record_store.dart';
 import 'bitcoin/bitcoin_account_store.dart';
 import 'wallet_vault_service.dart';
 import 'evm_outbound_store.dart';
@@ -30,6 +31,7 @@ class StorageService implements WalletVaultStore {
   final SecureStore _secureStore;
   DiscoveryExclusionStore get discoveryExclusions =>
       DiscoveryExclusionStore(() => _prefs);
+  StellarDiscoveryRecordStore get stellarDiscovery => StellarDiscoveryRecordStore(() => _prefs);
   StellarAccountStore get stellarAccounts =>
       StellarAccountStore(_secureStore, () => _prefs);
   BitcoinAccountStore get bitcoinAccounts => BitcoinAccountStore(_secureStore);
