@@ -2219,28 +2219,29 @@ class AppLocalizationsYo extends AppLocalizations {
   String get transactionEstimatedTotal => 'Àfojúsùn àpapọ̀';
 
   @override
-  String get stellarNoMemo => 'Àdírẹ́sì yìí kò nílò memo.';
+  String get stellarNoMemo =>
+      'Fi Stellar (XLM) tabi Stellar USDC nikan ranṣẹ si adirẹsi yii. Ko nilo memo.';
 
   @override
-  String get stellarCheck => 'Ṣàyẹ̀wò ohun tí fífi owó sílẹ̀ nílò';
+  String get stellarCheck => 'Tun ipo ṣe';
 
   @override
   String get stellarFirst =>
-      'XLM ni owó àkọ́kọ́ gbọdọ̀ jẹ́. Lo olùfiránṣẹ́ tó lè ṣí àkọọ́lẹ̀ Stellar.';
+      'Fi o kere ju 1 XLM ranṣẹ lakọkọ lati mu apamọwọ Stellar yii ṣiṣẹ.';
 
   @override
-  String get stellarMinimum => 'Iye tó kéré jù fún ìfipamọ́ àkọ́kọ́';
+  String get stellarMinimum => 'Kere julọ lati mu ṣiṣẹ';
 
   @override
   String get stellarUnknown =>
-      'Ipò àkọọ́lẹ̀ kò sí báyìí. Ṣàyẹ̀wò kí o tó fi owó sílẹ̀.';
+      'Ko le ṣayẹwo ipo apamọwọ. Tẹ tun ṣe ki o gbiyanju lẹẹkansi.';
 
   @override
-  String get stellarReady => 'Àkọọ́lẹ̀ yìí lè gba USDC lórí Stellar.';
+  String get stellarReady => 'Ṣetan lati gba USDC lori Stellar.';
 
   @override
   String get stellarBlocked =>
-      'USDC lè má dé tàbí kí ìfipamọ́ kùnà. Ṣàyẹ̀wò kí o tó fi ránṣẹ́.';
+      'Mu USDC ṣiṣẹ lakọkọ ṣaaju gbigba USDC ni adirẹsi yii.';
 
   @override
   String get stellarTestnet => 'Nẹ́tíwọ́ọ̀kì ìdánwò';
@@ -2252,10 +2253,10 @@ class AppLocalizationsYo extends AppLocalizations {
   String get stellarShare => 'Pín';
 
   @override
-  String get stellarReserve => 'Owó tí a gbọdọ̀ fi pamọ́';
+  String get stellarReserve => 'Iwọntunwọnsi kere julọ';
 
   @override
-  String get stellarSpendable => 'Iye tí o lè fi ránṣẹ́';
+  String get stellarSpendable => 'To wa';
 
   @override
   String get stellarMemo => 'Memo';
@@ -2267,51 +2268,49 @@ class AppLocalizationsYo extends AppLocalizations {
   String get stellarFee => 'Owó nẹ́tíwọ́ọ̀kì';
 
   @override
-  String get stellarSetup => 'Ṣàyẹ̀wò ètò USDC';
+  String get stellarSetup => 'Mu USDC ṣiṣẹ';
 
   @override
-  String get stellarIssuer => 'Olùpèsè';
+  String get stellarIssuer => 'Olùtújáde token';
 
   @override
-  String get stellarLimit => 'Ààlà ìlà ìgbẹ́kẹ̀lé';
+  String get stellarLimit => 'Opin iwọntunwọnsi';
 
   @override
-  String get stellarShortfall => 'Àfikún XLM tí a nílò';
+  String get stellarShortfall => 'XLM diẹ sii ni a nilo';
 
   @override
-  String get stellarPending => 'A ń dúró de ìfọwọ́sí olùpèsè.';
+  String get stellarPending => 'N duro de ifọwọsi USDC.';
 
   @override
-  String get stellarFull => 'Ìlà ìgbẹ́kẹ̀lé USDC ti kún.';
+  String get stellarFull => 'A ti de opin iwọntunwọnsi USDC.';
 
   @override
   String get stellarSetupInfo =>
-      'Ìlà ìgbẹ́kẹ̀lé jẹ́ kí àkọọ́lẹ̀ yìí gba USDC. Owó ìpamọ́ yóò wà nínú àkọọ́lẹ̀ rẹ nígbà tí ìlà náà ṣí sílẹ̀.';
+      'Mu USDC ṣiṣẹ lati di mu ki o gba lori Stellar. Iwọntunwọnsi XLM kekere yoo wa ninu apamọwọ rẹ lakoko ti USDC wa ni ṣiṣẹ.';
 
   @override
   String get stellarEnable => 'Mu USDC ṣiṣẹ́';
 
   @override
   String get stellarDelay =>
-      'Àfojúsùn owó nẹ́tíwọ́ọ̀kì kò sí tàbí ó ti pẹ́. Ìmúdájú lè pẹ́.';
+      'Owo nẹtiwọki le jẹ atijọ. Ifọwọsi le gba akoko diẹ sii.';
 
   @override
-  String get stellarHigh => 'Mo gba owó nẹ́tíwọ́ọ̀kì tó ga.';
+  String get stellarHigh => 'Mo loye pe owo nẹtiwọki ga ju ti tẹlẹ lọ.';
 
   @override
   String get stellarDuplicate =>
-      'Ìdúnàádúrà tó jọ èyí lè ṣì parí. Ṣàyẹ̀wò ìtàn kí o tó tẹ̀síwájú.';
+      'Gbigbe iru rẹ ṣi n lọ lọwọ. Ṣayẹwo Itan ṣaaju fifiranṣẹ lẹẹkansi.';
 
   @override
   String get stellarChanged => 'Àwọn àlàyé ti yí padà. Ṣàyẹ̀wò lẹ́ẹ̀kan sí i.';
 
   @override
-  String get stellarSubmitted =>
-      'A ti fi pamọ́ fún fífi ránṣẹ́. A ń dúró de ìmúdájú.';
+  String get stellarSubmitted => 'A ti fi gbigbe ranṣẹ. N duro de ifọwọsi.';
 
   @override
-  String get stellarCheckHistory =>
-      'Ṣàyẹ̀wò ìtàn ìdúnàádúrà kí o tó tún gbìyànjú.';
+  String get stellarCheckHistory => 'Ṣayẹwo Itan ṣaaju gbigbiyanju lẹẹkansi.';
 
   @override
   String get stellarWithout => 'Láìsí memo';
@@ -2322,15 +2321,14 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get stellarMuxed =>
-      'Àdírẹ́sì M ní ìtọ́sọ́nà. Yọ memo kí o tó tẹ̀síwájú.';
+      'Adirẹsi yii ti ni memo tẹlẹ. Nu aaye memo kuro lati tẹsiwaju.';
 
   @override
-  String get stellarAcknowledge =>
-      'Mo ti ṣàyẹ̀wò pé olùgbà gba owó láìsí memo.';
+  String get stellarAcknowledge => 'Mo ti fọwọsi pe olugba ko nilo memo.';
 
   @override
   String get stellarActivation =>
-      'Ìsanwó yìí yóò ṣí àkọọ́lẹ̀ Stellar. Iye tó kéré jù yóò wà ní àhámọ́ nínú àkọọ́lẹ̀ olùgbà.';
+      'Eyi n mu apamọwọ Stellar tuntun ṣiṣẹ. Iwọntunwọnsi XLM kekere yoo wa ninu apamọwọ olugba.';
 
   @override
   String get stellarInvalid => 'Ṣàyẹ̀wò àdírẹ́sì, iye àti memo.';
@@ -2340,7 +2338,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get stellarRecipientBlocked =>
-      'Olùgbà kò lè gba owó yìí. Ṣàyẹ̀wò àkọọ́lẹ̀ àti ìlà ìgbẹ́kẹ̀lé.';
+      'Apamọwọ yii ko le gba ohun-ini yii sibẹsibẹ. Beere lọwọ olugba lati mu ṣiṣẹ lakọkọ.';
 
   @override
   String get stellarOlder => 'Àwọn ìdúnàádúrà àtijọ́';
@@ -2357,13 +2355,13 @@ class AppLocalizationsYo extends AppLocalizations {
       'Sàmì pé mo ti ṣàyẹ̀wò kí o sì dá àyẹ̀wò aládàáṣiṣẹ́ dúró';
 
   @override
-  String get stellarUnresolved => 'Àbájáde kò tíì dájú';
+  String get stellarUnresolved => 'Ipo n duro';
 
   @override
   String get stellarActivated => 'Mímú àkọọ́lẹ̀ ṣiṣẹ́';
 
   @override
-  String get stellarSequence => 'Nọ́mbà ìtẹ̀lé';
+  String get stellarSequence => 'Nọmba iṣowo';
 
   @override
   String get stellarRetryScan =>
@@ -2387,7 +2385,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get stellarSuperseded => 'Ìdúnàádúrà mìíràn ti rọ́pò rẹ̀';
 
   @override
-  String get stellarTrustline => 'Àyípadà ìlà ìgbẹ́kẹ̀lé';
+  String get stellarTrustline => 'Eto token';
 
   @override
   String get stellarOperation => 'Ìṣe';

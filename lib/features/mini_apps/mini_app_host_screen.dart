@@ -3518,6 +3518,33 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       };
     }
 
+    if (steps.length == 1 &&
+        (steps.first.isStellarTransfer ||
+            steps.first.isDirectStellarTransfer)) {
+      final step = steps.first;
+      final evmWallet =
+          await _walletService.getCurrentWalletAddress() ??
+          _bridgeContext['walletAddress']?.toString() ??
+          '';
+      if (!mounted) {
+        return const <String, dynamic>{
+          'ok': false,
+          'error': 'Mini-app was closed before the Stellar transfer started.',
+        };
+      }
+      return StellarMiniAppBridge.executeTransfer(
+        context: context,
+        evmWallet: evmWallet,
+        request: <String, dynamic>{
+          'toAddress': step.stellarTo,
+          'amountBaseUnits': step.stellarAmount.toString(),
+          'tokenContract': step.stellarAsset,
+          'memo': step.stellarMemo ?? '',
+          'networkKey': 'stellar:mainnet',
+        },
+      );
+    }
+
     final fromSymbol = payload['fromAssetSymbol']?.toString() ?? '';
     final toSymbol = payload['toAssetSymbol']?.toString() ?? 'USDC';
     final fromAmount = payload['fromAmountDisplay']?.toString() ?? '';

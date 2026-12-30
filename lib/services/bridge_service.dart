@@ -72,6 +72,14 @@ class BridgeStepTx {
       stellarMemo!.isNotEmpty &&
       stellarAmount != null &&
       stellarAmount! > BigInt.zero;
+
+  /// Direct Stellar transfer (e.g. Centiiv settlement) where a memo may be
+  /// optional, unlike NEAR Intents bridge deposits which require a memo.
+  bool get isDirectStellarTransfer =>
+      stellarTo != null &&
+      stellarTo!.isNotEmpty &&
+      stellarAmount != null &&
+      stellarAmount! > BigInt.zero;
 }
 
 /// Blockhash + resolved lookup tables needed to compile a Solana-origin step.
@@ -1111,7 +1119,11 @@ class BridgeService {
           final to = data['to']?.toString().trim() ?? '';
           final memo = data['memo']?.toString().trim() ?? '';
           final amount = _parseBigInt(data['amount']);
-          if (to.isEmpty || memo.isEmpty || amount == null || amount <= BigInt.zero) {
+          final requiresMemo = stepId == 'near_intents_deposit';
+          if (to.isEmpty ||
+              (requiresMemo && memo.isEmpty) ||
+              amount == null ||
+              amount <= BigInt.zero) {
             continue;
           }
           parsed.add(

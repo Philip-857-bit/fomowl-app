@@ -2126,25 +2126,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transactionEstimatedTotal => '预估总计';
 
   @override
-  String get stellarNoMemo => '此地址无需填写备注。';
+  String get stellarNoMemo => '仅向此地址发送 Stellar (XLM) 或 Stellar USDC，无需填写 Memo。';
 
   @override
-  String get stellarCheck => '查看充值要求';
+  String get stellarCheck => '刷新状态';
 
   @override
-  String get stellarFirst => '首次充值必须使用 XLM。请使用支持创建 Stellar 账户的发送服务。';
+  String get stellarFirst => '请先发送至少 1 XLM 以激活此 Stellar 钱包。';
 
   @override
-  String get stellarMinimum => '首次最低充值额';
+  String get stellarMinimum => '最低激活金额';
 
   @override
-  String get stellarUnknown => '无法获取账户状态，请在充值前确认。';
+  String get stellarUnknown => '无法检查钱包状态，请点击刷新后重试。';
 
   @override
-  String get stellarReady => '此账户可以通过 Stellar 接收 USDC。';
+  String get stellarReady => '已准备好在 Stellar 上接收 USDC。';
 
   @override
-  String get stellarBlocked => 'USDC 充值可能失败或无法到账。发送前请确认。';
+  String get stellarBlocked => '请先启用 USDC，然后再向此地址接收 USDC。';
 
   @override
   String get stellarTestnet => '测试网';
@@ -2156,10 +2156,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stellarShare => '分享';
 
   @override
-  String get stellarReserve => '所需储备金';
+  String get stellarReserve => '最低余额';
 
   @override
-  String get stellarSpendable => '可发送余额';
+  String get stellarSpendable => '可用余额';
 
   @override
   String get stellarMemo => '备注';
@@ -2171,46 +2171,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stellarFee => '网络费用';
 
   @override
-  String get stellarSetup => '查看 USDC 设置';
+  String get stellarSetup => '启用 USDC';
 
   @override
-  String get stellarIssuer => '发行方';
+  String get stellarIssuer => '代币发行方';
 
   @override
-  String get stellarLimit => '信任线限额';
+  String get stellarLimit => '余额上限';
 
   @override
-  String get stellarShortfall => '还需的 XLM';
+  String get stellarShortfall => '需要更多 XLM';
 
   @override
-  String get stellarPending => '等待发行方授权。';
+  String get stellarPending => '等待 USDC 批准。';
 
   @override
-  String get stellarFull => 'USDC 信任线已达到限额。';
+  String get stellarFull => '已达到 USDC 余额上限。';
 
   @override
-  String get stellarSetupInfo => '信任线允许此账户持有 USDC。信任线开启期间，储备金将保留在账户中。';
+  String get stellarSetupInfo =>
+      '启用 USDC 以在 Stellar 上持有和接收它。启用期间钱包中会保留少量 XLM 最低余额。';
 
   @override
   String get stellarEnable => '启用 USDC';
 
   @override
-  String get stellarDelay => '费用估算不可用或已过期，确认可能需要更长时间。';
+  String get stellarDelay => '网络费用信息可能已过期，确认可能需要更长时间。';
 
   @override
-  String get stellarHigh => '我接受较高的网络费用。';
+  String get stellarHigh => '我了解当前网络费用高于平时。';
 
   @override
-  String get stellarDuplicate => '类似交易仍可能完成，请先检查历史记录。';
+  String get stellarDuplicate => '有一笔相似的转账仍在处理中，请先查看历史记录再重新发送。';
 
   @override
   String get stellarChanged => '详情已更改，请重新核对。';
 
   @override
-  String get stellarSubmitted => '已保存待提交，等待确认。';
+  String get stellarSubmitted => '转账已发送，等待确认。';
 
   @override
-  String get stellarCheckHistory => '请先检查交易历史再重试。';
+  String get stellarCheckHistory => '重试前请先查看历史记录。';
 
   @override
   String get stellarWithout => '无备注';
@@ -2219,13 +2220,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stellarPublic => '备注是公开的。切勿输入密码或助记词。';
 
   @override
-  String get stellarMuxed => 'M 地址已包含路由信息，请移除备注后继续。';
+  String get stellarMuxed => '此地址已包含 Memo，请清空 Memo 字段以继续。';
 
   @override
-  String get stellarAcknowledge => '我已确认收款方接受无备注付款。';
+  String get stellarAcknowledge => '我已确认收款方不需要 Memo。';
 
   @override
-  String get stellarActivation => '此付款将创建 Stellar 账户。最低余额将锁定在收款方账户中。';
+  String get stellarActivation =>
+      '此操作将激活一个新的 Stellar 钱包，少量 XLM 最低余额会保留在收款方钱包中。';
 
   @override
   String get stellarInvalid => '请检查地址、金额和备注。';
@@ -2234,7 +2236,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stellarMissingMemo => '收款方要求填写备注。';
 
   @override
-  String get stellarRecipientBlocked => '收款方无法接收此付款。请检查账户和信任线。';
+  String get stellarRecipientBlocked => '此钱包尚无法接收该资产，请让收款方先启用它。';
 
   @override
   String get stellarOlder => '更早的交易';
@@ -2249,13 +2251,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stellarReview => '标记为已查看并停止自动检查';
 
   @override
-  String get stellarUnresolved => '结果未确定';
+  String get stellarUnresolved => '状态待定';
 
   @override
   String get stellarActivated => '账户激活';
 
   @override
-  String get stellarSequence => '序列号';
+  String get stellarSequence => '交易编号';
 
   @override
   String get stellarRetryScan => '部分 Stellar 账户暂时无法检查，稍后将重试。';
@@ -2276,7 +2278,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stellarSuperseded => '已被其他交易替代';
 
   @override
-  String get stellarTrustline => '信任线变更';
+  String get stellarTrustline => '代币设置';
 
   @override
   String get stellarOperation => '操作';
