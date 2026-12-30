@@ -181,6 +181,10 @@ class StellarAdmissionService {
     final service = runtime ?? RuntimeConfigService.instance;
     final snapshot = service.stellarPolicy;
     if (snapshot == null) return false;
+    if (!snapshot.policy.transfersEnabled ||
+        snapshot.policy.maintenanceMode != 'off') {
+      return false;
+    }
     return StellarRolloutPolicy.mayProbe(
       snapshot.policy,
       network,

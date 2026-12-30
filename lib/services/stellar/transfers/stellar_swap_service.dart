@@ -127,7 +127,7 @@ class StellarSwapService {
 
   /// Executes a same-chain Stellar swap via either Soroswap XDR (inspect ->
   /// confirm -> sign -> `/swap/stellar/execute`) or Horizon `PathPaymentStrictSend`.
-  Future<String?> executeSameChainSwap({
+  Future<StellarSubmitResult?> executeSameChainSwap({
     required BuildContext context,
     required ReceiveTarget target,
     required StellarSwapQuote quote,
@@ -192,7 +192,14 @@ class StellarSwapService {
         authContext: context,
         title: 'Review Stellar Swap',
       );
-      return result['hash']?.toString();
+      final hash = result['hash']?.toString() ?? '';
+      final statusName = result['status']?.toString();
+      return StellarSubmitResult(
+        hash: hash,
+        status: statusName == StellarSubmitStatus.pendingUnknown.name
+            ? StellarSubmitStatus.pendingUnknown
+            : StellarSubmitStatus.submitted,
+      );
     }
 
     final pp = quote.pathPayment;
@@ -293,7 +300,7 @@ class StellarSwapService {
       network: target.network,
       provider: 'horizon',
     );
-    return result.hash;
+    return result;
   }
 
   Future<String?> executeStellarBridgeDeposit({

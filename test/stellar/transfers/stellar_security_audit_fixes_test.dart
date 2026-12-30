@@ -121,6 +121,43 @@ void main() {
       ),
       isFalse,
     );
+
+    runtime.setStellarPolicyForTesting(
+      checkedAt: now,
+      policy: const RuntimePolicySnapshot(
+        stellarEnabled: true,
+        stellarEmergencyShutdown: false,
+        transfersEnabled: false,
+      ),
+    );
+    expect(
+      StellarAdmissionService.canSignExternal(
+        StellarNetwork.pubnet,
+        runtime: runtime,
+        now: now,
+        nonProduction: false,
+      ),
+      isFalse,
+    );
+
+    runtime.setStellarPolicyForTesting(
+      checkedAt: now,
+      policy: const RuntimePolicySnapshot(
+        stellarEnabled: true,
+        stellarEmergencyShutdown: false,
+        transfersEnabled: true,
+        maintenanceMode: 'read_only',
+      ),
+    );
+    expect(
+      StellarAdmissionService.canSignExternal(
+        StellarNetwork.pubnet,
+        runtime: runtime,
+        now: now,
+        nonProduction: false,
+      ),
+      isFalse,
+    );
   });
 
   test('F-07: trustlineOnly accepts only single positive ChangeTrust for buyAsset', () {

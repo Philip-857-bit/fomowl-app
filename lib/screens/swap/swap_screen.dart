@@ -24,6 +24,7 @@ import '../../services/solana_limit_service.dart';
 import '../../services/solana_swap_execution_service.dart';
 import '../../services/tron_swap_execution_service.dart';
 import '../../services/stellar/transfers/stellar_swap_service.dart';
+import '../../services/stellar/transfers/stellar_xdr_signing_service.dart';
 import '../../services/wallet_service.dart';
 import '../../models/chain.dart';
 import '../../services/blockchain_service.dart';
@@ -3365,7 +3366,7 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     }
     setState(() => _isSwapping = true);
     try {
-      final hash = await _stellarSwapService.executeSameChainSwap(
+      final result = await _stellarSwapService.executeSameChainSwap(
         context: context,
         target: ctx.target,
         quote: quote,
@@ -3377,8 +3378,15 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
         confirmPathPayment: (summary) =>
             _confirmStellarReviewText('Review Stellar SDEX Swap', summary),
       );
-      if (!mounted || hash == null) return;
+      if (!mounted || result == null) return;
+      final hash = result.hash;
       final short = hash.length > 10 ? '${hash.substring(0, 10)}...' : hash;
+      if (result.status == StellarSubmitStatus.pendingUnknown) {
+        ToastUtils.showInfo(
+          'Stellar swap status is pending ($short). Check Activity before retrying.',
+        );
+        return;
+      }
       ToastUtils.showSuccess('Stellar swap submitted ($short)');
       setState(() => _fromController.clear());
       _getQuote();

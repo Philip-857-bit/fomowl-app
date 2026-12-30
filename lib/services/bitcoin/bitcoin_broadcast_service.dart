@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../src/rust/api/bitcoin_account.dart';
 import '../../src/rust/api/bitcoin_single_key.dart';
 import '../../src/rust/api/bitcoin_transaction.dart';
 import 'bitcoin_network_service.dart';
@@ -53,7 +54,34 @@ class BitcoinBroadcastService {
       }
       signed.checkAuthorization();
       if (!isCurrent()) throw StateError('Bitcoin wallet context changed');
+      final singleKeyInputs = [
+        for (final utxo in transfer.singleKeyPlan!.selectedUtxos)
+          BitcoinUtxoDto(
+            txid: utxo.txid,
+            vout: utxo.vout,
+            valueSat: utxo.valueSat,
+            scriptPubkeyHex: utxo.scriptPubkeyHex,
+            keychain: BitcoinKeychainDto.external_,
+            addressIndex: 0,
+          ),
+      ];
+      final reservation = await signed.submissionJournal.reserveAttempt(
+        transfer.walletIdentity,
+        transfer.network,
+        transaction.txid,
+        singleKeyInputs,
+      );
+      if (reservation == null) {
+        return BitcoinBroadcastOutcome(
+          transaction.txid,
+          BitcoinSubmissionStatus.unknown,
+        );
+      }
+      var submissionStarted = false;
       try {
+        signed.checkAuthorization();
+        if (!isCurrent()) throw StateError('Bitcoin wallet context changed');
+        submissionStarted = true;
         final txid = await network.broadcast(
           transfer.walletIdentity,
           transfer.network,
@@ -67,7 +95,16 @@ class BitcoinBroadcastService {
           BitcoinSubmissionStatus.accepted,
         );
       } catch (error) {
-        if (error is BitcoinPreProviderRejection) rethrow;
+        if (!submissionStarted || error is BitcoinPreProviderRejection) {
+          await signed.submissionJournal.releaseRejected(
+            reservation: reservation,
+            identity: transfer.walletIdentity,
+            network: transfer.network,
+            txid: transaction.txid,
+            expectedInputs: singleKeyInputs,
+          );
+          rethrow;
+        }
         if (error is BitcoinNetworkException ||
             error is FormatException ||
             error is TimeoutException) {
@@ -77,6 +114,8 @@ class BitcoinBroadcastService {
           );
         }
         rethrow;
+      } finally {
+        signed.submissionJournal.retainPending(reservation);
       }
     }
     final verified = await verifyBitcoinTransfer(

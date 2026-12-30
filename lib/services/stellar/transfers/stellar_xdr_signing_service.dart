@@ -381,10 +381,10 @@ class StellarXdrSigningService {
     required StellarNetwork network,
     required String provider,
   }) async {
+    final token = await WalletBackendAuthService().ensureWalletSession(
+      walletIdentity,
+    );
     try {
-      final token = await WalletBackendAuthService().ensureWalletSession(
-        walletIdentity,
-      );
       final response = await HttpClientService().client
           .post(
             AppEnvironment.swap('/stellar/execute'),
