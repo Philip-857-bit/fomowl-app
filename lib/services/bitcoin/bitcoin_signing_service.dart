@@ -1,3 +1,4 @@
+import '../../src/rust/api/bitcoin_single_key.dart';
 import '../../src/rust/api/bitcoin_transaction.dart';
 import 'dart:convert';
 import '../../models/bitcoin_replacement_observation.dart';
@@ -56,6 +57,14 @@ class BitcoinSigningService {
 
     try {
       check();
+      if (transfer.isSingleKey) {
+        return await _signSingleKey(
+          transfer,
+          authenticate: authenticate,
+          isCurrent: isCurrent,
+          store: store,
+        );
+      }
       final expected = NativeBitcoinCrypto.metadata(transfer.plan.account);
       if (expected.network != transfer.network ||
           expected.purpose != transfer.purpose) {
@@ -157,5 +166,68 @@ class BitcoinSigningService {
     } finally {
       identities.remove(identity);
     }
+  }
+
+  Future<BitcoinSignedTransfer> _signSingleKey(
+    BitcoinPreparedTransfer transfer, {
+    required Future<bool> Function() authenticate,
+    required bool Function() isCurrent,
+    required BitcoinAccountStore store,
+  }) async {
+    void check() {
+      if (!isCurrent()) throw StateError('Bitcoin wallet context changed');
+    }
+
+    final singlePlan = transfer.singleKeyPlan!;
+    final journal = BitcoinSubmissionJournal(store);
+    final reserved = await journal.reserved(
+      transfer.walletIdentity.toLowerCase(),
+      transfer.network,
+    );
+    if (singlePlan.selectedUtxos.any(
+      (input) => reserved.contains('${input.txid}:${input.vout}'),
+    )) {
+      throw StateError('Bitcoin inputs already have a pending submission');
+    }
+    check();
+    if (!await authenticate()) {
+      throw StateError('Bitcoin authentication was cancelled');
+    }
+    check();
+    final generation = BitcoinWalletVaultService.beginOperation();
+    final signed = await store.withSingleKeyRecord(
+      transfer.walletIdentity,
+      transfer.network,
+      (record) async {
+        check();
+        final signer = await openBitcoinSingleKeyVault(
+          account: singlePlan.account,
+          encryptedVault: record.encryptedVault,
+          wrappingKey: record.wrappingKey,
+        );
+        try {
+          check();
+          return await signer.signTransaction(plan: singlePlan);
+        } finally {
+          await signer.close();
+          signer.dispose();
+        }
+      },
+    );
+    check();
+    BitcoinWalletVaultService.checkOperation(generation);
+    final verified = await verifyBitcoinSingleKeyTransfer(
+      plan: singlePlan,
+      rawTransactionHex: signed.rawTransactionHex,
+    );
+    if (signed.txid != verified.txid ||
+        signed.wtxid != verified.wtxid ||
+        signed.feeSat != verified.feeSat ||
+        signed.vbytes != verified.vbytes) {
+      throw StateError('Bitcoin signed transaction verification failed');
+    }
+    check();
+    BitcoinWalletVaultService.checkOperation(generation);
+    return BitcoinSignedTransfer._(transfer, verified, generation, journal);
   }
 }

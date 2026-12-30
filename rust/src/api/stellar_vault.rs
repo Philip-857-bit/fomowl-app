@@ -31,6 +31,25 @@ pub fn seal_stellar_seed_account(
         encrypted_vault,
     })
 }
+
+/// Validates and seals an imported Stellar `S...` secret seed into a v1 vault.
+pub fn seal_stellar_secret_seed(
+    secret_seed: String,
+    wrapping_key: Vec<u8>,
+) -> Result<SealedStellarAccountDto, String> {
+    let secret_seed = Zeroizing::new(secret_seed);
+    let wrapping_key = Zeroizing::new(wrapping_key);
+    let (id, encrypted_vault) = stellar_vault::seal_stellar_secret_seed(
+        secret_seed.trim(),
+        key(&wrapping_key)?,
+        &rand::random(),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(SealedStellarAccountDto {
+        address: encode_stellar_account_id(&id),
+        encrypted_vault,
+    })
+}
 pub fn open_stellar_vault(
     address: String,
     encrypted_vault: String,

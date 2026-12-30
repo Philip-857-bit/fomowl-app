@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../constants/app_colors.dart';
 import '../../models/chain.dart';
+import '../../models/stellar/network.dart';
 import '../../widgets/mobile_scaffold.dart';
 import '../../services/wallet_service.dart';
 import '../../services/storage_service.dart';
@@ -98,29 +100,59 @@ class _ImportPrivateKeyScreenState extends State<ImportPrivateKeyScreen> {
 
     try {
       // Import wallet using the selected chain family
+      late final Map<String, String> imported;
       switch (_selectedChain) {
-        case ChainFamily.bitcoin || ChainFamily.stellar:
-          throw UnsupportedError('This network is unavailable for this operation.');
+        case ChainFamily.bitcoin:
+          imported = await _walletService.importWalletFromBitcoinKey(
+            privateKey,
+            walletName: walletName,
+          );
+        case ChainFamily.stellar:
+          imported = await _walletService.importWalletFromStellarKey(
+            privateKey,
+            walletName: walletName,
+          );
         case ChainFamily.solana:
-          await _walletService.importWalletFromSolanaKey(
+          imported = await _walletService.importWalletFromSolanaKey(
             privateKey,
             walletName: walletName,
           );
         case ChainFamily.tron:
-          await _walletService.importWalletFromTronKey(
+          imported = await _walletService.importWalletFromTronKey(
             privateKey,
             walletName: walletName,
           );
         case ChainFamily.evm:
-          await _walletService.importWalletFromPrivateKey(
+          imported = await _walletService.importWalletFromPrivateKey(
             privateKey,
             walletName: walletName,
           );
       }
 
-      // Refresh blockchain service to clear any cached data from previous wallet
+      // Refresh blockchain service to switch view cleanly to the imported wallet.
       if (mounted) {
-        Provider.of<BlockchainService>(context, listen: false).refresh();
+        final blockchain = Provider.of<BlockchainService>(
+          context,
+          listen: false,
+        );
+        final importedAddress = imported['address'] ?? '';
+        final importedNetworkKey = imported['networkKey'];
+        if (_selectedChain == ChainFamily.stellar) {
+          blockchain.setActiveWalletContext(
+            address: importedAddress,
+            supportedFamilies: const {},
+          );
+          blockchain.setActiveStellarViewNetwork(StellarNetwork.pubnet);
+        } else if (_selectedChain == ChainFamily.bitcoin) {
+          blockchain.setActiveWalletContext(
+            address: importedAddress,
+            supportedFamilies: const {ChainFamily.bitcoin},
+          );
+          if (importedNetworkKey != null) {
+            blockchain.setActiveNetworkKey(importedNetworkKey);
+          }
+        }
+        blockchain.refresh();
       }
 
       if (mounted) {
@@ -248,9 +280,28 @@ class _ImportPrivateKeyScreenState extends State<ImportPrivateKeyScreen> {
                       assetPath: 'assets/images/tokens/eth.png',
                     ),
                     const SizedBox(width: 10),
-                    _chainChip('Solana', ChainFamily.solana),
+                    _chainChip(
+                      'Bitcoin',
+                      ChainFamily.bitcoin,
+                      assetPath: 'assets/images/tokens/btc.png',
+                    ),
                     const SizedBox(width: 10),
+                    _chainChip('Solana', ChainFamily.solana),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                Row(
+                  children: [
                     _chainChip('Tron', ChainFamily.tron),
+                    const SizedBox(width: 10),
+                    _chainChip(
+                      'Stellar',
+                      ChainFamily.stellar,
+                      assetPath: 'assets/images/chains/stellar.svg',
+                    ),
+                    const Spacer(),
                   ],
                 ),
 
@@ -329,7 +380,13 @@ class _ImportPrivateKeyScreenState extends State<ImportPrivateKeyScreen> {
                             borderSide: BorderSide.none,
                           ),
                           contentPadding: const EdgeInsets.all(20),
-                          hintText: l.enterPrivateKeyHint,
+                          hintText: switch (_selectedChain) {
+                            ChainFamily.stellar =>
+                              'S... (56-character Stellar secret key)',
+                            ChainFamily.bitcoin =>
+                              'WIF (K.../L...) or HD key (xprv.../zprv...)',
+                            _ => l.enterPrivateKeyHint,
+                          },
                           hintStyle: GoogleFonts.outfit(
                             fontSize: 16,
                             color: Colors.white.withValues(alpha: 0.3),
@@ -472,6 +529,14 @@ class _ChainLogo extends StatelessWidget {
 
     final localPath = assetPath;
     if (localPath != null && localPath.isNotEmpty) {
+      if (localPath.toLowerCase().endsWith('.svg')) {
+        return SvgPicture.asset(
+          localPath,
+          width: 24,
+          height: 24,
+          placeholderBuilder: (_) => fallback(),
+        );
+      }
       return Image.asset(
         localPath,
         width: 24,
@@ -480,9 +545,8 @@ class _ChainLogo extends StatelessWidget {
       );
     }
     return switch (family) {
-      ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
-        'This network is unavailable for this operation.',
-      ),
+      ChainFamily.bitcoin => fallback(),
+      ChainFamily.stellar => fallback(),
       ChainFamily.solana => const SizedBox(
         width: 24,
         height: 24,

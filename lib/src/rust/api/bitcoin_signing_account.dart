@@ -30,6 +30,10 @@ abstract class RustBitcoinSigningAccount implements RustOpaqueInterface {
   /// Terminal: closing a signer cannot be undone or reused after authentication changes.
   Future<void> close();
 
+  /// Signs a domain-separated UTF-8 wallet backend auth challenge using the
+  /// account's `External / 0` key. Returns 65-byte recoverable signature hex.
+  Future<String> signAuthChallenge({required String message});
+
   Future<String> signPsbt({required String psbtBase64});
 
   Future<SignedBitcoinTransactionDto> signTransaction({

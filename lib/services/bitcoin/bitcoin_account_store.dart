@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../models/bitcoin_account_state.dart';
 import '../secure_store.dart';
 import 'bitcoin_protected_record.dart';
+import 'bitcoin_single_key_record.dart';
 
 class _WalletQueue {
   Future<void> tail = Future.value();
@@ -387,6 +388,11 @@ class BitcoinAccountStore {
       await _delete(_offrampKey(walletIdentity));
       await _delete(_billKey(walletIdentity));
       await _delete(_bridgeKey(walletIdentity));
+      for (final network in BitcoinProductNetwork.values) {
+        await _delete(
+          ProtectedBitcoinSingleKeyRecord.storageKey(walletIdentity, network),
+        );
+      }
       // An account that never provisioned Bitcoin has no custody to journal.
       if (manifest.slots.isEmpty && !manifest.removed) {
         return;
@@ -398,6 +404,69 @@ class BitcoinAccountStore {
       }
       await _saveManifest(walletIdentity, const _Manifest(true, []));
     }, allowRemoved: true);
+  }
+
+  Future<void> saveSingleKeyRecord(ProtectedBitcoinSingleKeyRecord record) =>
+      _queue(record.walletIdentity).run(() async {
+        if ((await _manifest(record.walletIdentity)).removed) {
+          throw StateError('Bitcoin wallet context was removed');
+        }
+        final key = ProtectedBitcoinSingleKeyRecord.storageKey(
+          record.walletIdentity,
+          record.metadata.network,
+        );
+        await _write(key, record.encode());
+      });
+
+  Future<BitcoinSingleKeyMetadata?> readSingleKeyMetadata(
+    String walletIdentity,
+    BitcoinProductNetwork network,
+  ) => _queue(walletIdentity).run(() async {
+    if ((await _manifest(walletIdentity)).removed) return null;
+    final raw = await _read(
+      ProtectedBitcoinSingleKeyRecord.storageKey(walletIdentity, network),
+    );
+    if (raw == null) return null;
+    final record = ProtectedBitcoinSingleKeyRecord.decode(raw);
+    try {
+      return record.metadata;
+    } finally {
+      record.dispose();
+    }
+  });
+
+  Future<BitcoinSingleKeyMetadata?> findAnySingleKeyMetadata(
+    String walletIdentity,
+  ) async {
+    for (final network in BitcoinProductNetwork.values) {
+      final meta = await readSingleKeyMetadata(walletIdentity, network);
+      if (meta != null) return meta;
+    }
+    return null;
+  }
+
+  Future<T> withSingleKeyRecord<T>(
+    String walletIdentity,
+    BitcoinProductNetwork network,
+    FutureOr<T> Function(ProtectedBitcoinSingleKeyRecord) operation,
+  ) async {
+    final record = await _queue(walletIdentity).run(() async {
+      if ((await _manifest(walletIdentity)).removed) {
+        throw StateError('Bitcoin wallet context was removed');
+      }
+      final raw = await _read(
+        ProtectedBitcoinSingleKeyRecord.storageKey(walletIdentity, network),
+      );
+      if (raw == null) {
+        throw StateError('Bitcoin single-key custody is not provisioned');
+      }
+      return ProtectedBitcoinSingleKeyRecord.decode(raw);
+    });
+    try {
+      return await operation(record);
+    } finally {
+      record.dispose();
+    }
   }
 
   /// StorageService reset subsequently clears platform storage; old queued writes stay revoked.

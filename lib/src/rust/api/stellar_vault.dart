@@ -19,6 +19,15 @@ Future<SealedStellarAccountDto> sealStellarSeedAccount({
   wrappingKey: wrappingKey,
 );
 
+/// Validates and seals an imported Stellar `S...` secret seed into a v1 vault.
+Future<SealedStellarAccountDto> sealStellarSecretSeed({
+  required String secretSeed,
+  required List<int> wrappingKey,
+}) => RustLib.instance.api.crateApiStellarVaultSealStellarSecretSeed(
+  secretSeed: secretSeed,
+  wrappingKey: wrappingKey,
+);
+
 Future<RustStellarSigningAccount> openStellarVault({
   required String address,
   required String encryptedVault,

@@ -41,6 +41,14 @@ impl RustBitcoinSigningAccount {
     pub fn sign_psbt(&self, psbt_base64: String) -> Result<String, String> {
         self.session.sign_psbt(&self.handle, &psbt_base64)
     }
+    /// Signs a domain-separated UTF-8 wallet backend auth challenge using the
+    /// account's `External / 0` key. Returns 65-byte recoverable signature hex.
+    pub fn sign_auth_challenge(&self, message: String) -> Result<String, String> {
+        let (sig, _address) = self
+            .session
+            .sign_auth_challenge(&self.handle, message.as_bytes())?;
+        Ok(hex::encode(sig))
+    }
     /// Terminal: closing a signer cannot be undone or reused after authentication changes.
     pub fn close(&mut self) {
         self.session.lock();

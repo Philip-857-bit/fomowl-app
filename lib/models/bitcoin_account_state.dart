@@ -229,6 +229,16 @@ class BitcoinWalletAccountState {
       }
     }
   }
+  BitcoinWalletAccountState.singleKey({
+    required this.walletIdentity,
+    required this.network,
+  }) : accountIndex = 0,
+       accounts = const {} {
+    if (walletIdentity.isEmpty || walletIdentity.length > 128) {
+      throw const FormatException('Invalid Bitcoin wallet identity');
+    }
+  }
+
   factory BitcoinWalletAccountState.fromJson(Map<String, dynamic> json) {
     if (json['version'] != 1 || json['walletIdentity'] is! String) {
       throw const FormatException('Invalid Bitcoin wallet state');

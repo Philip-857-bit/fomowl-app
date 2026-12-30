@@ -15,6 +15,10 @@ import 'stellar_transaction.dart';
 abstract class RustStellarSigningAccount implements RustOpaqueInterface {
   Future<void> lock();
 
+  /// Signs a domain-separated UTF-8 wallet backend auth challenge.
+  /// Returns the 64-byte Ed25519 signature encoded as lowercase hex.
+  Future<String> signAuthChallenge({required String message});
+
   Future<SignedStellarDto> signInspectedEnvelopeXdr({
     required List<int> envelopeXdr,
     required String expectedHashHex,

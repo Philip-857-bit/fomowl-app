@@ -88,7 +88,9 @@ class BlockchainService extends ChangeNotifier {
 
   // Isolated Stellar view selection — never written to legacy active_network_key.
   StellarNetwork? _activeStellarViewNetwork;
+  bool _activeWalletIsStandaloneStellar = false;
   StellarNetwork? get activeStellarViewNetwork => _activeStellarViewNetwork;
+  bool get activeWalletIsStandaloneStellar => _activeWalletIsStandaloneStellar;
   String get activeViewNetworkKey =>
       _activeStellarViewNetwork?.networkKey ?? activeNetworkKey;
   String get activeViewNetworkDisplaySymbol =>
@@ -267,21 +269,38 @@ class BlockchainService extends ChangeNotifier {
     required Set<ChainFamily> supportedFamilies,
   }) {
     final trimmedAddress = address.trim();
-    final normalizedAddress = trimmedAddress.toLowerCase();
-    final normalizedFamilies = supportedFamilies.isEmpty
+    final isStandaloneStellar =
+        RegExp(r'^G[A-Z2-7]{55}$').hasMatch(trimmedAddress);
+    final normalizedAddress = isStandaloneStellar
+        ? trimmedAddress
+        : trimmedAddress.toLowerCase();
+    final normalizedFamilies = isStandaloneStellar
+        ? <ChainFamily>{}
+        : supportedFamilies.isEmpty
         ? <ChainFamily>{ChainFamily.evm}
         : Set<ChainFamily>.of(supportedFamilies);
     final addressChanged =
-        normalizedAddress != _activeWalletAddress.toLowerCase();
+        normalizedAddress !=
+        (_activeWalletIsStandaloneStellar
+            ? _activeWalletAddress
+            : _activeWalletAddress.toLowerCase());
     final familiesChanged = !_setEquals(
       normalizedFamilies,
       _activeWalletSupportedFamilies,
     );
-    if (!addressChanged && !familiesChanged) {
+    final stellarModeChanged =
+        isStandaloneStellar != _activeWalletIsStandaloneStellar;
+    if (!addressChanged && !familiesChanged && !stellarModeChanged) {
       return;
     }
     _activeWalletAddress = trimmedAddress;
     _activeWalletSupportedFamilies = normalizedFamilies;
+    _activeWalletIsStandaloneStellar = isStandaloneStellar;
+    if (isStandaloneStellar) {
+      _activeStellarViewNetwork ??= StellarNetwork.pubnet;
+    } else if (stellarModeChanged) {
+      _activeStellarViewNetwork = null;
+    }
     if (_pendingBitcoinNetworkKey != null) {
       if (_pendingBitcoinWalletAddress.isNotEmpty &&
           _pendingBitcoinWalletAddress != normalizedAddress) {
@@ -440,6 +459,7 @@ class BlockchainService extends ChangeNotifier {
   /// Order: ETH(1), BNB(56), Base(8453), Solana, Tron, Polygon(137),
   ///        Arbitrum(42161), Optimism(10), then any other enabled EVM chains.
   List<NetworkEntry> get networkEntries {
+    if (_activeWalletIsStandaloneStellar) return const [];
     const priorityChainIds = [1, 56, 8453, 137, 42161, 10];
     final entries = <NetworkEntry>[];
     final selectorFamilies = _selectorFamilies;

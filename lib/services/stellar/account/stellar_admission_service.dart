@@ -55,7 +55,7 @@ class StellarAdmissionService {
 
   bool get _eligible =>
       !_disposed &&
-      _wallet.origin == WalletOrigin.derived &&
+      (_wallet.origin == WalletOrigin.derived || _wallet.isStandaloneStellar) &&
       _wallet.address.trim().isNotEmpty;
 
   bool _visible(StellarNetwork network) =>
@@ -76,9 +76,10 @@ class StellarAdmissionService {
 
     if (!displayAllowed()) return null;
     final record = await _public.read(_wallet.address, network);
-    return displayAllowed() && record?.index == _wallet.derivationIndex
-        ? record
-        : null;
+    final expectedIndex = _wallet.isStandaloneStellar
+        ? 0
+        : _wallet.derivationIndex;
+    return displayAllowed() && record?.index == expectedIndex ? record : null;
   }
 
   bool mayProbe(StellarNetwork network) {

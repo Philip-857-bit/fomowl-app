@@ -37,6 +37,7 @@ import '../models/evm_outbound_transaction.dart';
 import 'evm_outbound_store.dart';
 import 'evm_replacement_service.dart';
 import 'wallet_vault_service.dart';
+import 'wallet_standalone_import_service.dart';
 import '../src/rust/api/wallet_vault.dart' as rust_vault;
 
 part 'discovery/seed_account_scan.dart';
@@ -463,6 +464,41 @@ class WalletService {
     }
   }
 
+  Future<Map<String, String>> importWalletFromStellarKey(
+    String secretSeed, {
+    String? walletName,
+  }) => WalletStandaloneImportService(
+    storage: _storage,
+  ).importStellarSecretSeed(secretSeed, walletName: walletName);
+
+  Future<Map<String, String>> importWalletFromBitcoinKey(
+    String secretInput, {
+    String? walletName,
+  }) => WalletStandaloneImportService(
+    storage: _storage,
+  ).importBitcoinKey(secretInput, walletName: walletName);
+
+  /// Signs a wallet backend authentication challenge for EVM (`0x...`),
+  /// Stellar (`G...`), or Bitcoin (`bc1...`/`tb1...`).
+  Future<String> signBackendAuthChallenge(
+    String walletAddress,
+    String message,
+  ) async {
+    final trimmed = walletAddress.trim();
+    if (WalletAccount.isStellarAccountAddress(trimmed)) {
+      return WalletStandaloneImportService(
+        storage: _storage,
+      ).signStellarAuthChallenge(trimmed, message);
+    }
+    if (WalletAccount.isBitcoinAccountAddress(trimmed)) {
+      return WalletStandaloneImportService(
+        storage: _storage,
+      ).signBitcoinAuthChallenge(trimmed, message);
+    }
+    final sig = await signMessageForAddress(trimmed, message);
+    return sig.startsWith('0x') ? sig : '0x$sig';
+  }
+
   /// Get current wallet address
   Future<String?> getCurrentWalletAddress() async {
     return await _storage.getWalletAddress();
@@ -500,6 +536,19 @@ class WalletService {
     WalletAccount account,
     ChainFamily family,
   ) async {
+    if (family == ChainFamily.stellar) {
+      return WalletStandaloneImportService(
+        storage: _storage,
+      ).exportStellarSecret(
+        account.address,
+        account.isStandaloneStellar ? 0 : (account.derivationIndex ?? 0),
+      );
+    }
+    if (family == ChainFamily.bitcoin && account.supportsFamily(family)) {
+      return WalletStandaloneImportService(
+        storage: _storage,
+      ).exportBitcoinSecret(account);
+    }
     final familyAddress = account.getWalletAddressForFamily(family)?.trim();
     if (familyAddress == null || familyAddress.isEmpty) {
       throw Exception('This account does not support ${family.wireValue}.');

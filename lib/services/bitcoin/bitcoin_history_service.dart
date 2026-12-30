@@ -59,27 +59,39 @@ class BitcoinHistoryService {
         snapshot.discovery.state.network != productNetwork) {
       throw StateError('Bitcoin history account mismatch');
     }
-    final addresses = snapshot.discovery.ownership.values.toList()
-      ..sort((a, b) {
-        final leftUsed = snapshot.discovery.activity[a.address]?.used ?? false;
-        final rightUsed = snapshot.discovery.activity[b.address]?.used ?? false;
-        if (leftUsed != rightUsed) return leftUsed ? -1 : 1;
-        final index = b.addressIndex.compareTo(a.addressIndex);
-        if (index != 0) return index;
-        final purpose = a.account.purpose.number.compareTo(
-          b.account.purpose.number,
-        );
-        if (purpose != 0) return purpose;
-        final keychain = a.keychain.index.compareTo(b.keychain.index);
-        return keychain != 0 ? keychain : a.address.compareTo(b.address);
-      });
-    final queried = addresses
-        .take(maximumQueriedAddresses)
-        .map((value) => value.address)
-        .toList();
-    final owned = snapshot.discovery.ownership.keys.toSet();
+    final single = snapshot.discovery.singleKeyAccount;
+    late final List<String> queried;
+    late final Set<String> owned;
+    late bool partial;
+    if (single != null) {
+      queried = [single.address];
+      owned = {single.address};
+      partial = false;
+    } else {
+      final addresses = snapshot.discovery.ownership.values.toList()
+        ..sort((a, b) {
+          final leftUsed =
+              snapshot.discovery.activity[a.address]?.used ?? false;
+          final rightUsed =
+              snapshot.discovery.activity[b.address]?.used ?? false;
+          if (leftUsed != rightUsed) return leftUsed ? -1 : 1;
+          final index = b.addressIndex.compareTo(a.addressIndex);
+          if (index != 0) return index;
+          final purpose = a.account.purpose.number.compareTo(
+            b.account.purpose.number,
+          );
+          if (purpose != 0) return purpose;
+          final keychain = a.keychain.index.compareTo(b.keychain.index);
+          return keychain != 0 ? keychain : a.address.compareTo(b.address);
+        });
+      queried = addresses
+          .take(maximumQueriedAddresses)
+          .map((value) => value.address)
+          .toList();
+      owned = snapshot.discovery.ownership.keys.toSet();
+      partial = addresses.length > queried.length;
+    }
     final transactions = <String, BitcoinHistoryTransaction>{};
-    var partial = addresses.length > queried.length;
     final localFuture = local
         .fetchWalletHistory(walletAddress: identity, limit: limit)
         .then<WalletHistoryResponse?>(

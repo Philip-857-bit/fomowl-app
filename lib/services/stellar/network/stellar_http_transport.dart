@@ -43,12 +43,21 @@ class StellarHttpTransport {
     DateTime Function()? clock,
     StellarRequestBudget? budget,
     this.timeout = const Duration(seconds: 15),
-  }) : _identity = identity.trim().toLowerCase(),
+  }) : _identity = _canonicalIdentity(identity),
        _client = client ?? HttpClientService().client,
        _auth = auth ?? WalletBackendAuthService(),
        _clock = clock ?? DateTime.now,
        _budget = budget ?? StellarRequestBudget() {
-    requireWire(RegExp(r'^0x[0-9a-f]{40}$').hasMatch(_identity));
+    requireWire(
+      RegExp(r'^0x[0-9a-f]{40}$').hasMatch(_identity) ||
+          RegExp(r'^G[A-Z2-7]{55}$').hasMatch(_identity),
+    );
+  }
+
+  static String _canonicalIdentity(String raw) {
+    final trimmed = raw.trim();
+    if (RegExp(r'^G[A-Z2-7]{55}$').hasMatch(trimmed)) return trimmed;
+    return trimmed.toLowerCase();
   }
 
   String get walletIdentity => _identity;

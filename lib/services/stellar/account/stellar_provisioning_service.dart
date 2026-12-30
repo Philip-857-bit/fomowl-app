@@ -37,7 +37,11 @@ class StellarProvisioningService {
     final wallet = (await storage.getWalletAccounts())
         .where((w) => w.address.toLowerCase() == address.toLowerCase())
         .firstOrNull;
-    if (wallet == null || wallet.origin != WalletOrigin.derived) return;
+    if (wallet == null ||
+        (wallet.origin != WalletOrigin.derived &&
+            !wallet.isStandaloneStellar)) {
+      return;
+    }
     final admission = StellarAdmissionService(
       RuntimeConfigService.instance,
       wallet,
@@ -93,14 +97,15 @@ class StellarProvisioningService {
     StellarNetwork network, {
     required bool Function() admitted,
   }) {
-    if (wallet.origin != WalletOrigin.derived ||
+    final isStandalone = wallet.isStandaloneStellar;
+    if ((wallet.origin != WalletOrigin.derived && !isStandalone) ||
         WalletVaultService.isLocked ||
         !admitted()) {
       return Future.value(ProvisionResult.unavailable);
     }
     final store = storage.stellarAccounts;
     final address = wallet.address;
-    final index = wallet.derivationIndex ?? 0;
+    final index = isStandalone ? 0 : (wallet.derivationIndex ?? 0);
     final generation = WalletVaultService.generation;
     final token = store.capture(address);
     final key = (token, generation, index, network);
@@ -115,6 +120,39 @@ class StellarProvisioningService {
 
     return _pending.putIfAbsent(key, () async {
       try {
+        if (isStandalone) {
+          final record = await store.read(address, index, generation: token);
+          if (record == null) throw StateError('Missing vault');
+          try {
+            check();
+            if (record.gAddress != address) {
+              throw StateError('Stored address mismatch');
+            }
+            await _crypto.verifyVault(
+              address,
+              record.encryptedVault,
+              record.wrappingKey,
+            );
+            check();
+            await store.publicStore.admit(
+              address,
+              generation: token,
+              index: index,
+              gAddress: address,
+              stillValid: current,
+              admission: (
+                network: network,
+                admittedAt: DateTime.now().toUtc(),
+                policyStage: 'enabled',
+              ),
+            );
+            check();
+          } finally {
+            record.wipe();
+          }
+          _retry(address, network, false);
+          return ProvisionResult.ready;
+        }
         final phrase = await storage.getMnemonicForSeedWallet(address);
         check();
         if (phrase == null || phrase.isEmpty) {

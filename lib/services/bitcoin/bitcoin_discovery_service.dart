@@ -39,8 +39,8 @@ class BitcoinDiscoveryService {
     BitcoinWalletAccountState initial, {
     bool Function()? isCurrent,
   }) async {
-    if (initial.accounts.length != 2) {
-      throw StateError('Bitcoin custody is not fully provisioned');
+    if (initial.accounts.isEmpty) {
+      throw StateError('Bitcoin custody is not provisioned');
     }
     final current = isCurrent ?? () => true;
     final ownership = <String, BitcoinDerivedAddress>{};
@@ -48,9 +48,10 @@ class BitcoinDiscoveryService {
     final outpoints = <String>{};
     final states = <BitcoinPurpose, BitcoinPurposeAccountState>{};
     final scannedAt = now().toUtc();
-    for (final purpose in BitcoinPurpose.values) {
+    for (final entry in initial.accounts.entries) {
+      final purpose = entry.key;
       _checkCurrent(current);
-      final state = initial.accounts[purpose]!;
+      final state = entry.value;
       final external = await _scanLane(
         initial.walletIdentity,
         state,

@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../models/bitcoin_account_state.dart';
+import '../../models/bitcoin_discovery.dart';
 import '../../models/bitcoin_wallet_balance.dart';
 import '../../models/chain.dart';
 import '../storage_service.dart';
@@ -123,17 +124,48 @@ class BitcoinWalletService implements BitcoinWalletApi {
     if (wallet == null || !wallet.supportsFamily(ChainFamily.bitcoin)) {
       throw StateError('Bitcoin requires a provisioned seed wallet');
     }
+    if (wallet.isStandaloneBitcoin) {
+      final single = await storage.bitcoinAccounts.readSingleKeyMetadata(
+        identity,
+        network,
+      );
+      if (single != null) {
+        final rows = await this.network.fetchAccountState(identity, network, [
+          single.address,
+        ]);
+        if (rows.length != 1 || rows.single.address != single.address) {
+          throw const FormatException(
+            'Bitcoin single-key state response mismatch',
+          );
+        }
+        return BitcoinWalletSnapshot(
+          BitcoinDiscoverySnapshot(
+            state: BitcoinWalletAccountState.singleKey(
+              walletIdentity: identity.toLowerCase(),
+              network: network,
+            ),
+            ownership: const {},
+            activity: {single.address: rows.single},
+            scannedAt: DateTime.now().toUtc(),
+            singleKeyAccount: single,
+          ),
+        );
+      }
+    }
     final index = wallet.derivationIndex ?? 0;
+    final stored = await storage.bitcoinAccounts.readWalletState(
+      identity,
+      network,
+      index,
+    );
     final state =
-        await storage.bitcoinAccounts.readWalletState(
-          identity,
-          network,
-          index,
-        ) ??
-        await BitcoinProvisioningService(
-          storage: storage,
-          crypto: crypto,
-        ).ensureWallet(identity, network: network);
+        stored ??
+        (wallet.isStandaloneBitcoin
+            ? null
+            : await BitcoinProvisioningService(
+                storage: storage,
+                crypto: crypto,
+              ).ensureWallet(identity, network: network));
     if (state == null) throw StateError('Bitcoin account is not provisioned');
     final discovery = await BitcoinDiscoveryService(
       store: storage.bitcoinAccounts,

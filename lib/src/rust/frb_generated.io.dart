@@ -8,6 +8,7 @@ import 'api/bip32.dart';
 import 'api/bip39.dart';
 import 'api/bitcoin_account.dart';
 import 'api/bitcoin_signing_account.dart';
+import 'api/bitcoin_single_key.dart';
 import 'api/bitcoin_transaction.dart';
 import 'api/bitcoin_vault.dart';
 import 'api/chain_rules.dart';
@@ -41,6 +42,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccountPtr;
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_RustBitcoinSingleKeySignerPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySignerPtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_RustEvmSigningAccountPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccountPtr;
 
@@ -55,6 +60,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustBitcoinSigningAccount
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
+    dynamic raw,
+  );
+
+  @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
     dynamic raw,
   );
 
@@ -83,6 +94,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    dynamic raw,
+  );
+
+  @protected
   RustEvmSigningAccount
   dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     dynamic raw,
@@ -107,6 +124,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    dynamic raw,
+  );
+
+  @protected
   RustEvmSigningAccount
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     dynamic raw,
@@ -127,6 +150,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustBitcoinSigningAccount
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
+    dynamic raw,
+  );
+
+  @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
     dynamic raw,
   );
 
@@ -178,6 +207,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BitcoinRecipientDto dco_decode_bitcoin_recipient_dto(dynamic raw);
 
   @protected
+  BitcoinSingleKeyAccountDto dco_decode_bitcoin_single_key_account_dto(
+    dynamic raw,
+  );
+
+  @protected
+  BitcoinSingleKeyPlanDto dco_decode_bitcoin_single_key_plan_dto(dynamic raw);
+
+  @protected
+  BitcoinSingleKeyUtxoDto dco_decode_bitcoin_single_key_utxo_dto(dynamic raw);
+
+  @protected
   BitcoinTransactionPlanDto dco_decode_bitcoin_transaction_plan_dto(
     dynamic raw,
   );
@@ -190,6 +230,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BitcoinAccountDto dco_decode_box_autoadd_bitcoin_account_dto(dynamic raw);
+
+  @protected
+  BitcoinSingleKeyAccountDto
+  dco_decode_box_autoadd_bitcoin_single_key_account_dto(dynamic raw);
+
+  @protected
+  BitcoinSingleKeyPlanDto dco_decode_box_autoadd_bitcoin_single_key_plan_dto(
+    dynamic raw,
+  );
 
   @protected
   BitcoinTransactionPlanDto dco_decode_box_autoadd_bitcoin_transaction_plan_dto(
@@ -226,6 +275,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<BitcoinRecipientDto> dco_decode_list_bitcoin_recipient_dto(dynamic raw);
+
+  @protected
+  List<BitcoinSingleKeyUtxoDto> dco_decode_list_bitcoin_single_key_utxo_dto(
+    dynamic raw,
+  );
 
   @protected
   List<BitcoinUtxoDto> dco_decode_list_bitcoin_utxo_dto(dynamic raw);
@@ -269,6 +323,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SealedBitcoinAccountDto dco_decode_sealed_bitcoin_account_dto(dynamic raw);
+
+  @protected
+  SealedBitcoinSingleKeyDto dco_decode_sealed_bitcoin_single_key_dto(
+    dynamic raw,
+  );
+
+  @protected
+  SealedImportedBitcoinAccountDto
+  dco_decode_sealed_imported_bitcoin_account_dto(dynamic raw);
 
   @protected
   SealedStellarAccountDto dco_decode_sealed_stellar_account_dto(dynamic raw);
@@ -351,6 +414,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustEvmSigningAccount
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     SseDeserializer deserializer,
@@ -371,6 +440,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustBitcoinSigningAccount
   sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
     SseDeserializer deserializer,
   );
 
@@ -399,6 +474,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustEvmSigningAccount
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     SseDeserializer deserializer,
@@ -419,6 +500,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustBitcoinSigningAccount
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
     SseDeserializer deserializer,
   );
 
@@ -484,6 +571,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  BitcoinSingleKeyAccountDto sse_decode_bitcoin_single_key_account_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BitcoinSingleKeyPlanDto sse_decode_bitcoin_single_key_plan_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BitcoinSingleKeyUtxoDto sse_decode_bitcoin_single_key_utxo_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BitcoinTransactionPlanDto sse_decode_bitcoin_transaction_plan_dto(
     SseDeserializer deserializer,
   );
@@ -496,6 +598,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BitcoinAccountDto sse_decode_box_autoadd_bitcoin_account_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BitcoinSingleKeyAccountDto
+  sse_decode_box_autoadd_bitcoin_single_key_account_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BitcoinSingleKeyPlanDto sse_decode_box_autoadd_bitcoin_single_key_plan_dto(
     SseDeserializer deserializer,
   );
 
@@ -538,6 +651,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<BitcoinRecipientDto> sse_decode_list_bitcoin_recipient_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<BitcoinSingleKeyUtxoDto> sse_decode_list_bitcoin_single_key_utxo_dto(
     SseDeserializer deserializer,
   );
 
@@ -593,6 +711,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SealedBitcoinAccountDto sse_decode_sealed_bitcoin_account_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  SealedBitcoinSingleKeyDto sse_decode_sealed_bitcoin_single_key_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SealedImportedBitcoinAccountDto
+  sse_decode_sealed_imported_bitcoin_account_dto(SseDeserializer deserializer);
 
   @protected
   SealedStellarAccountDto sse_decode_sealed_stellar_account_dto(
@@ -697,6 +824,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     RustEvmSigningAccount self,
     SseSerializer serializer,
@@ -720,6 +854,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
     RustBitcoinSigningAccount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
     SseSerializer serializer,
   );
 
@@ -753,6 +894,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     RustEvmSigningAccount self,
     SseSerializer serializer,
@@ -776,6 +924,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
     RustBitcoinSigningAccount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
     SseSerializer serializer,
   );
 
@@ -852,6 +1007,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_bitcoin_single_key_account_dto(
+    BitcoinSingleKeyAccountDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bitcoin_single_key_plan_dto(
+    BitcoinSingleKeyPlanDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bitcoin_single_key_utxo_dto(
+    BitcoinSingleKeyUtxoDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_bitcoin_transaction_plan_dto(
     BitcoinTransactionPlanDto self,
     SseSerializer serializer,
@@ -869,6 +1042,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_bitcoin_account_dto(
     BitcoinAccountDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bitcoin_single_key_account_dto(
+    BitcoinSingleKeyAccountDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bitcoin_single_key_plan_dto(
+    BitcoinSingleKeyPlanDto self,
     SseSerializer serializer,
   );
 
@@ -917,6 +1102,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_bitcoin_recipient_dto(
     List<BitcoinRecipientDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_bitcoin_single_key_utxo_dto(
+    List<BitcoinSingleKeyUtxoDto> self,
     SseSerializer serializer,
   );
 
@@ -983,6 +1174,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_sealed_bitcoin_account_dto(
     SealedBitcoinAccountDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sealed_bitcoin_single_key_dto(
+    SealedBitcoinSingleKeyDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sealed_imported_bitcoin_account_dto(
+    SealedImportedBitcoinAccountDto self,
     SseSerializer serializer,
   );
 
@@ -1150,6 +1353,40 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccountPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySignerPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_fomowl_wallet_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySignerPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySignerPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_fomowl_wallet_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySignerPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void

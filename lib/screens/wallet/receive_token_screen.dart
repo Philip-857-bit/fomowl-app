@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../models/bitcoin_account_state.dart';
 import '../../services/bitcoin/bitcoin_receive_service.dart';
+import '../../services/storage_service.dart';
 import 'package:flutter/services.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/token_selector_modal.dart';
@@ -142,14 +143,21 @@ class _ReceiveTokenScreenState extends State<ReceiveTokenScreen> {
       if (family == ChainFamily.bitcoin) {
         identity = await _walletService.getCurrentWalletAddress();
         if (identity == null) throw StateError('No active wallet');
-        final derived = await _bitcoinReceive.currentAddress(
-          identity,
-          BitcoinProductNetwork.fromId(
-            NetworkKey.bitcoinNetworkIdOf(activeNetworkKey),
-          ),
-          purpose: _bitcoinPurpose,
+        final productNetwork = BitcoinProductNetwork.fromId(
+          NetworkKey.bitcoinNetworkIdOf(activeNetworkKey),
         );
-        address = derived.address;
+        final single = await StorageService().bitcoinAccounts
+            .readSingleKeyMetadata(identity, productNetwork);
+        if (single != null) {
+          address = single.address;
+        } else {
+          final derived = await _bitcoinReceive.currentAddress(
+            identity,
+            productNetwork,
+            purpose: _bitcoinPurpose,
+          );
+          address = derived.address;
+        }
         if (await _walletService.getCurrentWalletAddress() != identity) return;
       } else {
         address = await _walletService.getWalletAddressForFamily(family);

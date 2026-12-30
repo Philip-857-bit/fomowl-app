@@ -36,6 +36,46 @@ final class StellarNativeCrypto {
     );
   }
 
+  Future<vault.SealedStellarAccountDto> sealSecretSeed(
+    String secretSeed,
+    Uint8List key,
+  ) => vault.sealStellarSecretSeed(
+    secretSeed: secretSeed.trim(),
+    wrappingKey: key,
+  );
+
+  Future<String> exportSecret(
+    String address,
+    String encryptedVault,
+    Uint8List key,
+  ) => vault.exportStellarVaultSecret(
+    address: address,
+    encryptedVault: encryptedVault,
+    wrappingKey: key,
+  );
+
+  Future<String> signAuthChallenge({
+    required String address,
+    required String encryptedVault,
+    required Uint8List key,
+    required String message,
+  }) async {
+    final signer = await vault.openStellarVault(
+      address: address,
+      encryptedVault: encryptedVault,
+      wrappingKey: key,
+    );
+    try {
+      return await signer.signAuthChallenge(message: message);
+    } finally {
+      try {
+        await signer.lock();
+      } finally {
+        signer.dispose();
+      }
+    }
+  }
+
   Future<void> verifyVault(
     String address,
     String encryptedVault,

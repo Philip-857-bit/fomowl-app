@@ -848,8 +848,8 @@ class _TransferConfirmationScreenState
               walletIdentity: transfer.walletIdentity,
               txid: outcome.txid,
               network: transfer.network,
-              amountSats: transfer.plan.recipientTotalSat,
-              recipient: transfer.plan.recipients.single.address,
+              amountSats: transfer.recipientTotalSat,
+              recipient: transfer.recipients.single.address,
             )
             .catchError((Object _) {}),
       );

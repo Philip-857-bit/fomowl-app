@@ -59,6 +59,43 @@ pub fn export_bitcoin_vault_xprv(
     Ok(secret.to_string())
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SealedImportedBitcoinAccountDto {
+    pub account: BitcoinAccountDto,
+    pub encrypted_vault: String,
+    pub is_root: bool,
+}
+
+/// Validates and seals an imported `xprv`/`zprv` (mainnet) or `tprv`/`vprv`
+/// (test networks) extended private key into the standard HD Bitcoin vault.
+pub fn seal_bitcoin_imported_xprv(
+    xprv: String,
+    network: BitcoinNetworkDto,
+    purpose: BitcoinPurposeDto,
+    wrapping_key: Vec<u8>,
+) -> Result<SealedImportedBitcoinAccountDto, String> {
+    let xprv = Zeroizing::new(xprv);
+    let key = Zeroizing::new(wrapping_key);
+    let key: &[u8; 32] = key
+        .as_slice()
+        .try_into()
+        .map_err(|_| "Bitcoin vault wrapping key must contain exactly 32 bytes")?;
+    let trimmed = xprv.trim();
+    let depth = owllet_core::inspect_bitcoin_extended_key_depth(trimmed, network.core())?;
+    let (account, encrypted_vault) = owllet_core::bitcoin_vault::seal_bitcoin_imported_xprv_vault(
+        trimmed,
+        network.core(),
+        purpose.core(),
+        key,
+        &rand::random::<[u8; 12]>(),
+    )?;
+    Ok(SealedImportedBitcoinAccountDto {
+        account: BitcoinAccountDto::from_core(account)?,
+        encrypted_vault,
+        is_root: depth == 0,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::bitcoin_signing_account::open_bitcoin_signing_account;

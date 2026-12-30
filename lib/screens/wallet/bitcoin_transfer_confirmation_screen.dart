@@ -14,6 +14,7 @@ import '../../models/bitcoin_bridge_quote.dart';
 import '../../utils/amount_utils.dart';
 import '../../services/bitcoin/bitcoin_native_crypto.dart';
 import '../../services/bitcoin/bitcoin_send_service.dart';
+import '../../src/rust/api/bitcoin_single_key.dart';
 import '../../src/rust/api/bitcoin_transaction.dart';
 import '../../utils/bitcoin_amount_utils.dart';
 
@@ -71,7 +72,6 @@ class _BitcoinTransferConfirmationScreenState
     final generation = ++_validationGeneration;
     try {
       final transfer = widget.transfer;
-      final account = NativeBitcoinCrypto.metadata(transfer.plan.account);
       final invoice = widget.billInvoice;
       final bridge = widget.bridgeQuote;
       if (bridge != null &&
@@ -79,12 +79,10 @@ class _BitcoinTransferConfirmationScreenState
               !bridge.committed ||
               !bridge.request.bitcoinOrigin ||
               transfer.network != BitcoinProductNetwork.mainnet ||
-              transfer.plan.recipients.length != 1 ||
-              transfer.plan.recipients.single.address !=
-                  bridge.depositAddress ||
-              transfer.plan.recipientTotalSat != bridge.request.amount ||
-              transfer.plan.recipients.single.amountSat !=
-                  bridge.request.amount ||
+              transfer.recipients.length != 1 ||
+              transfer.recipients.single.address != bridge.depositAddress ||
+              transfer.recipientTotalSat != bridge.request.amount ||
+              transfer.recipients.single.amountSat != bridge.request.amount ||
               !DateTime.now().isBefore(bridge.approvalExpiresAt))) {
         throw StateError(
           'Bitcoin bridge quote does not match the approved plan',
@@ -94,20 +92,41 @@ class _BitcoinTransferConfirmationScreenState
           (transfer.walletIdentity.trim().toLowerCase() !=
                   invoice.walletIdentity ||
               transfer.network != invoice.network ||
-              transfer.plan.recipients.length != 1 ||
-              transfer.plan.recipients.single.address != invoice.destination ||
-              transfer.plan.recipientTotalSat != invoice.amountSat ||
-              transfer.plan.recipients.single.amountSat != invoice.amountSat)) {
+              transfer.recipients.length != 1 ||
+              transfer.recipients.single.address != invoice.destination ||
+              transfer.recipientTotalSat != invoice.amountSat ||
+              transfer.recipients.single.amountSat != invoice.amountSat)) {
         throw StateError(
           'Bitcoin bill invoice does not match the approved plan',
         );
       }
-      if (account.network != transfer.network ||
-          account.purpose != transfer.purpose ||
-          transfer.plan.recipients.length != 1) {
-        throw StateError('Bitcoin confirmation identity mismatch');
+      if (transfer.isSingleKey) {
+        final single = transfer.singleKeyPlan!;
+        final singleNet =
+            single.account.network ==
+            NativeBitcoinCrypto.networkDto(transfer.network);
+        if (!singleNet ||
+            single.recipients.length != 1 ||
+            single.unsignedTxHex.isEmpty) {
+          throw StateError('Bitcoin confirmation identity mismatch');
+        }
+        final script = await bitcoinSingleKeyScriptPubkey(
+          account: single.account,
+        );
+        if (single.selectedUtxos.any(
+          (u) => u.scriptPubkeyHex.toLowerCase() != script.toLowerCase(),
+        )) {
+          throw StateError('Bitcoin single-key input ownership mismatch');
+        }
+      } else {
+        final account = NativeBitcoinCrypto.metadata(transfer.plan.account);
+        if (account.network != transfer.network ||
+            account.purpose != transfer.purpose ||
+            transfer.recipients.length != 1) {
+          throw StateError('Bitcoin confirmation identity mismatch');
+        }
+        await validateBitcoinTransferPlan(plan: transfer.plan);
       }
-      await validateBitcoinTransferPlan(plan: transfer.plan);
       if (mounted && generation == _validationGeneration) {
         setState(() => _verified = true);
       }
@@ -209,7 +228,6 @@ class _BitcoinTransferConfirmationScreenState
         AppLocalizationsEn();
     final chain = context.chainTheme;
     final transfer = widget.transfer;
-    final plan = transfer.plan;
     final actionStyle = FilledButton.styleFrom(
       backgroundColor: chain.accentColor,
       foregroundColor: chain.accentColor.computeLuminance() > 0.35
@@ -264,7 +282,7 @@ class _BitcoinTransferConfirmationScreenState
                         if (_verified) ...[
                           AmountSummary(
                             amountText: _btc(
-                              plan.recipientTotalSat,
+                              transfer.recipientTotalSat,
                             ).replaceFirst(' BTC', ''),
                             symbol: 'BTC',
                             fitAmount: true,
@@ -363,7 +381,7 @@ class _BitcoinTransferConfirmationScreenState
                               children: [
                                 _detail(
                                   l.swapToLabel,
-                                  plan.recipients.single.address,
+                                  transfer.recipients.single.address,
                                 ),
                                 const Divider(
                                   color: AppColors.divider,
@@ -382,8 +400,8 @@ class _BitcoinTransferConfirmationScreenState
                                 ),
                                 _detail(
                                   l.bitcoinNetworkFee,
-                                  _btc(plan.feeSat),
-                                  secondary: '${plan.feeSat} sats',
+                                  _btc(transfer.feeSat),
+                                  secondary: '${transfer.feeSat} sats',
                                 ),
                                 if (transfer.showFeeTier)
                                   _detail(l.bitcoinSpeed, speed),
@@ -393,7 +411,10 @@ class _BitcoinTransferConfirmationScreenState
                                 ),
                                 _detail(
                                   l.transactionTotal,
-                                  _btc(plan.recipientTotalSat + plan.feeSat),
+                                  _btc(
+                                    transfer.recipientTotalSat +
+                                        transfer.feeSat,
+                                  ),
                                   total: true,
                                 ),
                               ],
@@ -411,15 +432,15 @@ class _BitcoinTransferConfirmationScreenState
                               ),
                               AdvancedTransactionDetail(
                                 label: l.bitcoinFeeRate,
-                                value: '${plan.feeRateSatVb} sat/vB',
+                                value: '${transfer.feeRateSatVb} sat/vB',
                               ),
                               AdvancedTransactionDetail(
                                 label: l.bitcoinEstimatedSize,
-                                value: '${plan.estimatedVbytes} vB',
+                                value: '${transfer.estimatedVbytes} vB',
                               ),
                               AdvancedTransactionDetail(
                                 label: l.bitcoinReplaceByFee,
-                                value: plan.rbf
+                                value: transfer.rbf
                                     ? l.bitcoinEnabled
                                     : l.bitcoinDisabled,
                               ),

@@ -539,8 +539,11 @@ class StorageService implements WalletVaultStore {
     }
     final wallet = await _findWallet(address);
     if (wallet == null) throw Exception('Wallet not found');
+    final isStandaloneCustody =
+        wallet.isStandaloneStellar || wallet.isStandaloneBitcoin;
     final family = _primaryFamily(address);
-    final migrated = await readVaultRecord(family, address) != null;
+    final migrated =
+        isStandaloneCustody || await readVaultRecord(family, address) != null;
     final privateKey = migrated
         ? null
         : await getLegacyPrivateKeyForAddress(address);
@@ -572,8 +575,10 @@ class StorageService implements WalletVaultStore {
     );
     if (index < 0) throw StateError('Wallet not found');
     final account = accounts[index];
-    if (supported && account.origin != WalletOrigin.derived) {
-      throw StateError('Bitcoin requires a seed wallet');
+    if (supported &&
+        account.origin != WalletOrigin.derived &&
+        !account.isStandaloneBitcoin) {
+      throw StateError('Bitcoin requires a seed or imported Bitcoin wallet');
     }
     accounts[index] = WalletAccount(
       address: account.address,
@@ -668,8 +673,11 @@ class StorageService implements WalletVaultStore {
       final replacement = accounts.firstWhere(
         (a) => a.address.toLowerCase() != normalized,
       );
+      final isStandaloneCustody =
+          replacement.isStandaloneStellar || replacement.isStandaloneBitcoin;
       final family = _primaryFamily(replacement.address);
       final migrated =
+          isStandaloneCustody ||
           await readVaultRecord(family, replacement.address) != null;
       final replacementPk = migrated
           ? null

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/app_environment.dart';
+import '../models/wallet_account.dart';
 import '../utils/app_error_utils.dart';
 import 'storage_service.dart';
 import 'wallet_service.dart';
@@ -38,21 +39,28 @@ class WalletBackendAuthService {
   final HttpClientService _httpClientService;
   final _productionSessions = <String, Map<String, String>>{};
 
+  static String _canonicalWalletIdentity(String walletAddress) {
+    final trimmed = walletAddress.trim();
+    if (WalletAccount.isStellarAccountAddress(trimmed)) return trimmed;
+    return trimmed.toLowerCase();
+  }
+
   Future<String?> getValidSessionToken(String walletAddress) async {
+    final normalized = _canonicalWalletIdentity(walletAddress);
     final session = _productionAffiliate
-        ? _productionSessions[walletAddress]
-        : await _storageService!.getBackendSession(walletAddress);
+        ? _productionSessions[normalized]
+        : await _storageService!.getBackendSession(normalized);
     if (session == null) return null;
     final expiresAt = DateTime.tryParse(session['expiresAt'] ?? '');
     if (expiresAt == null || !expiresAt.isAfter(DateTime.now().toUtc())) {
-      await invalidateSession(walletAddress);
+      await invalidateSession(normalized);
       return null;
     }
     return session['token'];
   }
 
   Future<String> ensureWalletSession(String walletAddress) async {
-    final normalizedWalletAddress = walletAddress.trim().toLowerCase();
+    final normalizedWalletAddress = _canonicalWalletIdentity(walletAddress);
     final cached = await getValidSessionToken(normalizedWalletAddress);
     if (cached != null) return cached;
 
@@ -77,11 +85,12 @@ class WalletBackendAuthService {
   }
 
   Future<void> invalidateSession(String walletAddress) async {
+    final normalized = _canonicalWalletIdentity(walletAddress);
     if (_productionAffiliate) {
-      _productionSessions.remove(walletAddress.trim().toLowerCase());
+      _productionSessions.remove(normalized);
       return;
     }
-    await _storageService!.clearBackendSession(walletAddress);
+    await _storageService!.clearBackendSession(normalized);
   }
 
   Future<http.Response> sendAuthorized(
@@ -139,7 +148,7 @@ class WalletBackendAuthService {
       throw Exception('Unable to verify wallet ownership.');
     }
 
-    final signature = await _walletService.signMessageForAddress(
+    final signature = await _walletService.signBackendAuthChallenge(
       walletAddress,
       message,
     );
@@ -152,7 +161,7 @@ class WalletBackendAuthService {
             body: jsonEncode({
               'walletAddress': walletAddress,
               'challenge': challenge,
-              'signature': '0x$signature',
+              'signature': signature,
             }),
           ),
         )

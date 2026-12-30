@@ -3,6 +3,17 @@ import 'chain.dart';
 enum WalletOrigin { derived, imported }
 
 class WalletAccount {
+  static final _stellarAddressPattern = RegExp(r'^G[A-Z2-7]{55}$');
+  static final _bitcoinAddressPattern = RegExp(
+    r'^(bc1|tb1)[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{25,87}$',
+  );
+
+  static bool isStellarAccountAddress(String value) =>
+      _stellarAddressPattern.hasMatch(value.trim());
+
+  static bool isBitcoinAccountAddress(String value) =>
+      _bitcoinAddressPattern.hasMatch(value.trim().toLowerCase());
+
   final String address;
   final String name;
   final WalletOrigin origin;
@@ -11,6 +22,15 @@ class WalletAccount {
   final DateTime createdAt;
   final Map<ChainFamily, String> addressesByFamily;
   final bool supportsBitcoin;
+
+  bool get isStandaloneStellar =>
+      origin == WalletOrigin.imported && isStellarAccountAddress(address);
+
+  bool get isStandaloneBitcoin =>
+      origin == WalletOrigin.imported && isBitcoinAccountAddress(address);
+
+  bool get _canSupportBitcoin =>
+      origin == WalletOrigin.derived || isStandaloneBitcoin;
 
   WalletAccount({
     required this.address,
@@ -21,7 +41,11 @@ class WalletAccount {
     required this.createdAt,
     bool supportsBitcoin = false,
     Map<ChainFamily, String>? addressesByFamily,
-  }) : supportsBitcoin = supportsBitcoin && origin == WalletOrigin.derived,
+  }) : supportsBitcoin =
+           supportsBitcoin &&
+           (origin == WalletOrigin.derived ||
+               (origin == WalletOrigin.imported &&
+                   isBitcoinAccountAddress(address))),
        addressesByFamily = Map.unmodifiable(
          _normalizeAddressesByFamily(address, addressesByFamily),
        );
@@ -57,7 +81,7 @@ class WalletAccount {
   });
 
   bool supportsFamily(ChainFamily family) => family == ChainFamily.bitcoin
-      ? supportsBitcoin && origin == WalletOrigin.derived
+      ? supportsBitcoin && _canSupportBitcoin
       : getWalletAddressForFamily(family) != null;
 
   String? getWalletAddressForFamily(ChainFamily family) {
@@ -74,7 +98,7 @@ class WalletAccount {
 
   Map<String, dynamic> toJson() => {
     'address': address,
-    'supportsBitcoin': supportsBitcoin && origin == WalletOrigin.derived,
+    'supportsBitcoin': supportsBitcoin && _canSupportBitcoin,
     'addressesByFamily': addressesByFamily.map(
       (family, familyAddress) => MapEntry(family.wireValue, familyAddress),
     ),

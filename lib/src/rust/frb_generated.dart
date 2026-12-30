@@ -8,6 +8,7 @@ import 'api/bip32.dart';
 import 'api/bip39.dart';
 import 'api/bitcoin_account.dart';
 import 'api/bitcoin_signing_account.dart';
+import 'api/bitcoin_single_key.dart';
 import 'api/bitcoin_transaction.dart';
 import 'api/bitcoin_vault.dart';
 import 'api/chain_rules.dart';
@@ -84,7 +85,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1600731639;
+  int get rustContentHash => 202154757;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -106,6 +107,12 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<String>
+  crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignAuthChallenge({
+    required RustBitcoinSigningAccount that,
+    required String message,
+  });
+
+  Future<String>
   crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignPsbt({
     required RustBitcoinSigningAccount that,
     required String psbtBase64,
@@ -115,6 +122,27 @@ abstract class RustLibApi extends BaseApi {
   crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignTransaction({
     required RustBitcoinSigningAccount that,
     required BitcoinTransactionPlanDto plan,
+  });
+
+  Future<BitcoinSingleKeyAccountDto>
+  crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerAccountInfo({
+    required RustBitcoinSingleKeySigner that,
+  });
+
+  Future<void> crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerClose({
+    required RustBitcoinSingleKeySigner that,
+  });
+
+  Future<String>
+  crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignAuthChallenge({
+    required RustBitcoinSingleKeySigner that,
+    required String message,
+  });
+
+  Future<SignedBitcoinTransactionDto>
+  crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignTransaction({
+    required RustBitcoinSingleKeySigner that,
+    required BitcoinSingleKeyPlanDto plan,
   });
 
   Future<String> crateApiEvmSigningAccountRustEvmSigningAccountAddress({
@@ -140,6 +168,12 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiStellarSigningAccountRustStellarSigningAccountLock({
     required RustStellarSigningAccount that,
+  });
+
+  Future<String>
+  crateApiStellarSigningAccountRustStellarSigningAccountSignAuthChallenge({
+    required RustStellarSigningAccount that,
+    required String message,
   });
 
   Future<SignedStellarDto>
@@ -235,6 +269,10 @@ abstract class RustLibApi extends BaseApi {
     required List<int> transaction,
     required String signerAddress,
     required List<int> signature,
+  });
+
+  Future<String> crateApiBitcoinSingleKeyBitcoinSingleKeyScriptPubkey({
+    required BitcoinSingleKeyAccountDto account,
   });
 
   Future<String> crateApiSolanaTxBuildAndSignSolanaTransaction({
@@ -372,6 +410,12 @@ abstract class RustLibApi extends BaseApi {
     required String tokenId,
   });
 
+  Future<String> crateApiBitcoinSingleKeyExportBitcoinSingleKeyWif({
+    required BitcoinSingleKeyAccountDto account,
+    required String encryptedVault,
+    required List<int> wrappingKey,
+  });
+
   Future<String> crateApiBitcoinVaultExportBitcoinVaultXprv({
     required BitcoinAccountDto account,
     required String encryptedVault,
@@ -428,6 +472,13 @@ abstract class RustLibApi extends BaseApi {
     required List<int> wrappingKey,
   });
 
+  Future<RustBitcoinSingleKeySigner>
+  crateApiBitcoinSingleKeyOpenBitcoinSingleKeyVault({
+    required BitcoinSingleKeyAccountDto account,
+    required String encryptedVault,
+    required List<int> wrappingKey,
+  });
+
   Future<RustEvmSigningAccount>
   crateApiEvmSigningAccountOpenEvmVaultSigningAccount({
     required String encryptedVault,
@@ -446,6 +497,15 @@ abstract class RustLibApi extends BaseApi {
     required String encryptedVault,
     required String expectedAddress,
     required List<int> wrappingKey,
+  });
+
+  Future<BitcoinSingleKeyPlanDto>
+  crateApiBitcoinSingleKeyPlanBitcoinSingleKeyTransfer({
+    required BitcoinSingleKeyAccountDto account,
+    required List<BitcoinSingleKeyUtxoDto> utxos,
+    required List<BitcoinRecipientDto> recipients,
+    required BigInt feeRateSatVb,
+    required bool rbf,
   });
 
   Future<BitcoinTransactionPlanDto>
@@ -470,6 +530,14 @@ abstract class RustLibApi extends BaseApi {
     required BigInt feeRateSatVb,
   });
 
+  Future<SealedImportedBitcoinAccountDto>
+  crateApiBitcoinVaultSealBitcoinImportedXprv({
+    required String xprv,
+    required BitcoinNetworkDto network,
+    required BitcoinPurposeDto purpose,
+    required List<int> wrappingKey,
+  });
+
   Future<SealedBitcoinAccountDto> crateApiBitcoinVaultSealBitcoinSeedAccount({
     required List<int> seed,
     required BitcoinNetworkDto network,
@@ -478,9 +546,20 @@ abstract class RustLibApi extends BaseApi {
     required List<int> wrappingKey,
   });
 
+  Future<SealedBitcoinSingleKeyDto> crateApiBitcoinSingleKeySealBitcoinWif({
+    required String wif,
+    required BitcoinNetworkDto network,
+    required List<int> wrappingKey,
+  });
+
   Future<String> crateApiEvmSigningAccountSealEvmVault({
     required String privateKeyHex,
     required String expectedAddress,
+    required List<int> wrappingKey,
+  });
+
+  Future<SealedStellarAccountDto> crateApiStellarVaultSealStellarSecretSeed({
+    required String secretSeed,
     required List<int> wrappingKey,
   });
 
@@ -571,6 +650,12 @@ abstract class RustLibApi extends BaseApi {
   Future<bool> crateApiBip39ValidateMnemonic({required String phrase});
 
   Future<SignedBitcoinTransactionDto>
+  crateApiBitcoinSingleKeyVerifyBitcoinSingleKeyTransfer({
+    required BitcoinSingleKeyPlanDto plan,
+    required String rawTransactionHex,
+  });
+
+  Future<SignedBitcoinTransactionDto>
   crateApiBitcoinTransactionVerifyBitcoinTransfer({
     required BitcoinTransactionPlanDto plan,
     required String rawTransactionHex,
@@ -590,6 +675,15 @@ abstract class RustLibApi extends BaseApi {
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_RustBitcoinSigningAccountPtr;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_RustBitcoinSingleKeySigner;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_RustBitcoinSingleKeySigner;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_RustBitcoinSingleKeySignerPtr;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_RustEvmSigningAccount;
@@ -706,6 +800,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<String>
+  crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignAuthChallenge({
+    required RustBitcoinSigningAccount that,
+    required String message,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount(
+            that,
+            serializer,
+          );
+          sse_encode_String(message, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSigningAccountRustBitcoinSigningAccountSignAuthChallengeConstMeta,
+        argValues: [that, message],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSigningAccountRustBitcoinSigningAccountSignAuthChallengeConstMeta =>
+      const TaskConstMeta(
+        debugName: "RustBitcoinSigningAccount_sign_auth_challenge",
+        argNames: ["that", "message"],
+      );
+
+  @override
+  Future<String>
   crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignPsbt({
     required RustBitcoinSigningAccount that,
     required String psbtBase64,
@@ -722,7 +857,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -763,7 +898,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 5,
             port: port_,
           );
         },
@@ -787,6 +922,165 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<BitcoinSingleKeyAccountDto>
+  crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerAccountInfo({
+    required RustBitcoinSingleKeySigner that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bitcoin_single_key_account_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerAccountInfoConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerAccountInfoConstMeta =>
+      const TaskConstMeta(
+        debugName: "RustBitcoinSingleKeySigner_account_info",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<void> crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerClose({
+    required RustBitcoinSingleKeySigner that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerCloseConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerCloseConstMeta =>
+      const TaskConstMeta(
+        debugName: "RustBitcoinSingleKeySigner_close",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<String>
+  crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignAuthChallenge({
+    required RustBitcoinSingleKeySigner that,
+    required String message,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+            that,
+            serializer,
+          );
+          sse_encode_String(message, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignAuthChallengeConstMeta,
+        argValues: [that, message],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignAuthChallengeConstMeta =>
+      const TaskConstMeta(
+        debugName: "RustBitcoinSingleKeySigner_sign_auth_challenge",
+        argNames: ["that", "message"],
+      );
+
+  @override
+  Future<SignedBitcoinTransactionDto>
+  crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignTransaction({
+    required RustBitcoinSingleKeySigner that,
+    required BitcoinSingleKeyPlanDto plan,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_bitcoin_single_key_plan_dto(plan, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_signed_bitcoin_transaction_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignTransactionConstMeta,
+        argValues: [that, plan],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignTransactionConstMeta =>
+      const TaskConstMeta(
+        debugName: "RustBitcoinSingleKeySigner_sign_transaction",
+        argNames: ["that", "plan"],
+      );
+
+  @override
   Future<String> crateApiEvmSigningAccountRustEvmSigningAccountAddress({
     required RustEvmSigningAccount that,
   }) {
@@ -801,7 +1095,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 10,
             port: port_,
           );
         },
@@ -839,7 +1133,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 11,
             port: port_,
           );
         },
@@ -895,7 +1189,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 12,
             port: port_,
           );
         },
@@ -955,7 +1249,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 13,
             port: port_,
           );
         },
@@ -976,6 +1270,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "RustStellarSigningAccount_lock",
         argNames: ["that"],
+      );
+
+  @override
+  Future<String>
+  crateApiStellarSigningAccountRustStellarSigningAccountSignAuthChallenge({
+    required RustStellarSigningAccount that,
+    required String message,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustStellarSigningAccount(
+            that,
+            serializer,
+          );
+          sse_encode_String(message, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiStellarSigningAccountRustStellarSigningAccountSignAuthChallengeConstMeta,
+        argValues: [that, message],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiStellarSigningAccountRustStellarSigningAccountSignAuthChallengeConstMeta =>
+      const TaskConstMeta(
+        debugName: "RustStellarSigningAccount_sign_auth_challenge",
+        argNames: ["that", "message"],
       );
 
   @override
@@ -1003,7 +1338,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 15,
             port: port_,
           );
         },
@@ -1048,7 +1383,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 16,
             port: port_,
           );
         },
@@ -1086,7 +1421,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 17,
             port: port_,
           );
         },
@@ -1130,7 +1465,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 18,
             port: port_,
           );
         },
@@ -1173,7 +1508,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1213,7 +1548,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1254,7 +1589,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1295,7 +1630,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1336,7 +1671,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1392,7 +1727,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1454,7 +1789,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1494,7 +1829,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1535,7 +1870,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1575,7 +1910,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1614,7 +1949,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1637,6 +1972,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<String> crateApiBitcoinSingleKeyBitcoinSingleKeyScriptPubkey({
+    required BitcoinSingleKeyAccountDto account,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_bitcoin_single_key_account_dto(
+            account,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyBitcoinSingleKeyScriptPubkeyConstMeta,
+        argValues: [account],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyBitcoinSingleKeyScriptPubkeyConstMeta =>
+      const TaskConstMeta(
+        debugName: "bitcoin_single_key_script_pubkey",
+        argNames: ["account"],
+      );
+
+  @override
   Future<String> crateApiSolanaTxBuildAndSignSolanaTransaction({
     required String payer,
     required String recentBlockhash,
@@ -1656,7 +2029,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1701,7 +2074,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1739,7 +2112,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1774,7 +2147,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1813,7 +2186,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1853,7 +2226,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1893,7 +2266,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1926,7 +2299,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1961,7 +2334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1996,7 +2369,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 40,
             port: port_,
           );
         },
@@ -2029,7 +2402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 41,
             port: port_,
           );
         },
@@ -2068,7 +2441,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 42,
             port: port_,
           );
         },
@@ -2101,7 +2474,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 43,
             port: port_,
           );
         },
@@ -2136,7 +2509,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 44,
             port: port_,
           );
         },
@@ -2171,7 +2544,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2206,7 +2579,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2239,7 +2612,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2274,7 +2647,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2309,7 +2682,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 49,
             port: port_,
           );
         },
@@ -2344,7 +2717,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 50,
             port: port_,
           );
         },
@@ -2385,7 +2758,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 51,
             port: port_,
           );
         },
@@ -2420,7 +2793,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 52,
             port: port_,
           );
         },
@@ -2455,7 +2828,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2490,7 +2863,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 54,
             port: port_,
           );
         },
@@ -2527,7 +2900,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 55,
             port: port_,
           );
         },
@@ -2549,6 +2922,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<String> crateApiBitcoinSingleKeyExportBitcoinSingleKeyWif({
+    required BitcoinSingleKeyAccountDto account,
+    required String encryptedVault,
+    required List<int> wrappingKey,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_bitcoin_single_key_account_dto(
+            account,
+            serializer,
+          );
+          sse_encode_String(encryptedVault, serializer);
+          sse_encode_list_prim_u_8_loose(wrappingKey, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 56,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBitcoinSingleKeyExportBitcoinSingleKeyWifConstMeta,
+        argValues: [account, encryptedVault, wrappingKey],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyExportBitcoinSingleKeyWifConstMeta =>
+      const TaskConstMeta(
+        debugName: "export_bitcoin_single_key_wif",
+        argNames: ["account", "encryptedVault", "wrappingKey"],
+      );
+
+  @override
   Future<String> crateApiBitcoinVaultExportBitcoinVaultXprv({
     required BitcoinAccountDto account,
     required String encryptedVault,
@@ -2564,7 +2978,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 57,
             port: port_,
           );
         },
@@ -2601,7 +3015,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 58,
             port: port_,
           );
         },
@@ -2640,7 +3054,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 51,
+            funcId: 59,
             port: port_,
           );
         },
@@ -2679,7 +3093,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 52,
+            funcId: 60,
             port: port_,
           );
         },
@@ -2711,7 +3125,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 53,
+            funcId: 61,
             port: port_,
           );
         },
@@ -2738,7 +3152,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 62,
             port: port_,
           );
         },
@@ -2767,7 +3181,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -2792,7 +3206,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 64,
             port: port_,
           );
         },
@@ -2823,7 +3237,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 65,
             port: port_,
           );
         },
@@ -2864,7 +3278,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 66,
             port: port_,
           );
         },
@@ -2896,7 +3310,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 67,
             port: port_,
           );
         },
@@ -2926,7 +3340,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 68,
             port: port_,
           );
         },
@@ -2964,7 +3378,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 69,
             port: port_,
           );
         },
@@ -2989,6 +3403,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RustBitcoinSingleKeySigner>
+  crateApiBitcoinSingleKeyOpenBitcoinSingleKeyVault({
+    required BitcoinSingleKeyAccountDto account,
+    required String encryptedVault,
+    required List<int> wrappingKey,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_bitcoin_single_key_account_dto(
+            account,
+            serializer,
+          );
+          sse_encode_String(encryptedVault, serializer);
+          sse_encode_list_prim_u_8_loose(wrappingKey, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 70,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBitcoinSingleKeyOpenBitcoinSingleKeyVaultConstMeta,
+        argValues: [account, encryptedVault, wrappingKey],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyOpenBitcoinSingleKeyVaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "open_bitcoin_single_key_vault",
+        argNames: ["account", "encryptedVault", "wrappingKey"],
+      );
+
+  @override
   Future<RustEvmSigningAccount>
   crateApiEvmSigningAccountOpenEvmVaultSigningAccount({
     required String encryptedVault,
@@ -3005,7 +3462,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 71,
             port: port_,
           );
         },
@@ -3045,7 +3502,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 72,
             port: port_,
           );
         },
@@ -3085,7 +3542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 73,
             port: port_,
           );
         },
@@ -3113,6 +3570,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<BitcoinSingleKeyPlanDto>
+  crateApiBitcoinSingleKeyPlanBitcoinSingleKeyTransfer({
+    required BitcoinSingleKeyAccountDto account,
+    required List<BitcoinSingleKeyUtxoDto> utxos,
+    required List<BitcoinRecipientDto> recipients,
+    required BigInt feeRateSatVb,
+    required bool rbf,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_bitcoin_single_key_account_dto(
+            account,
+            serializer,
+          );
+          sse_encode_list_bitcoin_single_key_utxo_dto(utxos, serializer);
+          sse_encode_list_bitcoin_recipient_dto(recipients, serializer);
+          sse_encode_u_64(feeRateSatVb, serializer);
+          sse_encode_bool(rbf, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 74,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bitcoin_single_key_plan_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyPlanBitcoinSingleKeyTransferConstMeta,
+        argValues: [account, utxos, recipients, feeRateSatVb, rbf],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyPlanBitcoinSingleKeyTransferConstMeta =>
+      const TaskConstMeta(
+        debugName: "plan_bitcoin_single_key_transfer",
+        argNames: ["account", "utxos", "recipients", "feeRateSatVb", "rbf"],
+      );
+
+  @override
   Future<BitcoinTransactionPlanDto>
   crateApiBitcoinTransactionPlanBitcoinTransfer({
     required BitcoinNetworkDto network,
@@ -3137,7 +3641,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 75,
             port: port_,
           );
         },
@@ -3202,7 +3706,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 76,
             port: port_,
           );
         },
@@ -3242,6 +3746,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<SealedImportedBitcoinAccountDto>
+  crateApiBitcoinVaultSealBitcoinImportedXprv({
+    required String xprv,
+    required BitcoinNetworkDto network,
+    required BitcoinPurposeDto purpose,
+    required List<int> wrappingKey,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(xprv, serializer);
+          sse_encode_bitcoin_network_dto(network, serializer);
+          sse_encode_bitcoin_purpose_dto(purpose, serializer);
+          sse_encode_list_prim_u_8_loose(wrappingKey, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 77,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sealed_imported_bitcoin_account_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBitcoinVaultSealBitcoinImportedXprvConstMeta,
+        argValues: [xprv, network, purpose, wrappingKey],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBitcoinVaultSealBitcoinImportedXprvConstMeta =>
+      const TaskConstMeta(
+        debugName: "seal_bitcoin_imported_xprv",
+        argNames: ["xprv", "network", "purpose", "wrappingKey"],
+      );
+
+  @override
   Future<SealedBitcoinAccountDto> crateApiBitcoinVaultSealBitcoinSeedAccount({
     required List<int> seed,
     required BitcoinNetworkDto network,
@@ -3261,7 +3805,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 78,
             port: port_,
           );
         },
@@ -3283,6 +3827,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<SealedBitcoinSingleKeyDto> crateApiBitcoinSingleKeySealBitcoinWif({
+    required String wif,
+    required BitcoinNetworkDto network,
+    required List<int> wrappingKey,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(wif, serializer);
+          sse_encode_bitcoin_network_dto(network, serializer);
+          sse_encode_list_prim_u_8_loose(wrappingKey, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 79,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sealed_bitcoin_single_key_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBitcoinSingleKeySealBitcoinWifConstMeta,
+        argValues: [wif, network, wrappingKey],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBitcoinSingleKeySealBitcoinWifConstMeta =>
+      const TaskConstMeta(
+        debugName: "seal_bitcoin_wif",
+        argNames: ["wif", "network", "wrappingKey"],
+      );
+
+  @override
   Future<String> crateApiEvmSigningAccountSealEvmVault({
     required String privateKeyHex,
     required String expectedAddress,
@@ -3298,7 +3879,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 80,
             port: port_,
           );
         },
@@ -3320,6 +3901,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<SealedStellarAccountDto> crateApiStellarVaultSealStellarSecretSeed({
+    required String secretSeed,
+    required List<int> wrappingKey,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(secretSeed, serializer);
+          sse_encode_list_prim_u_8_loose(wrappingKey, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 81,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_sealed_stellar_account_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiStellarVaultSealStellarSecretSeedConstMeta,
+        argValues: [secretSeed, wrappingKey],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiStellarVaultSealStellarSecretSeedConstMeta =>
+      const TaskConstMeta(
+        debugName: "seal_stellar_secret_seed",
+        argNames: ["secretSeed", "wrappingKey"],
+      );
+
+  @override
   Future<SealedStellarAccountDto> crateApiStellarVaultSealStellarSeedAccount({
     required List<int> seed,
     required int index,
@@ -3335,7 +3951,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 82,
             port: port_,
           );
         },
@@ -3374,7 +3990,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 83,
             port: port_,
           );
         },
@@ -3430,7 +4046,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 84,
             port: port_,
           );
         },
@@ -3499,7 +4115,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 85,
             port: port_,
           );
         },
@@ -3552,7 +4168,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 86,
             port: port_,
           );
         },
@@ -3589,7 +4205,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 74,
+            funcId: 87,
             port: port_,
           );
         },
@@ -3624,7 +4240,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 88,
             port: port_,
           );
         },
@@ -3659,7 +4275,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 89,
             port: port_,
           );
         },
@@ -3694,7 +4310,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 90,
             port: port_,
           );
         },
@@ -3727,7 +4343,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 78,
+            funcId: 91,
             port: port_,
           );
         },
@@ -3760,7 +4376,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 79,
+            funcId: 92,
             port: port_,
           );
         },
@@ -3795,7 +4411,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 80,
+            funcId: 93,
             port: port_,
           );
         },
@@ -3828,7 +4444,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 81,
+            funcId: 94,
             port: port_,
           );
         },
@@ -3861,7 +4477,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 82,
+            funcId: 95,
             port: port_,
           );
         },
@@ -3894,7 +4510,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 83,
+            funcId: 96,
             port: port_,
           );
         },
@@ -3914,6 +4530,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<SignedBitcoinTransactionDto>
+  crateApiBitcoinSingleKeyVerifyBitcoinSingleKeyTransfer({
+    required BitcoinSingleKeyPlanDto plan,
+    required String rawTransactionHex,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_bitcoin_single_key_plan_dto(plan, serializer);
+          sse_encode_String(rawTransactionHex, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 97,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_signed_bitcoin_transaction_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta:
+            kCrateApiBitcoinSingleKeyVerifyBitcoinSingleKeyTransferConstMeta,
+        argValues: [plan, rawTransactionHex],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiBitcoinSingleKeyVerifyBitcoinSingleKeyTransferConstMeta =>
+      const TaskConstMeta(
+        debugName: "verify_bitcoin_single_key_transfer",
+        argNames: ["plan", "rawTransactionHex"],
+      );
+
+  @override
+  Future<SignedBitcoinTransactionDto>
   crateApiBitcoinTransactionVerifyBitcoinTransfer({
     required BitcoinTransactionPlanDto plan,
     required String rawTransactionHex,
@@ -3927,7 +4581,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 84,
+            funcId: 98,
             port: port_,
           );
         },
@@ -3964,7 +4618,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 85,
+            funcId: 99,
             port: port_,
           );
         },
@@ -3994,6 +4648,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RustArcDecrementStrongCountFnType
   get rust_arc_decrement_strong_count_RustBitcoinSigningAccount => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSigningAccount;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_RustBitcoinSingleKeySigner => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_RustBitcoinSingleKeySigner => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_RustEvmSigningAccount => wire
@@ -4026,6 +4688,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return RustBitcoinSigningAccountImpl.frbInternalDcoDecode(
+      raw as List<dynamic>,
+    );
+  }
+
+  @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalDcoDecode(
       raw as List<dynamic>,
     );
   }
@@ -4073,6 +4746,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalDcoDecode(
+      raw as List<dynamic>,
+    );
+  }
+
+  @protected
   RustEvmSigningAccount
   dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     dynamic raw,
@@ -4115,6 +4799,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalDcoDecode(
+      raw as List<dynamic>,
+    );
+  }
+
+  @protected
   RustEvmSigningAccount
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     dynamic raw,
@@ -4152,6 +4847,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return RustBitcoinSigningAccountImpl.frbInternalDcoDecode(
+      raw as List<dynamic>,
+    );
+  }
+
+  @protected
+  RustBitcoinSingleKeySigner
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalDcoDecode(
       raw as List<dynamic>,
     );
   }
@@ -4279,6 +4985,55 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BitcoinSingleKeyAccountDto dco_decode_bitcoin_single_key_account_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BitcoinSingleKeyAccountDto(
+      network: dco_decode_bitcoin_network_dto(arr[0]),
+      address: dco_decode_String(arr[1]),
+      publicKeyHex: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
+  BitcoinSingleKeyPlanDto dco_decode_bitcoin_single_key_plan_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return BitcoinSingleKeyPlanDto(
+      account: dco_decode_bitcoin_single_key_account_dto(arr[0]),
+      unsignedTxHex: dco_decode_String(arr[1]),
+      selectedUtxos: dco_decode_list_bitcoin_single_key_utxo_dto(arr[2]),
+      recipients: dco_decode_list_bitcoin_recipient_dto(arr[3]),
+      rbf: dco_decode_bool(arr[4]),
+      feeRateSatVb: dco_decode_u_64(arr[5]),
+      recipientTotalSat: dco_decode_u_64(arr[6]),
+      changeSat: dco_decode_u_64(arr[7]),
+      feeSat: dco_decode_u_64(arr[8]),
+      estimatedVbytes: dco_decode_u_64(arr[9]),
+    );
+  }
+
+  @protected
+  BitcoinSingleKeyUtxoDto dco_decode_bitcoin_single_key_utxo_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return BitcoinSingleKeyUtxoDto(
+      txid: dco_decode_String(arr[0]),
+      vout: dco_decode_u_32(arr[1]),
+      valueSat: dco_decode_u_64(arr[2]),
+      scriptPubkeyHex: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
   BitcoinTransactionPlanDto dco_decode_bitcoin_transaction_plan_dto(
     dynamic raw,
   ) {
@@ -4327,6 +5082,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BitcoinAccountDto dco_decode_box_autoadd_bitcoin_account_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_bitcoin_account_dto(raw);
+  }
+
+  @protected
+  BitcoinSingleKeyAccountDto
+  dco_decode_box_autoadd_bitcoin_single_key_account_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bitcoin_single_key_account_dto(raw);
+  }
+
+  @protected
+  BitcoinSingleKeyPlanDto dco_decode_box_autoadd_bitcoin_single_key_plan_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bitcoin_single_key_plan_dto(raw);
   }
 
   @protected
@@ -4396,6 +5166,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>)
         .map(dco_decode_bitcoin_recipient_dto)
+        .toList();
+  }
+
+  @protected
+  List<BitcoinSingleKeyUtxoDto> dco_decode_list_bitcoin_single_key_utxo_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_bitcoin_single_key_utxo_dto)
         .toList();
   }
 
@@ -4494,6 +5274,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return SealedBitcoinAccountDto(
       account: dco_decode_bitcoin_account_dto(arr[0]),
       encryptedVault: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  SealedBitcoinSingleKeyDto dco_decode_sealed_bitcoin_single_key_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SealedBitcoinSingleKeyDto(
+      account: dco_decode_bitcoin_single_key_account_dto(arr[0]),
+      encryptedVault: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  SealedImportedBitcoinAccountDto
+  dco_decode_sealed_imported_bitcoin_account_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return SealedImportedBitcoinAccountDto(
+      account: dco_decode_bitcoin_account_dto(arr[0]),
+      encryptedVault: dco_decode_String(arr[1]),
+      isRoot: dco_decode_bool(arr[2]),
     );
   }
 
@@ -4783,6 +5591,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   RustEvmSigningAccount
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     SseDeserializer deserializer,
@@ -4825,6 +5645,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return RustBitcoinSigningAccountImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -4879,6 +5711,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   RustEvmSigningAccount
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     SseDeserializer deserializer,
@@ -4921,6 +5765,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return RustBitcoinSigningAccountImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RustBitcoinSingleKeySigner
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RustBitcoinSingleKeySignerImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -5069,6 +5925,69 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BitcoinSingleKeyAccountDto sse_decode_bitcoin_single_key_account_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_network = sse_decode_bitcoin_network_dto(deserializer);
+    var var_address = sse_decode_String(deserializer);
+    var var_publicKeyHex = sse_decode_String(deserializer);
+    return BitcoinSingleKeyAccountDto(
+      network: var_network,
+      address: var_address,
+      publicKeyHex: var_publicKeyHex,
+    );
+  }
+
+  @protected
+  BitcoinSingleKeyPlanDto sse_decode_bitcoin_single_key_plan_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_account = sse_decode_bitcoin_single_key_account_dto(deserializer);
+    var var_unsignedTxHex = sse_decode_String(deserializer);
+    var var_selectedUtxos = sse_decode_list_bitcoin_single_key_utxo_dto(
+      deserializer,
+    );
+    var var_recipients = sse_decode_list_bitcoin_recipient_dto(deserializer);
+    var var_rbf = sse_decode_bool(deserializer);
+    var var_feeRateSatVb = sse_decode_u_64(deserializer);
+    var var_recipientTotalSat = sse_decode_u_64(deserializer);
+    var var_changeSat = sse_decode_u_64(deserializer);
+    var var_feeSat = sse_decode_u_64(deserializer);
+    var var_estimatedVbytes = sse_decode_u_64(deserializer);
+    return BitcoinSingleKeyPlanDto(
+      account: var_account,
+      unsignedTxHex: var_unsignedTxHex,
+      selectedUtxos: var_selectedUtxos,
+      recipients: var_recipients,
+      rbf: var_rbf,
+      feeRateSatVb: var_feeRateSatVb,
+      recipientTotalSat: var_recipientTotalSat,
+      changeSat: var_changeSat,
+      feeSat: var_feeSat,
+      estimatedVbytes: var_estimatedVbytes,
+    );
+  }
+
+  @protected
+  BitcoinSingleKeyUtxoDto sse_decode_bitcoin_single_key_utxo_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_txid = sse_decode_String(deserializer);
+    var var_vout = sse_decode_u_32(deserializer);
+    var var_valueSat = sse_decode_u_64(deserializer);
+    var var_scriptPubkeyHex = sse_decode_String(deserializer);
+    return BitcoinSingleKeyUtxoDto(
+      txid: var_txid,
+      vout: var_vout,
+      valueSat: var_valueSat,
+      scriptPubkeyHex: var_scriptPubkeyHex,
+    );
+  }
+
+  @protected
   BitcoinTransactionPlanDto sse_decode_bitcoin_transaction_plan_dto(
     SseDeserializer deserializer,
   ) {
@@ -5130,6 +6049,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_bitcoin_account_dto(deserializer));
+  }
+
+  @protected
+  BitcoinSingleKeyAccountDto
+  sse_decode_box_autoadd_bitcoin_single_key_account_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bitcoin_single_key_account_dto(deserializer));
+  }
+
+  @protected
+  BitcoinSingleKeyPlanDto sse_decode_box_autoadd_bitcoin_single_key_plan_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bitcoin_single_key_plan_dto(deserializer));
   }
 
   @protected
@@ -5218,6 +6154,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <BitcoinRecipientDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_bitcoin_recipient_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<BitcoinSingleKeyUtxoDto> sse_decode_list_bitcoin_single_key_utxo_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <BitcoinSingleKeyUtxoDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bitcoin_single_key_utxo_dto(deserializer));
     }
     return ans_;
   }
@@ -5376,6 +6326,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return SealedBitcoinAccountDto(
       account: var_account,
       encryptedVault: var_encryptedVault,
+    );
+  }
+
+  @protected
+  SealedBitcoinSingleKeyDto sse_decode_sealed_bitcoin_single_key_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_account = sse_decode_bitcoin_single_key_account_dto(deserializer);
+    var var_encryptedVault = sse_decode_String(deserializer);
+    return SealedBitcoinSingleKeyDto(
+      account: var_account,
+      encryptedVault: var_encryptedVault,
+    );
+  }
+
+  @protected
+  SealedImportedBitcoinAccountDto
+  sse_decode_sealed_imported_bitcoin_account_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_account = sse_decode_bitcoin_account_dto(deserializer);
+    var var_encryptedVault = sse_decode_String(deserializer);
+    var var_isRoot = sse_decode_bool(deserializer);
+    return SealedImportedBitcoinAccountDto(
+      account: var_account,
+      encryptedVault: var_encryptedVault,
+      isRoot: var_isRoot,
     );
   }
 
@@ -5731,6 +6708,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RustBitcoinSingleKeySignerImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     RustEvmSigningAccount self,
     SseSerializer serializer,
@@ -5777,6 +6767,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as RustBitcoinSigningAccountImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RustBitcoinSingleKeySignerImpl).frbInternalSseEncode(
+        move: false,
+      ),
       serializer,
     );
   }
@@ -5835,6 +6840,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RustBitcoinSingleKeySignerImpl).frbInternalSseEncode(
+        move: false,
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustEvmSigningAccount(
     RustEvmSigningAccount self,
     SseSerializer serializer,
@@ -5881,6 +6901,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as RustBitcoinSigningAccountImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRustBitcoinSingleKeySigner(
+    RustBitcoinSingleKeySigner self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RustBitcoinSingleKeySignerImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -6013,6 +7046,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_bitcoin_single_key_account_dto(
+    BitcoinSingleKeyAccountDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bitcoin_network_dto(self.network, serializer);
+    sse_encode_String(self.address, serializer);
+    sse_encode_String(self.publicKeyHex, serializer);
+  }
+
+  @protected
+  void sse_encode_bitcoin_single_key_plan_dto(
+    BitcoinSingleKeyPlanDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bitcoin_single_key_account_dto(self.account, serializer);
+    sse_encode_String(self.unsignedTxHex, serializer);
+    sse_encode_list_bitcoin_single_key_utxo_dto(self.selectedUtxos, serializer);
+    sse_encode_list_bitcoin_recipient_dto(self.recipients, serializer);
+    sse_encode_bool(self.rbf, serializer);
+    sse_encode_u_64(self.feeRateSatVb, serializer);
+    sse_encode_u_64(self.recipientTotalSat, serializer);
+    sse_encode_u_64(self.changeSat, serializer);
+    sse_encode_u_64(self.feeSat, serializer);
+    sse_encode_u_64(self.estimatedVbytes, serializer);
+  }
+
+  @protected
+  void sse_encode_bitcoin_single_key_utxo_dto(
+    BitcoinSingleKeyUtxoDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.txid, serializer);
+    sse_encode_u_32(self.vout, serializer);
+    sse_encode_u_64(self.valueSat, serializer);
+    sse_encode_String(self.scriptPubkeyHex, serializer);
+  }
+
+  @protected
   void sse_encode_bitcoin_transaction_plan_dto(
     BitcoinTransactionPlanDto self,
     SseSerializer serializer,
@@ -6058,6 +7132,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bitcoin_account_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bitcoin_single_key_account_dto(
+    BitcoinSingleKeyAccountDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bitcoin_single_key_account_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bitcoin_single_key_plan_dto(
+    BitcoinSingleKeyPlanDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bitcoin_single_key_plan_dto(self, serializer);
   }
 
   @protected
@@ -6144,6 +7236,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_bitcoin_recipient_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_bitcoin_single_key_utxo_dto(
+    List<BitcoinSingleKeyUtxoDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bitcoin_single_key_utxo_dto(item, serializer);
     }
   }
 
@@ -6292,6 +7396,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bitcoin_account_dto(self.account, serializer);
     sse_encode_String(self.encryptedVault, serializer);
+  }
+
+  @protected
+  void sse_encode_sealed_bitcoin_single_key_dto(
+    SealedBitcoinSingleKeyDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bitcoin_single_key_account_dto(self.account, serializer);
+    sse_encode_String(self.encryptedVault, serializer);
+  }
+
+  @protected
+  void sse_encode_sealed_imported_bitcoin_account_dto(
+    SealedImportedBitcoinAccountDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bitcoin_account_dto(self.account, serializer);
+    sse_encode_String(self.encryptedVault, serializer);
+    sse_encode_bool(self.isRoot, serializer);
   }
 
   @protected
@@ -6588,6 +7713,16 @@ class RustBitcoinSigningAccountImpl extends RustOpaque
   Future<void> close() => RustLib.instance.api
       .crateApiBitcoinSigningAccountRustBitcoinSigningAccountClose(that: this);
 
+  /// Signs a domain-separated UTF-8 wallet backend auth challenge using the
+  /// account's `External / 0` key. Returns 65-byte recoverable signature hex.
+  Future<String> signAuthChallenge({required String message}) => RustLib
+      .instance
+      .api
+      .crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignAuthChallenge(
+        that: this,
+        message: message,
+      );
+
   Future<String> signPsbt({required String psbtBase64}) => RustLib.instance.api
       .crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignPsbt(
         that: this,
@@ -6598,6 +7733,59 @@ class RustBitcoinSigningAccountImpl extends RustOpaque
     required BitcoinTransactionPlanDto plan,
   }) => RustLib.instance.api
       .crateApiBitcoinSigningAccountRustBitcoinSigningAccountSignTransaction(
+        that: this,
+        plan: plan,
+      );
+}
+
+@sealed
+class RustBitcoinSingleKeySignerImpl extends RustOpaque
+    implements RustBitcoinSingleKeySigner {
+  // Not to be used by end users
+  RustBitcoinSingleKeySignerImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  RustBitcoinSingleKeySignerImpl.frbInternalSseDecode(
+    BigInt ptr,
+    int externalSizeOnNative,
+  ) : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount: RustLib
+        .instance
+        .api
+        .rust_arc_increment_strong_count_RustBitcoinSingleKeySigner,
+    rustArcDecrementStrongCount: RustLib
+        .instance
+        .api
+        .rust_arc_decrement_strong_count_RustBitcoinSingleKeySigner,
+    rustArcDecrementStrongCountPtr: RustLib
+        .instance
+        .api
+        .rust_arc_decrement_strong_count_RustBitcoinSingleKeySignerPtr,
+  );
+
+  Future<BitcoinSingleKeyAccountDto> accountInfo() => RustLib.instance.api
+      .crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerAccountInfo(
+        that: this,
+      );
+
+  Future<void> close() => RustLib.instance.api
+      .crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerClose(that: this);
+
+  Future<String> signAuthChallenge({required String message}) => RustLib
+      .instance
+      .api
+      .crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignAuthChallenge(
+        that: this,
+        message: message,
+      );
+
+  Future<SignedBitcoinTransactionDto> signTransaction({
+    required BitcoinSingleKeyPlanDto plan,
+  }) => RustLib.instance.api
+      .crateApiBitcoinSingleKeyRustBitcoinSingleKeySignerSignTransaction(
         that: this,
         plan: plan,
       );
@@ -6692,6 +7880,16 @@ class RustStellarSigningAccountImpl extends RustOpaque
 
   Future<void> lock() => RustLib.instance.api
       .crateApiStellarSigningAccountRustStellarSigningAccountLock(that: this);
+
+  /// Signs a domain-separated UTF-8 wallet backend auth challenge.
+  /// Returns the 64-byte Ed25519 signature encoded as lowercase hex.
+  Future<String> signAuthChallenge({required String message}) => RustLib
+      .instance
+      .api
+      .crateApiStellarSigningAccountRustStellarSigningAccountSignAuthChallenge(
+        that: this,
+        message: message,
+      );
 
   Future<SignedStellarDto> signInspectedEnvelopeXdr({
     required List<int> envelopeXdr,

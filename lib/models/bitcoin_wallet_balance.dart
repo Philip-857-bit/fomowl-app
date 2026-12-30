@@ -21,6 +21,35 @@ class BitcoinWalletSnapshot {
   static Map<BitcoinPurpose, BitcoinPurposeBalance> _balances(
     BitcoinDiscoverySnapshot snapshot,
   ) {
+    final single = snapshot.singleKeyAccount;
+    if (single != null) {
+      final entry = snapshot.activity[single.address];
+      final confirmed = entry?.confirmedBalanceSats ?? BigInt.zero;
+      final mempool = entry?.mempoolBalanceSats ?? BigInt.zero;
+      final spendable = (entry?.utxos ?? const []).fold(
+        BigInt.zero,
+        (sum, utxo) => sum + utxo.valueSats,
+      );
+      if (confirmed > bitcoinMaxMoneySats ||
+          mempool.abs() > bitcoinMaxMoneySats ||
+          spendable > bitcoinMaxMoneySats ||
+          confirmed + mempool < BigInt.zero ||
+          confirmed + mempool > bitcoinMaxMoneySats) {
+        throw const FormatException('Inconsistent Bitcoin account balances');
+      }
+      return Map.unmodifiable({
+        BitcoinPurpose.bip84: BitcoinPurposeBalance(
+          confirmed,
+          mempool,
+          spendable,
+        ),
+        BitcoinPurpose.bip86: BitcoinPurposeBalance(
+          BigInt.zero,
+          BigInt.zero,
+          BigInt.zero,
+        ),
+      });
+    }
     final result = <BitcoinPurpose, BitcoinPurposeBalance>{};
     for (final purpose in BitcoinPurpose.values) {
       var confirmed = BigInt.zero;

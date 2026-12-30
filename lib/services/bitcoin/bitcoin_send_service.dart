@@ -1,11 +1,13 @@
 import '../../models/bitcoin_account_state.dart';
 import '../../models/bitcoin_network_data.dart';
 import '../../models/bitcoin_wallet_balance.dart';
+import '../../src/rust/api/bitcoin_single_key.dart';
 import '../../src/rust/api/bitcoin_transaction.dart';
 import 'bitcoin_native_crypto.dart';
 import 'bitcoin_account_store.dart';
 import 'bitcoin_address_allocator.dart';
 import 'bitcoin_protected_record.dart';
+import 'bitcoin_single_key_record.dart';
 import '../storage_service.dart';
 import 'bitcoin_network_service.dart';
 import 'bitcoin_wallet_service.dart';
@@ -29,11 +31,27 @@ class BitcoinPreparedTransfer {
   final String walletIdentity;
   final BitcoinProductNetwork network;
   final BitcoinPurpose purpose;
-  final BitcoinTransactionPlanDto plan;
+  final BitcoinTransactionPlanDto? _hdPlan;
+  final BitcoinSingleKeyPlanDto? singleKeyPlan;
 
   /// Friendly presentation only; neither field overrides the verified plan.
   final BitcoinFeeTier requestedFeeTier;
   final bool showFeeTier;
+
+  bool get isSingleKey => singleKeyPlan != null;
+  BitcoinTransactionPlanDto get plan => _hdPlan!;
+  BigInt get recipientTotalSat =>
+      singleKeyPlan?.recipientTotalSat ?? _hdPlan!.recipientTotalSat;
+  BigInt get feeSat => singleKeyPlan?.feeSat ?? _hdPlan!.feeSat;
+  BigInt get changeSat => singleKeyPlan?.changeSat ?? _hdPlan!.changeSat;
+  BigInt get feeRateSatVb =>
+      singleKeyPlan?.feeRateSatVb ?? _hdPlan!.feeRateSatVb;
+  BigInt get estimatedVbytes =>
+      singleKeyPlan?.estimatedVbytes ?? _hdPlan!.estimatedVbytes;
+  List<BitcoinRecipientDto> get recipients =>
+      singleKeyPlan?.recipients ?? _hdPlan!.recipients;
+  bool get rbf => singleKeyPlan?.rbf ?? _hdPlan!.rbf;
+
   BitcoinPreparedTransfer({
     required this.walletIdentity,
     required this.network,
@@ -41,7 +59,8 @@ class BitcoinPreparedTransfer {
     required BitcoinTransactionPlanDto plan,
     this.requestedFeeTier = BitcoinFeeTier.normal,
     this.showFeeTier = false,
-  }) : plan = BitcoinTransactionPlanDto(
+  }) : singleKeyPlan = null,
+       _hdPlan = BitcoinTransactionPlanDto(
          account: plan.account,
          unsignedTxHex: plan.unsignedTxHex,
          selectedUtxos: List.unmodifiable(plan.selectedUtxos),
@@ -53,6 +72,27 @@ class BitcoinPreparedTransfer {
          changeSat: plan.changeSat,
          feeSat: plan.feeSat,
          estimatedVbytes: plan.estimatedVbytes,
+       );
+
+  BitcoinPreparedTransfer.singleKey({
+    required this.walletIdentity,
+    required this.network,
+    required BitcoinSingleKeyPlanDto singleKeyPlan,
+    this.requestedFeeTier = BitcoinFeeTier.normal,
+    this.showFeeTier = false,
+  }) : purpose = BitcoinPurpose.bip84,
+       _hdPlan = null,
+       singleKeyPlan = BitcoinSingleKeyPlanDto(
+         account: singleKeyPlan.account,
+         unsignedTxHex: singleKeyPlan.unsignedTxHex,
+         selectedUtxos: List.unmodifiable(singleKeyPlan.selectedUtxos),
+         recipients: List.unmodifiable(singleKeyPlan.recipients),
+         rbf: singleKeyPlan.rbf,
+         feeRateSatVb: singleKeyPlan.feeRateSatVb,
+         recipientTotalSat: singleKeyPlan.recipientTotalSat,
+         changeSat: singleKeyPlan.changeSat,
+         feeSat: singleKeyPlan.feeSat,
+         estimatedVbytes: singleKeyPlan.estimatedVbytes,
        );
 }
 
@@ -216,6 +256,36 @@ class BitcoinSendService {
       store,
     ).reserved(identity, productNetwork);
     check();
+    final single = snapshot.discovery.singleKeyAccount;
+    if (single != null) {
+      final dto = _singleKeyAccountDto(single);
+      final expectedScript = (await bitcoinSingleKeyScriptPubkey(
+        account: dto,
+      )).toLowerCase();
+      final inputs = await _singleKeyInputs(
+        snapshot,
+        expectedScript,
+        reserved: reserved,
+      );
+      check();
+      final plan = await planBitcoinSingleKeyTransfer(
+        account: dto,
+        utxos: inputs,
+        recipients: [
+          BitcoinRecipientDto(address: recipient, amountSat: amount),
+        ],
+        feeRateSatVb: fees.rate(feeTier),
+        rbf: rbf,
+      );
+      check();
+      return BitcoinPreparedTransfer.singleKey(
+        walletIdentity: identity,
+        network: productNetwork,
+        singleKeyPlan: plan,
+        requestedFeeTier: feeTier,
+        showFeeTier: feeTierWasSelected && fees.hasDistinctTiers,
+      );
+    }
     final selectedPurpose =
         purpose ??
         await selectPurpose(
@@ -287,6 +357,17 @@ class BitcoinSendService {
     final reserved = await BitcoinSubmissionJournal(
       store,
     ).reserved(identity, productNetwork);
+    final single = snapshot.discovery.singleKeyAccount;
+    if (single != null) {
+      return _maximumSingleKeyAmount(
+        snapshot,
+        single,
+        recipient,
+        fees.rate(feeTier),
+        reserved: reserved,
+        isCurrent: isCurrent,
+      );
+    }
     for (final purpose in BitcoinPurpose.values) {
       final state = snapshot.discovery.state.accounts[purpose];
       if (state == null) continue;
@@ -344,5 +425,100 @@ class BitcoinSendService {
       return maximum;
     }
     throw StateError('Insufficient Bitcoin funds including network fee');
+  }
+
+  static BitcoinSingleKeyAccountDto _singleKeyAccountDto(
+    BitcoinSingleKeyMetadata single,
+  ) => BitcoinSingleKeyAccountDto(
+    network: NativeBitcoinCrypto.networkDto(single.network),
+    address: single.address,
+    publicKeyHex: single.publicKeyHex,
+  );
+
+  Future<List<BitcoinSingleKeyUtxoDto>> _singleKeyInputs(
+    BitcoinWalletSnapshot snapshot,
+    String expectedScript, {
+    Set<String> reserved = const {},
+  }) async {
+    final inputs = <BitcoinSingleKeyUtxoDto>[];
+    final outpoints = <String>{};
+    for (final utxo in snapshot.discovery.utxos) {
+      if (!outpoints.add(utxo.outpoint)) {
+        throw StateError('Duplicate Bitcoin outpoint');
+      }
+      if (reserved.contains(utxo.outpoint)) continue;
+      if (utxo.scriptPubkeyHex.toLowerCase() != expectedScript) {
+        throw StateError('Bitcoin UTXO ownership mismatch');
+      }
+      inputs.add(
+        BitcoinSingleKeyUtxoDto(
+          txid: utxo.txid,
+          vout: utxo.vout,
+          valueSat: utxo.valueSats,
+          scriptPubkeyHex: expectedScript,
+        ),
+      );
+    }
+    return inputs;
+  }
+
+  Future<BigInt> _maximumSingleKeyAmount(
+    BitcoinWalletSnapshot snapshot,
+    BitcoinSingleKeyMetadata single,
+    String recipient,
+    BigInt feeRate, {
+    Set<String> reserved = const {},
+    bool Function()? isCurrent,
+  }) async {
+    final dto = _singleKeyAccountDto(single);
+    final expectedScript = (await bitcoinSingleKeyScriptPubkey(
+      account: dto,
+    )).toLowerCase();
+    final inputs = await _singleKeyInputs(
+      snapshot,
+      expectedScript,
+      reserved: reserved,
+    );
+    final available = inputs.fold(
+      BigInt.zero,
+      (sum, input) => sum + input.valueSat,
+    );
+    if (available == BigInt.zero) {
+      throw StateError('Insufficient Bitcoin funds including network fee');
+    }
+    var lower = BigInt.one;
+    var upper = available;
+    BigInt? maximum;
+    while (lower <= upper) {
+      final middle = (lower + upper) >> 1;
+      if (isCurrent?.call() == false) {
+        throw StateError('Bitcoin wallet context changed');
+      }
+      try {
+        await planBitcoinSingleKeyTransfer(
+          account: dto,
+          utxos: inputs,
+          recipients: [
+            BitcoinRecipientDto(address: recipient, amountSat: middle),
+          ],
+          feeRateSatVb: feeRate,
+          rbf: true,
+        );
+        maximum = middle;
+        lower = middle + BigInt.one;
+      } catch (error) {
+        if (error == 'Dust Bitcoin recipient') {
+          lower = middle + BigInt.one;
+        } else if (error == 'Insufficient Bitcoin funds') {
+          upper = middle - BigInt.one;
+        } else {
+          rethrow;
+        }
+      }
+    }
+    if (maximum == null) {
+      throw StateError('Insufficient Bitcoin funds including network fee');
+    }
+    return maximum;
   }
 }

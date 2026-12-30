@@ -77,4 +77,12 @@ impl RustStellarSigningAccount {
             hash_hex: hex::encode(signed.hash),
         })
     }
+    /// Signs a domain-separated UTF-8 wallet backend auth challenge.
+    /// Returns the 64-byte Ed25519 signature encoded as lowercase hex.
+    pub fn sign_auth_challenge(&self, message: String) -> Result<String, String> {
+        let sig = self
+            .session
+            .sign_auth_challenge(&self.handle, message.as_bytes())?;
+        Ok(hex::encode(sig))
+    }
 }
