@@ -2605,6 +2605,7 @@ dependencies = [
 [[package]]
 name = "owllet-core"
 version = "0.3.2"
+source = "git+https://github.com/Philip-857-bit/owllet-core.git?rev=56f9bf21d6f97abafb572b2630f7db24e6d25955#56f9bf21d6f97abafb572b2630f7db24e6d25955"
 dependencies = [
  "aes-gcm",
  "alloy-consensus",
