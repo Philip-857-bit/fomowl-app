@@ -23,3 +23,19 @@
 # Preserve stack traces for crash reporting
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# walletconnect_pay (pulled in by reown_walletkit) ships a commented-out
+# consumer-rules.pro. Preserve JNA and UniFFI bindings under R8 full mode
+# so Native.initIDs(), Structure/@FieldOrder reflection, and uniffi.yttrium_wcpay
+# do not crash at startup.
+-dontwarn com.sun.jna.**
+-dontwarn java.awt.**
+-dontwarn javax.lang.model.**
+-keepattributes *Annotation*,InnerClasses,EnclosingMethod,Signature
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keep class * extends com.sun.jna.Structure { *; }
+-keep class * extends com.sun.jna.Callback { *; }
+-keep class uniffi.** { *; }
+-keepclassmembers class uniffi.** { *; }
