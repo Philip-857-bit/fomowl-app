@@ -17,6 +17,7 @@ import 'api/secp256k1_api.dart';
 import 'api/simple.dart';
 import 'api/solana_tx.dart';
 import 'api/stellar_account.dart';
+import 'api/stellar_envelope.dart';
 import 'api/stellar_signing_account.dart';
 import 'api/stellar_transaction.dart';
 import 'api/stellar_vault.dart';
@@ -196,16 +197,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StellarEnvelopePolicyDto dco_decode_box_autoadd_stellar_envelope_policy_dto(
+    dynamic raw,
+  );
+
+  @protected
   StellarIntentDto dco_decode_box_autoadd_stellar_intent_dto(dynamic raw);
 
   @protected
   StellarIssuedDto dco_decode_box_autoadd_stellar_issued_dto(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
 
   @protected
   List<BitcoinPsbtOutputDto> dco_decode_list_bitcoin_psbt_output_dto(
@@ -225,10 +237,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<StellarAllowedOpDto> dco_decode_list_stellar_allowed_op_dto(dynamic raw);
+
+  @protected
+  List<StellarEnvelopeOpSummaryDto>
+  dco_decode_list_stellar_envelope_op_summary_dto(dynamic raw);
+
+  @protected
+  List<StellarIssuedDto> dco_decode_list_stellar_issued_dto(dynamic raw);
+
+  @protected
+  List<StellarSorobanAuthDto> dco_decode_list_stellar_soroban_auth_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<StellarSorobanInvocationDto>
+  dco_decode_list_stellar_soroban_invocation_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
   StellarIssuedDto? dco_decode_opt_box_autoadd_stellar_issued_dto(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
@@ -251,7 +285,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SolanaPrivateKeyImport dco_decode_solana_private_key_import(dynamic raw);
 
   @protected
+  StellarAllowedOpDto dco_decode_stellar_allowed_op_dto(dynamic raw);
+
+  @protected
   StellarDestinationDto dco_decode_stellar_destination_dto(dynamic raw);
+
+  @protected
+  StellarEnvelopeOpSummaryDto dco_decode_stellar_envelope_op_summary_dto(
+    dynamic raw,
+  );
+
+  @protected
+  StellarEnvelopePolicyDto dco_decode_stellar_envelope_policy_dto(dynamic raw);
+
+  @protected
+  StellarEnvelopeSummaryDto dco_decode_stellar_envelope_summary_dto(
+    dynamic raw,
+  );
 
   @protected
   StellarIntentDto dco_decode_stellar_intent_dto(dynamic raw);
@@ -270,6 +320,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StellarOperationKindDto dco_decode_stellar_operation_kind_dto(dynamic raw);
+
+  @protected
+  StellarSorobanAuthDto dco_decode_stellar_soroban_auth_dto(dynamic raw);
+
+  @protected
+  StellarSorobanInvocationDto dco_decode_stellar_soroban_invocation_dto(
+    dynamic raw,
+  );
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -447,6 +505,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StellarEnvelopePolicyDto sse_decode_box_autoadd_stellar_envelope_policy_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   StellarIntentDto sse_decode_box_autoadd_stellar_intent_dto(
     SseDeserializer deserializer,
   );
@@ -457,10 +520,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
   List<BitcoinPsbtOutputDto> sse_decode_list_bitcoin_psbt_output_dto(
@@ -484,12 +553,38 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<StellarAllowedOpDto> sse_decode_list_stellar_allowed_op_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<StellarEnvelopeOpSummaryDto>
+  sse_decode_list_stellar_envelope_op_summary_dto(SseDeserializer deserializer);
+
+  @protected
+  List<StellarIssuedDto> sse_decode_list_stellar_issued_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<StellarSorobanAuthDto> sse_decode_list_stellar_soroban_auth_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<StellarSorobanInvocationDto>
+  sse_decode_list_stellar_soroban_invocation_dto(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   StellarIssuedDto? sse_decode_opt_box_autoadd_stellar_issued_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
@@ -518,7 +613,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StellarAllowedOpDto sse_decode_stellar_allowed_op_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   StellarDestinationDto sse_decode_stellar_destination_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarEnvelopeOpSummaryDto sse_decode_stellar_envelope_op_summary_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarEnvelopePolicyDto sse_decode_stellar_envelope_policy_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarEnvelopeSummaryDto sse_decode_stellar_envelope_summary_dto(
     SseDeserializer deserializer,
   );
 
@@ -545,6 +660,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StellarOperationKindDto sse_decode_stellar_operation_kind_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarSorobanAuthDto sse_decode_stellar_soroban_auth_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StellarSorobanInvocationDto sse_decode_stellar_soroban_invocation_dto(
     SseDeserializer deserializer,
   );
 
@@ -754,6 +879,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_stellar_envelope_policy_dto(
+    StellarEnvelopePolicyDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_stellar_intent_dto(
     StellarIntentDto self,
     SseSerializer serializer,
@@ -766,10 +897,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_bitcoin_psbt_output_dto(
@@ -799,6 +936,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_stellar_allowed_op_dto(
+    List<StellarAllowedOpDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_stellar_envelope_op_summary_dto(
+    List<StellarEnvelopeOpSummaryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_stellar_issued_dto(
+    List<StellarIssuedDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_stellar_soroban_auth_dto(
+    List<StellarSorobanAuthDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_stellar_soroban_invocation_dto(
+    List<StellarSorobanInvocationDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -806,6 +973,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     StellarIssuedDto? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
@@ -841,8 +1011,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_stellar_allowed_op_dto(
+    StellarAllowedOpDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_stellar_destination_dto(
     StellarDestinationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_envelope_op_summary_dto(
+    StellarEnvelopeOpSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_envelope_policy_dto(
+    StellarEnvelopePolicyDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_envelope_summary_dto(
+    StellarEnvelopeSummaryDto self,
     SseSerializer serializer,
   );
 
@@ -879,6 +1073,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_stellar_operation_kind_dto(
     StellarOperationKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_soroban_auth_dto(
+    StellarSorobanAuthDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_stellar_soroban_invocation_dto(
+    StellarSorobanInvocationDto self,
     SseSerializer serializer,
   );
 

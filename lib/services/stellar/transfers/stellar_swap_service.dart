@@ -3,14 +3,21 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../../config/app_environment.dart';
 import '../../../models/stellar/account.dart';
+import '../../../models/stellar/network.dart';
 import '../../../models/stellar/values.dart';
 import '../../../screens/transaction/transaction_processing_screen.dart';
+import '../../../src/rust/api/stellar_transaction.dart';
+import '../../../utils/sensitive_access_guard.dart';
 import '../../bridge_service.dart';
 import '../../http_client_service.dart';
+import '../../storage_service.dart';
+import '../../wallet_vault_service.dart';
 import '../account/stellar_receive_service.dart';
+import '../crypto/stellar_native_crypto.dart';
 import 'stellar_intent_service.dart';
 import 'stellar_payment_input.dart';
 import 'stellar_testnet_session.dart';
+import 'stellar_xdr_signing_service.dart';
 
 class StellarSwapQuote {
   final String protocol;
@@ -18,6 +25,8 @@ class StellarSwapQuote {
   final String amountOut;
   final String minAmountOut;
   final String? unsignedXdr;
+  final bool trustlineRequired;
+  final String? trustlineXdr;
   final Map<String, dynamic>? pathPayment;
 
   const StellarSwapQuote({
@@ -26,6 +35,8 @@ class StellarSwapQuote {
     required this.amountOut,
     required this.minAmountOut,
     this.unsignedXdr,
+    this.trustlineRequired = false,
+    this.trustlineXdr,
     this.pathPayment,
   });
 
@@ -49,6 +60,8 @@ class StellarSwapQuote {
       amountOut: rawAmountOut,
       minAmountOut: rawMin,
       unsignedXdr: xdr,
+      trustlineRequired: txData['trustlineRequired'] == true,
+      trustlineXdr: txData['trustlineXdr']?.toString(),
       pathPayment: path is Map ? Map<String, dynamic>.from(path) : null,
     );
   }
@@ -109,6 +122,158 @@ class StellarSwapService {
     final decoded = jsonDecode(response.body);
     if (decoded is! Map) return null;
     return StellarSwapQuote.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  /// Executes a same-chain Stellar swap via either Soroswap XDR (inspect ->
+  /// confirm -> sign -> `/swap/stellar/execute`) or Horizon `PathPaymentStrictSend`.
+  Future<String?> executeSameChainSwap({
+    required BuildContext context,
+    required ReceiveTarget target,
+    required StellarSwapQuote quote,
+    required IssuedAsset? sellAsset,
+    required IssuedAsset? buyAsset,
+    required int slippageBps,
+    required EnvelopeConfirmFn confirmEnvelope,
+    required Future<bool> Function(String summary) confirmPathPayment,
+  }) async {
+    const xdrSigner = StellarXdrSigningService();
+    if (quote.trustlineRequired && (quote.trustlineXdr?.isNotEmpty ?? false)) {
+      await xdrSigner.inspectSignAndMaybeSubmit(
+        evmWallet: target.wallet,
+        network: target.network,
+        sourceAddress: target.address,
+        envelopeBase64: quote.trustlineXdr!,
+        soroswapOnly: false,
+        submit: true,
+        submitProvider: 'horizon',
+        confirm: confirmEnvelope,
+        authContext: context,
+        title: 'Enable Asset Trustline',
+      );
+      if (!context.mounted) return null;
+      final refreshed = await quoteSameChainSwap(
+        sellAsset: sellAsset,
+        buyAsset: buyAsset,
+        amountStroops: quote.amountIn,
+        takerAddress: target.address,
+        slippageBps: slippageBps,
+      );
+      if (refreshed == null || refreshed.unsignedXdr == null) {
+        throw StateError('Trustline enabled. Refresh quote to complete swap.');
+      }
+      quote = refreshed;
+    }
+
+    if (quote.unsignedXdr != null && quote.unsignedXdr!.isNotEmpty) {
+      if (!context.mounted) return null;
+      final result = await xdrSigner.inspectSignAndMaybeSubmit(
+        evmWallet: target.wallet,
+        network: target.network,
+        sourceAddress: target.address,
+        envelopeBase64: quote.unsignedXdr!,
+        soroswapOnly: true,
+        submit: true,
+        submitProvider: 'soroswap',
+        confirm: confirmEnvelope,
+        authContext: context,
+        title: 'Review Stellar Swap',
+      );
+      return result['hash']?.toString();
+    }
+
+    final pp = quote.pathPayment;
+    if (pp == null) {
+      throw StateError('Swap quote contains no executable Stellar transaction.');
+    }
+    final sendLabel = sellAsset == null ? 'XLM' : '${sellAsset.code}:${sellAsset.issuer}';
+    final buyLabel = buyAsset == null ? 'XLM' : '${buyAsset.code}:${buyAsset.issuer}';
+    final approved = await confirmPathPayment(
+      'Swap ${formatStroopsDecimal(quote.amountIn)} $sendLabel\n'
+      'Min receive: ${formatStroopsDecimal(quote.minAmountOut)} $buyLabel\n'
+      'Route: Horizon SDEX (PathPaymentStrictSend)',
+    );
+    if (!approved || !context.mounted) return null;
+    if (!await SensitiveAccessGuard.verify(
+      context,
+      reason: 'Authenticate to sign this Stellar swap.',
+      requireTwoFactor: false,
+    )) {
+      return null;
+    }
+    final receive = StellarReceiveService();
+    final evidence = await receive.check(target);
+    final account = evidence?.account;
+    final ledger = evidence?.ledger;
+    if (account is! ActiveStellarAccount || ledger == null) {
+      throw StateError('Stellar account state unavailable. Please retry.');
+    }
+    final pathRaw = pp['path'] is List ? pp['path'] as List : const [];
+    final path = pathRaw
+        .whereType<Map>()
+        .map((m) => StellarIssuedDto(
+              code: m['code'].toString(),
+              issuer: m['issuer'].toString(),
+            ))
+        .toList();
+    final nextSeq = account.sequence + BigInt.one;
+    final maxTime = (ledger.observedLedger.closeTime.millisecondsSinceEpoch ~/ 1000) + 180;
+    final intent = StellarIntentDto(
+      network: target.network == StellarNetwork.testnet
+          ? StellarNetworkDto.testnet
+          : StellarNetworkDto.pubnet,
+      source: target.address,
+      sequence: nextSeq.toString(),
+      feePerOperation: '100',
+      confirmedMaxFee: '100000',
+      maxTime: maxTime.toString(),
+      memoKind: StellarMemoKindDto.none,
+      memoValue: '',
+      operation: StellarOperationDto(
+        kind: StellarOperationKindDto.pathPaymentStrictSend,
+        destination: target.address,
+        asset: sellAsset == null
+            ? null
+            : StellarIssuedDto(code: sellAsset.code, issuer: sellAsset.issuer),
+        units: quote.amountIn,
+        destAsset: buyAsset == null
+            ? null
+            : StellarIssuedDto(code: buyAsset.code, issuer: buyAsset.issuer),
+        destMin: quote.minAmountOut,
+        path: path,
+      ),
+    );
+    final normWallet = target.wallet.trim().toLowerCase();
+    final store = StorageService().stellarAccounts;
+    final gen = store.capture(normWallet);
+    final session = WalletVaultService.generation;
+    final slot = await store.publicStore.read(normWallet, target.network);
+    if (slot == null || slot.gAddress != target.address) {
+      throw StateError('Stellar account mismatch.');
+    }
+    final record = await store.read(normWallet, slot.index, generation: gen);
+    if (record == null) throw StateError('Stellar vault unavailable.');
+    final SignedStellarDto signed;
+    try {
+      signed = await const StellarNativeCrypto().sign(
+        authorizationStillValid: () =>
+            !WalletVaultService.isLocked &&
+            WalletVaultService.generation == session,
+        intent: intent,
+        encryptedVault: record.encryptedVault,
+        key: record.wrappingKey,
+        refreshedSequence: account.sequence.toString(),
+        ledgerCloseTime:
+            (ledger.observedLedger.closeTime.millisecondsSinceEpoch ~/ 1000)
+                .toString(),
+      );
+    } finally {
+      record.wipe();
+    }
+    return StellarXdrSigningService.submitSignedEnvelope(
+      signedBase64: base64Encode(signed.envelope),
+      network: target.network,
+      provider: 'horizon',
+    );
   }
 
   Future<String?> executeStellarBridgeDeposit({

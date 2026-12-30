@@ -3316,15 +3316,86 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     return quote;
   }
 
+  Future<bool> _confirmStellarReviewText(String title, String body) async {
+    if (!mounted) return false;
+    final approved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.cardDark,
+        title: Text(title, style: GoogleFonts.inter(color: Colors.white)),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            body,
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 11,
+              color: Colors.white70,
+              height: 1.4,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: const Text('Reject'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF14B6E7),
+              foregroundColor: Colors.black,
+            ),
+            child: const Text('Confirm & Sign'),
+          ),
+        ],
+      ),
+    );
+    return approved ?? false;
+  }
+
+  Future<void> _executeStellarSwap() async {
+    if (_isSwapFlowActive || _isSwapping) return;
+    final ctx = widget.stellarContext;
+    final quote = _currentStellarQuote;
+    final fromToken = _fromToken;
+    final toToken = _toToken;
+    if (ctx == null || quote == null || fromToken == null || toToken == null) {
+      _showError('Refresh the Stellar swap quote first.');
+      return;
+    }
+    setState(() => _isSwapping = true);
+    try {
+      final hash = await _stellarSwapService.executeSameChainSwap(
+        context: context,
+        target: ctx.target,
+        quote: quote,
+        sellAsset: parseStellarIssuedId(fromToken.contractAddress),
+        buyAsset: parseStellarIssuedId(toToken.contractAddress),
+        slippageBps: _slippageBps,
+        confirmEnvelope: (_, review) =>
+            _confirmStellarReviewText('Review Stellar Swap', review),
+        confirmPathPayment: (summary) =>
+            _confirmStellarReviewText('Review Stellar SDEX Swap', summary),
+      );
+      if (!mounted || hash == null) return;
+      final short = hash.length > 10 ? '${hash.substring(0, 10)}...' : hash;
+      ToastUtils.showSuccess('Stellar swap submitted ($short)');
+      setState(() => _fromController.clear());
+      _getQuote();
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    } finally {
+      if (mounted) setState(() => _isSwapping = false);
+    }
+  }
+
   void _executeSwap() async {
     if (_activeTab != SwapTab.swap ||
         !_runtimeConfig.snapshot.allows(RuntimeFeature.swaps)) {
       return;
     }
     if (_isStellarMode) {
-      _showError(
-        'Same-chain Stellar swap execution is waiting on native XDR signing support. Use the Bridge tab for cross-chain Stellar swaps today.',
-      );
+      await _executeStellarSwap();
       return;
     }
     if (_isSwapFlowActive || _isApproving || _isSwapping) {

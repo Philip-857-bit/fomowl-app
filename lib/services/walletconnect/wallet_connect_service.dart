@@ -19,6 +19,7 @@ import '../blockchain/blockchain_catalog.dart';
 import '../app_unlock_gate.dart';
 import '../rpc_service.dart';
 import '../storage_service.dart';
+import '../stellar/transfers/stellar_xdr_signing_service.dart';
 import '../wallet_service.dart';
 import '../wallet_history_service.dart';
 import 'wallet_connect_models.dart';
@@ -1143,18 +1144,86 @@ class WalletConnectService extends ChangeNotifier {
     }
     final xdr = WalletConnectStellarCodec.extractXdrPayload(params);
     final signer = _stellarXdrSigner;
-    if (signer == null) {
-      throw const WalletConnectPolicyException(
-        4200,
-        'Arbitrary Stellar XDR signing is not yet enabled on this device.',
+    if (signer != null) {
+      return signer(
+        xdr: xdr,
+        chainId: chainId,
+        address: approvedAddress,
+        submit: submit,
       );
     }
-    return signer(
-      xdr: xdr,
-      chainId: chainId,
-      address: approvedAddress,
-      submit: submit,
-    );
+    // Derive StellarNetwork strictly from the session CAIP-2 chain ID, never
+    // from a DApp-supplied passphrase.
+    final StellarNetwork network;
+    if (chainId == WalletConnectPolicy.stellarTestnetChain) {
+      network = StellarNetwork.testnet;
+    } else if (chainId == WalletConnectPolicy.stellarPubnetChain) {
+      network = StellarNetwork.pubnet;
+    } else {
+      throw const WalletConnectPolicyException(
+        4200,
+        'Unsupported Stellar session chain ID.',
+      );
+    }
+    final evmWallet = await _walletService.getCurrentWalletAddress();
+    if (evmWallet == null || evmWallet.isEmpty) {
+      throw const WalletConnectPolicyException(
+        4100,
+        'No active wallet found for Stellar signing.',
+      );
+    }
+    final netLabel = network == StellarNetwork.testnet
+        ? 'Stellar Testnet'
+        : 'Stellar Mainnet';
+    final navContext = appNavigatorKey.currentContext;
+    try {
+      return await const StellarXdrSigningService().inspectSignAndMaybeSubmit(
+        evmWallet: evmWallet,
+        network: network,
+        sourceAddress: approvedAddress,
+        envelopeBase64: xdr,
+        soroswapOnly: false,
+        submit: submit,
+        submitProvider: 'horizon',
+        authContext: (navContext != null && navContext.mounted)
+            ? navContext
+            : null,
+        title: submit
+            ? 'Sign & Submit ($netLabel)'
+            : 'Sign Transaction ($netLabel)',
+        confirm: (summary, formattedReview) async {
+          final ctx = appNavigatorKey.currentContext;
+          if (ctx == null || !ctx.mounted) return false;
+          final approved = await showDialog<bool>(
+            context: ctx,
+            barrierDismissible: false,
+            builder: (dialogCtx) => AlertDialog(
+              title: Text(
+                submit
+                    ? 'Sign & Submit ($netLabel)'
+                    : 'Sign Transaction ($netLabel)',
+              ),
+              content: SingleChildScrollView(
+                child: SelectableText(formattedReview),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx, false),
+                  child: const Text('Reject'),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(dialogCtx, true),
+                  child: const Text('Approve'),
+                ),
+              ],
+            ),
+          );
+          return approved ?? false;
+        },
+      );
+    } catch (error) {
+      throw WalletConnectPolicyException(4001, error.toString());
+    }
   }
 
   void _validateOptionalAddress(

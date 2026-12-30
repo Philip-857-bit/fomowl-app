@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'stellar_envelope.dart';
 import 'stellar_transaction.dart';
 
 // These functions are ignored because they are not marked as `pub`: `from_custody`
@@ -13,6 +14,12 @@ import 'stellar_transaction.dart';
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RustStellarSigningAccount>>
 abstract class RustStellarSigningAccount implements RustOpaqueInterface {
   Future<void> lock();
+
+  Future<SignedStellarDto> signInspectedEnvelopeXdr({
+    required List<int> envelopeXdr,
+    required String expectedHashHex,
+    required StellarEnvelopePolicyDto policy,
+  });
 
   Future<SignedStellarDto> signTransaction({
     required StellarIntentDto intent,

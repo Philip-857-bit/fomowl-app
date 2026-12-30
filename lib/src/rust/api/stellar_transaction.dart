@@ -116,19 +116,31 @@ class StellarOperationDto {
   final String? destination;
   final StellarIssuedDto? asset;
 
-  /// Payment amount, starting balance or trust limit, in 10^-7 units.
+  /// Payment amount, starting balance, trust limit, or strict-send amount, in 10^-7 units.
   final String units;
+  final StellarIssuedDto? destAsset;
+  final String? destMin;
+  final List<StellarIssuedDto> path;
 
   const StellarOperationDto({
     required this.kind,
     this.destination,
     this.asset,
     required this.units,
+    this.destAsset,
+    this.destMin,
+    required this.path,
   });
 
   @override
   int get hashCode =>
-      kind.hashCode ^ destination.hashCode ^ asset.hashCode ^ units.hashCode;
+      kind.hashCode ^
+      destination.hashCode ^
+      asset.hashCode ^
+      units.hashCode ^
+      destAsset.hashCode ^
+      destMin.hashCode ^
+      path.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -138,7 +150,15 @@ class StellarOperationDto {
           kind == other.kind &&
           destination == other.destination &&
           asset == other.asset &&
-          units == other.units;
+          units == other.units &&
+          destAsset == other.destAsset &&
+          destMin == other.destMin &&
+          path == other.path;
 }
 
-enum StellarOperationKindDto { payment, createAccount, changeTrust }
+enum StellarOperationKindDto {
+  payment,
+  createAccount,
+  changeTrust,
+  pathPaymentStrictSend,
+}

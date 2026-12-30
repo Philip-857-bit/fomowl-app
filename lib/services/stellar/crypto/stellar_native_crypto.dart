@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import '../../../models/stellar/values.dart';
 import '../../../src/rust/api/stellar_account.dart' as account;
+import '../../../src/rust/api/stellar_envelope.dart';
 import '../../../src/rust/api/stellar_vault.dart' as vault;
 import '../../../src/rust/api/stellar_transaction.dart';
 
@@ -80,6 +81,54 @@ final class StellarNativeCrypto {
         intent: intent,
         refreshedSequence: refreshedSequence,
         ledgerCloseTime: ledgerCloseTime,
+      );
+    } finally {
+      try {
+        await signer.lock();
+      } finally {
+        signer.dispose();
+      }
+    }
+    checkAccess();
+    return signed;
+  }
+
+  /// Single-parser envelope inspection against an explicit allowlist policy.
+  Future<StellarEnvelopeSummaryDto> inspectEnvelope({
+    required Uint8List envelopeXdr,
+    required StellarEnvelopePolicyDto policy,
+  }) => inspectStellarEnvelopeXdr(envelopeXdr: envelopeXdr, policy: policy);
+
+  /// Signs a previously inspected external V1 envelope strictly matching
+  /// [expectedHashHex] and [policy]. Opens a single-purpose handle and wipes it.
+  Future<SignedStellarDto> signInspectedEnvelope({
+    required bool Function() authorizationStillValid,
+    required String sourceAddress,
+    required Uint8List envelopeXdr,
+    required String expectedHashHex,
+    required StellarEnvelopePolicyDto policy,
+    required String encryptedVault,
+    required Uint8List key,
+  }) async {
+    void checkAccess() {
+      if (!authorizationStillValid()) {
+        throw StateError('Stellar authorization revoked');
+      }
+    }
+
+    checkAccess();
+    late final SignedStellarDto signed;
+    final signer = await vault.openStellarVault(
+      address: sourceAddress,
+      encryptedVault: encryptedVault,
+      wrappingKey: key,
+    );
+    try {
+      checkAccess();
+      signed = await signer.signInspectedEnvelopeXdr(
+        envelopeXdr: envelopeXdr,
+        expectedHashHex: expectedHashHex,
+        policy: policy,
       );
     } finally {
       try {

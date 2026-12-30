@@ -221,6 +221,9 @@ StellarIntentDto stellarIntentDto(StellarTransactionIntent i) {
           ? StellarIssuedDto(code: asset.code, issuer: asset.issuer)
           : null,
       units: s.amountOrLimit.toString(),
+      destAsset: null,
+      destMin: null,
+      path: const [],
     ),
   );
 }

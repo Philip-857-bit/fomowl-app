@@ -65,6 +65,9 @@ void main() {
           kind: StellarOperationKindDto.payment,
           destination: await crypto.derive(seed, 1),
           units: '1',
+          destAsset: null,
+          destMin: null,
+          path: const [],
         ),
       );
       var authorized = true;

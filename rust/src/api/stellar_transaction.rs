@@ -44,13 +44,17 @@ pub enum StellarOperationKindDto {
     Payment,
     CreateAccount,
     ChangeTrust,
+    PathPaymentStrictSend,
 }
 pub struct StellarOperationDto {
     pub kind: StellarOperationKindDto,
     pub destination: Option<String>,
     pub asset: Option<StellarIssuedDto>,
-    /// Payment amount, starting balance or trust limit, in 10^-7 units.
+    /// Payment amount, starting balance, trust limit, or strict-send amount, in 10^-7 units.
     pub units: String,
+    pub dest_asset: Option<StellarIssuedDto>,
+    pub dest_min: Option<String>,
+    pub path: Vec<StellarIssuedDto>,
 }
 pub struct StellarIntentDto {
     pub network: StellarNetworkDto,
@@ -98,6 +102,32 @@ impl StellarIntentDto {
                 asset: asset.asset()?,
                 limit: units,
             },
+            (StellarOperationKindDto::PathPaymentStrictSend, Some(dest), send_asset) => {
+                let dest_min = op
+                    .dest_min
+                    .as_deref()
+                    .ok_or_else(|| "Missing dest_min for PathPaymentStrictSend".to_string())?;
+                let path = op
+                    .path
+                    .into_iter()
+                    .map(StellarIssuedDto::asset)
+                    .collect::<Result<Vec<_>, _>>()?;
+                Operation::PathPaymentStrictSend {
+                    send_asset: send_asset
+                        .map(StellarIssuedDto::asset)
+                        .transpose()?
+                        .unwrap_or(StellarAsset::Native),
+                    send_amount: units,
+                    destination: decode_stellar_destination(&dest)?,
+                    dest_asset: op
+                        .dest_asset
+                        .map(StellarIssuedDto::asset)
+                        .transpose()?
+                        .unwrap_or(StellarAsset::Native),
+                    dest_min: decimal(dest_min)?,
+                    path,
+                }
+            }
             _ => return Err("Invalid Stellar operation fields".into()),
         };
         Ok(StellarTransactionIntent {

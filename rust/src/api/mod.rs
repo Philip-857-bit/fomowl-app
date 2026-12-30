@@ -24,6 +24,7 @@ pub mod bitcoin_transaction;
 pub mod bitcoin_vault;
 pub mod chain_rules;
 pub mod stellar_account;
+pub mod stellar_envelope;
 pub mod stellar_signing_account;
 pub mod stellar_transaction;
 pub mod stellar_vault;

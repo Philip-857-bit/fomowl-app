@@ -8,8 +8,10 @@ import 'package:provider/provider.dart';
 
 import '../../../constants/app_colors.dart';
 import '../../../models/chain.dart';
+import '../../../models/stellar/network.dart';
 import '../../../services/blockchain_service.dart';
 import '../../../services/rpc_service.dart';
+import '../../../services/stellar/transfers/stellar_xdr_signing_service.dart';
 import '../../../services/wallet_history_service.dart';
 import '../../../services/wallet_service.dart';
 import '../../../services/walletconnect/wallet_connect_policy.dart';
@@ -664,6 +666,66 @@ ${DappStellarProvider.injectionSnippet}
               params: params,
               walletService: _walletService,
               permissionService: permissionService,
+              xdrSigner: ({
+                required String xdr,
+                required String chainId,
+                required String address,
+                required bool submit,
+              }) async {
+                final network = chainId == WalletConnectPolicy.stellarTestnetChain
+                    ? StellarNetwork.testnet
+                    : chainId == WalletConnectPolicy.stellarPubnetChain
+                    ? StellarNetwork.pubnet
+                    : throw const WalletConnectPolicyException(
+                        4200,
+                        'Unsupported Stellar network.',
+                      );
+                final evmWallet = await _walletService
+                    .getCurrentWalletAddress();
+                if (evmWallet == null || evmWallet.isEmpty) {
+                  throw const WalletConnectPolicyException(
+                    4100,
+                    'No active wallet found.',
+                  );
+                }
+                if (!context.mounted) {
+                  throw const WalletConnectPolicyException(
+                    4100,
+                    'Browser view is no longer active.',
+                  );
+                }
+                final netLabel = network == StellarNetwork.testnet
+                    ? 'Stellar Testnet'
+                    : 'Stellar Mainnet';
+                try {
+                  return await const StellarXdrSigningService()
+                      .inspectSignAndMaybeSubmit(
+                        evmWallet: evmWallet,
+                        network: network,
+                        sourceAddress: address,
+                        envelopeBase64: xdr,
+                        soroswapOnly: false,
+                        submit: submit,
+                        submitProvider: 'horizon',
+                        authContext: context,
+                        title: 'Sign Transaction ($netLabel)',
+                        confirm: (_, formattedReview) async {
+                          if (!context.mounted) return false;
+                          final approved = await _approvalHandler?.call(
+                            context,
+                            DiscoverProviderApprovalRequest(
+                              title: 'Sign Stellar Transaction ($netLabel)',
+                              message: formattedReview,
+                              confirmLabel: 'Sign',
+                            ),
+                          );
+                          return approved ?? false;
+                        },
+                      );
+                } catch (error) {
+                  throw WalletConnectPolicyException(4001, error.toString());
+                }
+              },
               promptApproval: (site) async {
                 final approved = await _approvalHandler?.call(
                   context,
