@@ -9,6 +9,7 @@ import '../../../../services/blockchain_service.dart';
 import '../../../../services/stellar/account/stellar_home_balance_service.dart';
 import '../../../../services/stellar/assets/stellar_pinned_assets.dart';
 import '../../../../utils/toast_utils.dart';
+import '../../helpers/token_management_query_helper.dart';
 import '../../widgets/token_management/managed_token_tile.dart';
 import '../usdc_setup/usdc_setup_sheet.dart';
 
@@ -198,6 +199,32 @@ class _StellarManagedAssetsSectionState
                     'stellar'.contains(q),
               )
               .toList();
+    final customParsed = TokenManagementQueryHelper.parseStellarAssetQuery(
+      widget.query,
+    );
+    if (customParsed != null) {
+      final customAsset = IssuedAsset(customParsed.code, customParsed.issuer);
+      if (!rows.any((r) => r.asset == customAsset)) {
+        filtered.add((
+          asset: customAsset,
+          token: Token(
+            symbol: customAsset.code,
+            name: customAsset.code,
+            contractAddress: customAsset.issuer,
+            balance: 0,
+            valueUsd: 0,
+            changePercent24h: 0,
+            decimals: 7,
+            networkKey: s.target.network.networkKey,
+          ),
+          enabled: false,
+          native: false,
+          verified: false,
+          balanceStroops: BigInt.zero,
+          trustLabel: 'Custom',
+        ));
+      }
+    }
     if (filtered.isEmpty) {
       return widget.emptyPlaceholder ?? const SizedBox.shrink();
     }

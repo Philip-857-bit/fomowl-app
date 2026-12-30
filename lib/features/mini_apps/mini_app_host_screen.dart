@@ -54,6 +54,7 @@ import '../../screens/transaction/transaction_processing_screen.dart';
 import '../discover/discover_url_utils.dart';
 import 'mini_app_definition.dart';
 import 'mini_app_registry.dart';
+import 'stellar_mini_app_bridge.dart';
 import 'burst_sign_in.dart';
 import 'burst_account_session.dart';
 import 'cashin_execution_error.dart';
@@ -628,6 +629,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
     final String? tronWalletAddress = activeAccount?.getWalletAddressForFamily(
       ChainFamily.tron,
     );
+    final String? stellarWalletAddress =
+        await StellarMiniAppBridge.resolvePublicAddress(walletAddress);
 
     // Surface the wallet-auth (ws_) session token to the mini-app so it can call
     // wallet-scoped backend endpoints (e.g. the affiliate dashboard) as the user.
@@ -680,6 +683,21 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
             },
           )
           .toList(growable: false);
+      if (stellarWalletAddress != null &&
+          !availableNetworks.any(
+            (entry) => entry['networkKey'] == 'stellar:mainnet',
+          )) {
+        availableNetworks = <Map<String, dynamic>>[
+          ...availableNetworks,
+          <String, dynamic>{
+            'networkKey': 'stellar:mainnet',
+            'name': 'Stellar',
+            'symbol': 'XLM',
+            'logoUrl': '/assets/chains/stellar.svg',
+            'chainFamily': 'stellar',
+          },
+        ];
+      }
       // networkKey is "<family>:<rest>" â€” e.g. "evm:56", "tron:mainnet".
       if (activeNetworkKey.contains(':')) {
         final parts = activeNetworkKey.split(':');
@@ -741,6 +759,7 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
         'evmWalletAddress': walletAddress,
         'solanaWalletAddress': solanaWalletAddress,
         'tronWalletAddress': tronWalletAddress,
+        'stellarWalletAddress': stellarWalletAddress,
         'walletAccess': 'gated',
         'permissions': <String, dynamic>{'walletAccess': 'gated'},
         'hasSession': isLoggedIn,
@@ -1784,6 +1803,15 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       };
     }
     final networkKey = payload['networkKey']?.toString().trim() ?? '';
+    if (networkKey == 'stellar:mainnet' || networkKey == 'stellar:pubnet') {
+      final wallet = _bridgeContext['walletAddress']?.toString() ?? '';
+      final balances = await StellarMiniAppBridge.fetchNetworkBalances(wallet);
+      return <String, dynamic>{
+        'ok': true,
+        'complete': true,
+        'balances': balances,
+      };
+    }
     final blockchain = context.read<BlockchainService>();
     if (networkKey.isEmpty ||
         blockchain.availableNetworkEntryForKey(networkKey) == null) {
@@ -2602,6 +2630,24 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
         };
       }
     }
+    if (request['networkKey']?.toString().startsWith('stellar:') == true) {
+      final evmWallet =
+          await _walletService.getCurrentWalletAddress() ??
+          _bridgeContext['walletAddress']?.toString() ??
+          '';
+      if (!mounted) {
+        return const <String, dynamic>{
+          'ok': false,
+          'error': 'Mini-app closed before Stellar transfer.',
+        };
+      }
+      return StellarMiniAppBridge.executeTransfer(
+        context: context,
+        evmWallet: evmWallet,
+        request: request,
+      );
+    }
+
     final reference = request['reference']?.toString().trim() ?? '';
     final action = request['action']?.toString().trim().toLowerCase();
     final networkKey = request['networkKey']?.toString().trim() ?? '';

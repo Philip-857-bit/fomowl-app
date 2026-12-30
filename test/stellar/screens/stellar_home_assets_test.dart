@@ -7,6 +7,7 @@ import 'package:fomowl_wallet/models/stellar/account.dart';
 import 'package:fomowl_wallet/models/stellar/network.dart';
 import 'package:fomowl_wallet/models/stellar/values.dart';
 import 'package:fomowl_wallet/screens/transaction/transaction_processing_screen.dart';
+import 'package:fomowl_wallet/screens/wallet/helpers/token_management_query_helper.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/home/stellar_home_assets_section.dart';
 import 'package:fomowl_wallet/screens/wallet/stellar/home/stellar_managed_assets_section.dart';
 import 'package:fomowl_wallet/services/stellar/account/stellar_activation.dart';
@@ -235,5 +236,20 @@ void main() {
     expect(find.text('Clawback'), findsOneWidget);
     expect(find.text('Euro Coin'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  test('parseStellarAssetQuery accepts CODE:ISSUER and rejects malformed queries', () {
+    const issuer = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
+    final parsed = TokenManagementQueryHelper.parseStellarAssetQuery(
+      'AQUA:$issuer',
+    );
+    expect(parsed, isNotNull);
+    expect(parsed!.code, 'AQUA');
+    expect(parsed.issuer, issuer);
+    expect(TokenManagementQueryHelper.parseStellarAssetQuery('AQUA'), isNull);
+    expect(
+      TokenManagementQueryHelper.parseStellarAssetQuery('AQUA:invalid'),
+      isNull,
+    );
   });
 }
