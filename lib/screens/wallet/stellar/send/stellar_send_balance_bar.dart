@@ -23,17 +23,22 @@ BigInt? maxSendableStroops({
   required DateTime now,
 }) {
   final account = evidence?.account;
-  if (evidence == null || account is! ActiveStellarAccount || account.network != network) {
+  if (evidence == null ||
+      account is! ActiveStellarAccount ||
+      account.network != network) {
     return null;
   }
-  if (!freshLedger(account.observedLedger, now, const Duration(seconds: 30))) return null;
+  if (!freshLedger(account.observedLedger, now, const Duration(seconds: 30)))
+    return null;
   final issued = asset ?? (usdc ? pinnedUsdc(network) : null);
   if (issued != null) {
     if (!evidence.assets.isVerified(issued)) return null;
     final lines = account.balances.where((b) => b.asset == issued);
     if (lines.length != 1) return null;
-    return lines.single.trustline?.authorization == TrustlineAuthorization.authorized
-        ? spendableAsset(lines.single) : null;
+    return lines.single.trustline?.authorization ==
+            TrustlineAuthorization.authorized
+        ? spendableAsset(lines.single)
+        : null;
   }
   final ledger = evidence.ledger;
   if (ledger == null) return null;
@@ -45,8 +50,14 @@ BigInt? maxSendableStroops({
 }
 
 /// Exact BigInt percentage of [max] in stroops.
-BigInt? percentageSendableStroops({required BigInt? max, required int percentage}) =>
-    max == null ? null : percentage == 100 ? max : (max * BigInt.from(percentage)) ~/ BigInt.from(100);
+BigInt? percentageSendableStroops({
+  required BigInt? max,
+  required int percentage,
+}) => max == null
+    ? null
+    : percentage == 100
+    ? max
+    : (max * BigInt.from(percentage)) ~/ BigInt.from(100);
 
 /// Formats stroops as an exact decimal string without trailing zeros.
 String formatEditableStroops(BigInt stroops) {
@@ -70,7 +81,8 @@ class StellarSendBalanceBar extends StatelessWidget {
   final int? selectedPercentage;
   final Color accentColor;
   final VoidCallback onRefresh;
-  final void Function(String formattedAmount, int percentage) onSelectPercentage;
+  final void Function(String formattedAmount, int percentage)
+  onSelectPercentage;
 
   const StellarSendBalanceBar({
     super.key,
@@ -91,14 +103,22 @@ class StellarSendBalanceBar extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final now = DateTime.now();
     final issued = asset ?? (usdc ? pinnedUsdc(network) : null);
-    final max = maxSendableStroops(evidence: evidence, network: network, usdc: usdc, asset: issued, now: now);
+    final max = maxSendableStroops(
+      evidence: evidence,
+      network: network,
+      usdc: usdc,
+      asset: issued,
+      now: now,
+    );
     final reserves = issued == null && evidence?.account is ActiveStellarAccount
         ? StellarReserves.compute(evidence!.account, evidence?.ledger, now: now)
         : null;
     final unit = issued?.code ?? 'XLM';
     final availText = loading && max == null
         ? l.balanceSyncingStatus
-        : max == null ? l.transactionUnavailable : stellarAmount(max, l.transactionUnavailable, unit: unit);
+        : max == null
+        ? l.transactionUnavailable
+        : stellarAmount(max, l.transactionUnavailable, unit: unit);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,17 +126,41 @@ class StellarSendBalanceBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('AMOUNT', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.7)),
+            Text(
+              'AMOUNT',
+              style: GoogleFonts.inter(
+                color: const Color(0xFF94A3B8),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.7,
+              ),
+            ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Balance  $availText', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12)),
+                Text(
+                  'Balance  $availText',
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFF94A3B8),
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(width: 4),
                 InkWell(
                   onTap: loading ? null : onRefresh,
                   child: Padding(
                     padding: const EdgeInsets.all(2),
-                    child: loading ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5)) : const Icon(Icons.refresh_rounded, size: 14, color: Color(0xFF94A3B8)),
+                    child: loading
+                        ? const SizedBox(
+                            width: 12,
+                            height: 12,
+                            child: CircularProgressIndicator(strokeWidth: 1.5),
+                          )
+                        : const Icon(
+                            Icons.refresh_rounded,
+                            size: 14,
+                            color: Color(0xFF94A3B8),
+                          ),
                   ),
                 ),
               ],
@@ -127,37 +171,69 @@ class StellarSendBalanceBar extends StatelessWidget {
         Container(
           height: 64,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(color: const Color(0xFF13161B), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF2A333D))),
+          decoration: BoxDecoration(
+            color: const Color(0xFF13161B),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFF2A333D)),
+          ),
           child: LayoutBuilder(
-            builder: (context, constraints) => ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (context, value, _) {
-                final suffixStyle = GoogleFonts.inter(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600);
-                final fontSize = fittedAmountFontSize(
-                  amountText: value.text,
-                  amountStyleFor: (size) => GoogleFonts.inter(fontSize: size, fontWeight: FontWeight.w700),
-                  suffixText: unit, suffixStyle: suffixStyle, boxWidth: constraints.maxWidth,
-                );
-                return Center(
-                  child: TextField(
-                    controller: controller,
-                    textDirection: TextDirection.ltr,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: GoogleFonts.inter(color: Colors.white, fontSize: fontSize, fontWeight: FontWeight.w700),
-                    decoration: InputDecoration(
-                      border: InputBorder.none, hintText: '0',
-                      hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: fontSize, fontWeight: FontWeight.w700),
-                      suffixText: unit, suffixStyle: suffixStyle,
-                    ),
-                  ),
-                );
-              },
-            ),
+            builder: (context, constraints) =>
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller,
+                  builder: (context, value, _) {
+                    final suffixStyle = GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    );
+                    final fontSize = fittedAmountFontSize(
+                      amountText: value.text,
+                      amountStyleFor: (size) => GoogleFonts.inter(
+                        fontSize: size,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      suffixText: unit,
+                      suffixStyle: suffixStyle,
+                      boxWidth: constraints.maxWidth,
+                    );
+                    return Center(
+                      child: TextField(
+                        controller: controller,
+                        textDirection: TextDirection.ltr,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: fontSize,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: '0',
+                          hintStyle: GoogleFonts.inter(
+                            color: const Color(0xFF64748B),
+                            fontSize: fontSize,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          suffixText: unit,
+                          suffixStyle: suffixStyle,
+                        ),
+                      ),
+                    );
+                  },
+                ),
           ),
         ),
         if (issued == null && reserves != null) ...[
           const SizedBox(height: 8),
-          Text('${l.stellarReserve}: ${stellarAmount(reserves.minimum, l.transactionUnavailable)}', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12)),
+          Text(
+            '${l.stellarReserve}: ${stellarAmount(reserves.minimum, l.transactionUnavailable)}',
+            style: GoogleFonts.inter(
+              color: const Color(0xFF94A3B8),
+              fontSize: 12,
+            ),
+          ),
         ],
         const SizedBox(height: 16),
         Row(
@@ -167,16 +243,35 @@ class StellarSendBalanceBar extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(right: pct == 100 ? 0 : 8),
                   child: OutlinedButton(
-                    onPressed: max == null || max <= BigInt.zero ? null : () {
-                      final amount = percentageSendableStroops(max: max, percentage: pct);
-                      if (amount != null) onSelectPercentage(formatEditableStroops(amount), pct);
-                    },
+                    onPressed: max == null || max <= BigInt.zero
+                        ? null
+                        : () {
+                            final amount = percentageSendableStroops(
+                              max: max,
+                              percentage: pct,
+                            );
+                            if (amount != null)
+                              onSelectPercentage(
+                                formatEditableStroops(amount),
+                                pct,
+                              );
+                          },
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 40),
-                      foregroundColor: selectedPercentage == pct ? Colors.white : const Color(0xFF94A3B8),
-                      backgroundColor: selectedPercentage == pct ? accentColor : const Color(0xFF13161B),
-                      side: BorderSide(color: selectedPercentage == pct ? accentColor : const Color(0xFF2A333D)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      foregroundColor: selectedPercentage == pct
+                          ? Colors.white
+                          : const Color(0xFF94A3B8),
+                      backgroundColor: selectedPercentage == pct
+                          ? accentColor
+                          : const Color(0xFF13161B),
+                      side: BorderSide(
+                        color: selectedPercentage == pct
+                            ? accentColor
+                            : const Color(0xFF2A333D),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     child: Text('$pct%'),
                   ),

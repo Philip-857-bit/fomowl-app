@@ -13,22 +13,18 @@ import '../../services/runtime_config_service.dart';
 import '../../theme/app_chain_theme.dart';
 import '../../utils/in_app_link_router.dart';
 import '../../widgets/entrance_motion.dart';
+import 'transaction_processing_arguments.dart';
 
 BoxDecoration _adaptivePrimaryButtonDecoration(
   AppChainTheme chainTheme, {
   double borderRadius = 12,
   double blurRadius = 12,
   Offset shadowOffset = const Offset(0, 4),
-}) => BoxDecoration(
-  gradient: chainTheme.buttonGradient,
-  borderRadius: BorderRadius.circular(borderRadius),
-  boxShadow: [
-    BoxShadow(
-      color: chainTheme.accentColor.withValues(alpha: 0.35),
-      offset: shadowOffset,
-      blurRadius: blurRadius,
-    ),
-  ],
+}) => adaptiveProcessingButtonDecoration(
+  chainTheme,
+  borderRadius: borderRadius,
+  blurRadius: blurRadius,
+  shadowOffset: shadowOffset,
 );
 
 Color _adaptivePrimaryButtonTextColor(LinearGradient gradient) {
@@ -1204,44 +1200,7 @@ class _ProcessingStatusContentState extends State<_ProcessingStatusContent>
   }
 }
 
-/// Paints a partial arc ring (about 100°) for the loading spinner.
-class _ArcRingPainter extends CustomPainter {
-  _ArcRingPainter({required this.color, required this.strokeWidth});
-
-  final Color color;
-  final double strokeWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    // Draw a background faint ring
-    canvas.drawArc(
-      rect.deflate(strokeWidth / 2),
-      0,
-      2 * 3.14159265,
-      false,
-      paint..color = color.withValues(alpha: 0.08),
-    );
-
-    // Draw the active arc (~100 degrees = ~1.75 radians)
-    canvas.drawArc(
-      rect.deflate(strokeWidth / 2),
-      -1.5708, // start at top (-90°)
-      1.7453, // sweep ~100°
-      false,
-      paint..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _ArcRingPainter oldDelegate) => false;
-}
+typedef _ArcRingPainter = ProcessingArcRingPainter;
 
 class _TransactionSuccessStageView extends StatelessWidget {
   const _TransactionSuccessStageView({

@@ -1,4 +1,7 @@
+import 'blockchain/blockchain_stellar_view_state.dart';
 import 'blockchain/legacy_native_token.dart';
+import 'blockchain/wallet_token_state.dart';
+export 'blockchain/wallet_token_state.dart';
 import '../models/stellar/network.dart';
 import 'stellar/account/stellar_network_selection.dart';
 import 'blockchain/bitcoin_catalog.dart';
@@ -87,22 +90,22 @@ class BlockchainService extends ChangeNotifier {
   static const String _keyCustomTokens = 'custom_tokens_v1';
 
   // Isolated Stellar view selection — never written to legacy active_network_key.
-  StellarNetwork? _activeStellarViewNetwork;
-  bool _activeWalletIsStandaloneStellar = false;
-  StellarNetwork? get activeStellarViewNetwork => _activeStellarViewNetwork;
-  bool get activeWalletIsStandaloneStellar => _activeWalletIsStandaloneStellar;
+  final BlockchainStellarViewState _stellarView = BlockchainStellarViewState();
+  StellarNetwork? get activeStellarViewNetwork =>
+      _stellarView.activeStellarViewNetwork;
+  bool get activeWalletIsStandaloneStellar =>
+      _stellarView.activeWalletIsStandaloneStellar;
   String get activeViewNetworkKey =>
-      _activeStellarViewNetwork?.networkKey ?? activeNetworkKey;
+      _stellarView.displayNetworkKey(activeNetworkKey);
   String get activeViewNetworkDisplaySymbol =>
-      _activeStellarViewNetwork != null ? 'XLM' : activeNetworkDisplaySymbol;
-  String? get activeViewNetworkLogoUrl => _activeStellarViewNetwork != null
-      ? 'assets/images/chains/stellar.svg'
-      : activeNetworkLogoUrl;
+      _stellarView.displayNetworkSymbol(activeNetworkDisplaySymbol);
+  String? get activeViewNetworkLogoUrl =>
+      _stellarView.displayNetworkLogoUrl(activeNetworkLogoUrl);
 
   void setActiveStellarViewNetwork(StellarNetwork? network) {
-    if (_activeStellarViewNetwork == network) return;
-    _activeStellarViewNetwork = network;
-    notifyListeners();
+    if (_stellarView.setViewNetwork(network)) {
+      notifyListeners();
+    }
   }
 
   // State
@@ -269,38 +272,31 @@ class BlockchainService extends ChangeNotifier {
     required Set<ChainFamily> supportedFamilies,
   }) {
     final trimmedAddress = address.trim();
-    final isStandaloneStellar =
-        RegExp(r'^G[A-Z2-7]{55}$').hasMatch(trimmedAddress);
-    final normalizedAddress = isStandaloneStellar
-        ? trimmedAddress
-        : trimmedAddress.toLowerCase();
-    final normalizedFamilies = isStandaloneStellar
-        ? <ChainFamily>{}
-        : supportedFamilies.isEmpty
-        ? <ChainFamily>{ChainFamily.evm}
-        : Set<ChainFamily>.of(supportedFamilies);
+    final resolved = _stellarView.resolveContext(
+      trimmedAddress,
+      supportedFamilies,
+    );
+    final isStandaloneStellar = resolved.isStandalone;
+    final normalizedAddress = resolved.normalizedAddress;
+    final normalizedFamilies = resolved.normalizedFamilies;
     final addressChanged =
         normalizedAddress !=
-        (_activeWalletIsStandaloneStellar
+        (_stellarView.activeWalletIsStandaloneStellar
             ? _activeWalletAddress
             : _activeWalletAddress.toLowerCase());
     final familiesChanged = !_setEquals(
       normalizedFamilies,
       _activeWalletSupportedFamilies,
     );
-    final stellarModeChanged =
-        isStandaloneStellar != _activeWalletIsStandaloneStellar;
-    if (!addressChanged && !familiesChanged && !stellarModeChanged) {
+    if (!addressChanged && !familiesChanged && !resolved.modeChanged) {
       return;
     }
     _activeWalletAddress = trimmedAddress;
     _activeWalletSupportedFamilies = normalizedFamilies;
-    _activeWalletIsStandaloneStellar = isStandaloneStellar;
-    if (isStandaloneStellar) {
-      _activeStellarViewNetwork ??= StellarNetwork.pubnet;
-    } else if (stellarModeChanged) {
-      _activeStellarViewNetwork = null;
-    }
+    _stellarView.applyContext(
+      isStandalone: isStandaloneStellar,
+      modeChanged: resolved.modeChanged,
+    );
     if (_pendingBitcoinNetworkKey != null) {
       if (_pendingBitcoinWalletAddress.isNotEmpty &&
           _pendingBitcoinWalletAddress != normalizedAddress) {
@@ -459,7 +455,7 @@ class BlockchainService extends ChangeNotifier {
   /// Order: ETH(1), BNB(56), Base(8453), Solana, Tron, Polygon(137),
   ///        Arbitrum(42161), Optimism(10), then any other enabled EVM chains.
   List<NetworkEntry> get networkEntries {
-    if (_activeWalletIsStandaloneStellar) return const [];
+    if (activeWalletIsStandaloneStellar) return const [];
     const priorityChainIds = [1, 56, 8453, 137, 42161, 10];
     final entries = <NetworkEntry>[];
     final selectorFamilies = _selectorFamilies;
@@ -1041,7 +1037,7 @@ class BlockchainService extends ChangeNotifier {
   Future<void> saveActiveNetworkForTest() => _saveActiveChain();
 
   void setActiveChain(EvmChain chain) {
-    _activeStellarViewNetwork = null;
+    _stellarView.setViewNetwork(null);
     _clearPendingBitcoinNetwork();
     _activeNetworkKeyOverride = '';
     _activeChain = chain;
@@ -1051,7 +1047,7 @@ class BlockchainService extends ChangeNotifier {
   }
 
   void setActiveChainByChainId(int chainId) {
-    _activeStellarViewNetwork = null;
+    _stellarView.setViewNetwork(null);
     _clearPendingBitcoinNetwork();
     _activeNetworkKeyOverride = '';
     _activeChain = allChains.firstWhere(
@@ -1066,7 +1062,7 @@ class BlockchainService extends ChangeNotifier {
   void setActiveNetworkKey(String networkKey) {
     final family = NetworkKey.tryFamilyOf(networkKey);
     if (family == null || family == ChainFamily.stellar) return;
-    _activeStellarViewNetwork = null;
+    _stellarView.setViewNetwork(null);
     if (family == ChainFamily.bitcoin) {
       if (!isBitcoinNetworkAvailable(networkKey) ||
           !_activeWalletSupportedFamilies.contains(ChainFamily.bitcoin)) {
@@ -2997,79 +2993,86 @@ class BlockchainService extends ChangeNotifier {
         return null;
       }
       final entries = list.map(_asMap).whereType<Map<String, dynamic>>();
-      final tokens = entries.where((e) {
-        return NetworkKey.isLegacyEntry(e, fallback: payloadNetworkKey);
-      }).map((e) {
-        final contractAddress = _asTrimmedString(e['contractAddress']);
-        final entryNetworkKey =
-            _asTrimmedString(e['networkKey']) ?? payloadNetworkKey;
-        final isActiveNativeToken =
-            contractAddress == null && entryNetworkKey == activeNetworkKey;
-        final defaultStandard = switch (NetworkKey.familyOf(entryNetworkKey)) {
-          ChainFamily.stellar => throw UnsupportedError(
-            'Use the Stellar wallet flow',
-          ),
-          ChainFamily.bitcoin =>
-            contractAddress == null
-                ? 'native'
-                : throw UnsupportedError(
-                    'Bitcoin custom tokens are unavailable.',
-                  ),
-          ChainFamily.solana => contractAddress == null ? 'native' : 'spl',
-          ChainFamily.tron => contractAddress == null ? 'native' : 'trc20',
-          ChainFamily.evm => contractAddress == null ? 'native' : 'erc20',
-        };
-        final tokenStandard = TokenStandardCodec.fromWireValue(
-          _asTrimmedString(e['tokenStandard']) ?? defaultStandard,
-        );
-        return Token(
-          // The backend only receives a chain ID, so the locally stored chain
-          // definition is authoritative for user-added network metadata.
-          symbol: isActiveNativeToken
-              ? activeNetworkSymbol
-              : e['symbol']?.toString() ?? '',
-          name: isActiveNativeToken
-              ? activeNetworkName
-              : e['name']?.toString() ?? '',
-          contractAddress: contractAddress,
-          balance: _toDouble(e['balance']),
-          valueUsd: _toDouble(e['valueUsd']),
-          priceUsd: _toDouble(e['priceUsd']),
-          priceStatus:
-              _asTrimmedString(e['priceStatus']) ??
-              _asTrimmedString(e['price_status']) ??
-              (_toDouble(e['priceUsd']) > 0 ? 'found' : 'price_unavailable'),
-          priceUpdatedAt: _parseProviderTimestamp(
-            e['priceUpdatedAt'] ?? e['priceObservedAt'],
-          ),
-          changePercent24h: _toDouble(e['changePercent24h']),
-          decimals: _toInt(e['decimals']) ?? 18,
-          imageUrl: isActiveNativeToken
-              ? activeNetworkLogoUrl
-              : _asTrimmedString(e['imageUrl']),
-          coinGeckoId: isActiveNativeToken
-              ? activeNetworkCoinGeckoId
-              : _coinGeckoIdOrKnown(
-                  _asTrimmedString(e['coinGeckoId']),
-                  contractAddress,
-                  entryNetworkKey,
-                ),
-          isCertified: e['isCertified'] == true,
-          // PATCH: Preserve backend price source for DEX badges.
-          priceSource:
-              _asTrimmedString(e['priceSource']) ??
-              _asTrimmedString(e['price_source']) ??
-              'Unknown',
-          // PATCH: Preserve backend DEX liquidity estimate when supplied.
-          liquidityUsd: _nullableDouble(
-            e['liquidityUsd'] ?? e['liquidity_usd'],
-          ),
-          // PATCH: Preserve backend DEX-only marker when supplied.
-          isDexOnly: e['isDexOnly'] == true || e['is_dex_only'] == true,
-          networkKey: entryNetworkKey,
-          tokenStandard: tokenStandard,
-        );
-      }).toList();
+      final tokens = entries
+          .where((e) {
+            return NetworkKey.isLegacyEntry(e, fallback: payloadNetworkKey);
+          })
+          .map((e) {
+            final contractAddress = _asTrimmedString(e['contractAddress']);
+            final entryNetworkKey =
+                _asTrimmedString(e['networkKey']) ?? payloadNetworkKey;
+            final isActiveNativeToken =
+                contractAddress == null && entryNetworkKey == activeNetworkKey;
+            final defaultStandard = switch (NetworkKey.familyOf(
+              entryNetworkKey,
+            )) {
+              ChainFamily.stellar => throw UnsupportedError(
+                'Use the Stellar wallet flow',
+              ),
+              ChainFamily.bitcoin =>
+                contractAddress == null
+                    ? 'native'
+                    : throw UnsupportedError(
+                        'Bitcoin custom tokens are unavailable.',
+                      ),
+              ChainFamily.solana => contractAddress == null ? 'native' : 'spl',
+              ChainFamily.tron => contractAddress == null ? 'native' : 'trc20',
+              ChainFamily.evm => contractAddress == null ? 'native' : 'erc20',
+            };
+            final tokenStandard = TokenStandardCodec.fromWireValue(
+              _asTrimmedString(e['tokenStandard']) ?? defaultStandard,
+            );
+            return Token(
+              // The backend only receives a chain ID, so the locally stored chain
+              // definition is authoritative for user-added network metadata.
+              symbol: isActiveNativeToken
+                  ? activeNetworkSymbol
+                  : e['symbol']?.toString() ?? '',
+              name: isActiveNativeToken
+                  ? activeNetworkName
+                  : e['name']?.toString() ?? '',
+              contractAddress: contractAddress,
+              balance: _toDouble(e['balance']),
+              valueUsd: _toDouble(e['valueUsd']),
+              priceUsd: _toDouble(e['priceUsd']),
+              priceStatus:
+                  _asTrimmedString(e['priceStatus']) ??
+                  _asTrimmedString(e['price_status']) ??
+                  (_toDouble(e['priceUsd']) > 0
+                      ? 'found'
+                      : 'price_unavailable'),
+              priceUpdatedAt: _parseProviderTimestamp(
+                e['priceUpdatedAt'] ?? e['priceObservedAt'],
+              ),
+              changePercent24h: _toDouble(e['changePercent24h']),
+              decimals: _toInt(e['decimals']) ?? 18,
+              imageUrl: isActiveNativeToken
+                  ? activeNetworkLogoUrl
+                  : _asTrimmedString(e['imageUrl']),
+              coinGeckoId: isActiveNativeToken
+                  ? activeNetworkCoinGeckoId
+                  : _coinGeckoIdOrKnown(
+                      _asTrimmedString(e['coinGeckoId']),
+                      contractAddress,
+                      entryNetworkKey,
+                    ),
+              isCertified: e['isCertified'] == true,
+              // PATCH: Preserve backend price source for DEX badges.
+              priceSource:
+                  _asTrimmedString(e['priceSource']) ??
+                  _asTrimmedString(e['price_source']) ??
+                  'Unknown',
+              // PATCH: Preserve backend DEX liquidity estimate when supplied.
+              liquidityUsd: _nullableDouble(
+                e['liquidityUsd'] ?? e['liquidity_usd'],
+              ),
+              // PATCH: Preserve backend DEX-only marker when supplied.
+              isDexOnly: e['isDexOnly'] == true || e['is_dex_only'] == true,
+              networkKey: entryNetworkKey,
+              tokenStandard: tokenStandard,
+            );
+          })
+          .toList();
 
       final expectedCount = _toInt(discovery['tokenCount']) ?? tokens.length;
       if (expectedCount != tokens.length) {
@@ -3834,42 +3837,6 @@ class _WalletTokensCacheEntry {
     this.isStale = false,
     this.message,
   });
-}
-
-class WalletTokenState {
-  final List<Token> tokens;
-  final String source;
-  final bool isLoading;
-  final bool isStale;
-  final DateTime? lastUpdatedAt;
-  final String? message;
-
-  const WalletTokenState({
-    required this.tokens,
-    required this.source,
-    required this.isLoading,
-    required this.isStale,
-    this.lastUpdatedAt,
-    this.message,
-  });
-
-  WalletTokenState copyWith({
-    List<Token>? tokens,
-    String? source,
-    bool? isLoading,
-    bool? isStale,
-    DateTime? lastUpdatedAt,
-    String? message,
-  }) {
-    return WalletTokenState(
-      tokens: tokens ?? this.tokens,
-      source: source ?? this.source,
-      isLoading: isLoading ?? this.isLoading,
-      isStale: isStale ?? this.isStale,
-      lastUpdatedAt: lastUpdatedAt ?? this.lastUpdatedAt,
-      message: message ?? this.message,
-    );
-  }
 }
 
 class _BackendWalletTokensResponse {

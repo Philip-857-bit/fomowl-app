@@ -1134,7 +1134,8 @@ class BridgeService {
               to: to,
               data: '0x',
               value: BigInt.zero,
-              chainId: (data['chainId'] as num?)?.toInt() ?? stellarBridgeChainId,
+              chainId:
+                  (data['chainId'] as num?)?.toInt() ?? stellarBridgeChainId,
               stellarTo: to,
               stellarMemo: memo,
               stellarAmount: amount,

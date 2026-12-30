@@ -99,7 +99,10 @@ class _SetupState extends State<_SetupSheet> {
 
   Future<void> _submit() async {
     if (busy || submitted || !widget.current()) return;
-    setState(() { busy = true; failed = false; });
+    setState(() {
+      busy = true;
+      failed = false;
+    });
     final active = session = StellarTransferSession(
       widget.target,
       () => mounted && widget.current(),
@@ -115,6 +118,7 @@ class _SetupState extends State<_SetupSheet> {
           changed: reviews++ > 0,
         );
       }
+
       final result = widget.remove
           ? await active.removeAsset(context, widget.asset, confirm)
           : await active.addAsset(context, widget.asset, confirm);
@@ -135,19 +139,19 @@ class _SetupState extends State<_SetupSheet> {
       if (!mounted) return;
       final valid = widget.remove
           ? removalPreview(
-                widget.target,
-                widget.evidence,
-                DateTime.now(),
-                asset: widget.asset,
-              ) !=
-              null
+                  widget.target,
+                  widget.evidence,
+                  DateTime.now(),
+                  asset: widget.asset,
+                ) !=
+                null
           : setupPreview(
-                widget.target,
-                widget.evidence,
-                DateTime.now(),
-                asset: widget.asset,
-              ) !=
-              null;
+                  widget.target,
+                  widget.evidence,
+                  DateTime.now(),
+                  asset: widget.asset,
+                ) !=
+                null;
       if (!widget.current() || !valid) {
         timer.cancel();
         setState(() {});
@@ -187,7 +191,10 @@ class _SetupState extends State<_SetupSheet> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(fontSize: 13, color: Colors.white60)),
+          Text(
+            label,
+            style: GoogleFonts.outfit(fontSize: 13, color: Colors.white60),
+          ),
           const SizedBox(width: 12),
           Flexible(
             child: StellarLtrText(
@@ -208,7 +215,10 @@ class _SetupState extends State<_SetupSheet> {
         color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
     );
     return SafeArea(
       top: false,
@@ -240,19 +250,50 @@ class _SetupState extends State<_SetupSheet> {
                 NetworkBadge(widget.target.network),
                 const SizedBox(height: 16),
                 card([
-                  Text(l.stellarIssuer, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white54)),
+                  Text(
+                    l.stellarIssuer,
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: Colors.white54,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   SelectableText(
                     removal.issuer,
                     textDirection: TextDirection.ltr,
-                    style: GoogleFonts.robotoMono(fontSize: 12, color: Colors.white),
+                    style: GoogleFonts.robotoMono(
+                      fontSize: 12,
+                      color: Colors.white,
+                    ),
                   ),
-                  Divider(height: 18, color: Colors.white.withValues(alpha: 0.1)),
-                  line(l.stellarLimit, stellarAmount(BigInt.zero, l.transactionUnavailable, unit: code)),
-                  line(l.stellarReserve, '+${stellarAmount(removal.reclaimedReserve, l.transactionUnavailable)}'),
-                  line(l.stellarFee, stellarAmount(removal.fee, l.transactionUnavailable)),
+                  Divider(
+                    height: 18,
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
+                  line(
+                    l.stellarLimit,
+                    stellarAmount(
+                      BigInt.zero,
+                      l.transactionUnavailable,
+                      unit: code,
+                    ),
+                  ),
+                  line(
+                    l.stellarReserve,
+                    '+${stellarAmount(removal.reclaimedReserve, l.transactionUnavailable)}',
+                  ),
+                  line(
+                    l.stellarFee,
+                    stellarAmount(removal.fee, l.transactionUnavailable),
+                  ),
                   if (removal.shortfall != null)
-                    line(l.stellarShortfall, stellarAmount(removal.shortfall, l.transactionUnavailable)),
+                    line(
+                      l.stellarShortfall,
+                      stellarAmount(
+                        removal.shortfall,
+                        l.transactionUnavailable,
+                      ),
+                    ),
                 ]),
                 if (removal.block != null) ...[
                   const SizedBox(height: 16),
@@ -292,19 +333,37 @@ class _SetupState extends State<_SetupSheet> {
               ],
               const SizedBox(height: 16),
               card([
-                Text(l.stellarIssuer, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white54)),
+                Text(
+                  l.stellarIssuer,
+                  style: GoogleFonts.outfit(
+                    fontSize: 12,
+                    color: Colors.white54,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 SelectableText(
                   preview.issuer,
                   textDirection: TextDirection.ltr,
-                  style: GoogleFonts.robotoMono(fontSize: 12, color: Colors.white),
+                  style: GoogleFonts.robotoMono(
+                    fontSize: 12,
+                    color: Colors.white,
+                  ),
                 ),
                 Divider(height: 18, color: Colors.white.withValues(alpha: 0.1)),
                 line(l.stellarLimit, 'Unlimited'),
-                line(l.stellarReserve, stellarAmount(preview.reserve, l.transactionUnavailable)),
-                line(l.stellarFee, stellarAmount(preview.fee, l.transactionUnavailable)),
+                line(
+                  l.stellarReserve,
+                  stellarAmount(preview.reserve, l.transactionUnavailable),
+                ),
+                line(
+                  l.stellarFee,
+                  stellarAmount(preview.fee, l.transactionUnavailable),
+                ),
                 if (preview.shortfall != null)
-                  line(l.stellarShortfall, stellarAmount(preview.shortfall, l.transactionUnavailable)),
+                  line(
+                    l.stellarShortfall,
+                    stellarAmount(preview.shortfall, l.transactionUnavailable),
+                  ),
               ]),
               if (preview.shortfall == null) ...[
                 const SizedBox(height: 16),

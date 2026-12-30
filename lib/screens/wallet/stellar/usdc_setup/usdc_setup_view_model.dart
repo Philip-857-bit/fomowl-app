@@ -140,7 +140,8 @@ RemovalPreview? removalPreview(
     code: targetAsset.code,
     displayName: displayName,
     issuer: targetAsset.issuer,
-    clawbackEnabled: clawback || (lines.single.trustline?.clawbackEnabled ?? false),
+    clawbackEnabled:
+        clawback || (lines.single.trustline?.clawbackEnabled ?? false),
     fee: quote.maximumFee,
     reclaimedReserve: ledger.baseReserveStroops,
     shortfall: decision.shortfall,

@@ -87,169 +87,185 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('transaction processing renders Stellar submitting and festive confirmed states', (
-    tester,
-  ) async {
-    final hash = 'a' * 64;
-    final url = stellarExplorerTxUrl(StellarNetwork.pubnet, hash);
-    expect(url, 'https://stellar.expert/explorer/public/tx/$hash');
-    expect(
-      stellarExplorerTxUrl(StellarNetwork.testnet, hash),
-      'https://stellar.expert/explorer/testnet/tx/$hash',
-    );
+  testWidgets(
+    'transaction processing renders Stellar submitting and festive confirmed states',
+    (tester) async {
+      final hash = 'a' * 64;
+      final url = stellarExplorerTxUrl(StellarNetwork.pubnet, hash);
+      expect(url, 'https://stellar.expert/explorer/public/tx/$hash');
+      expect(
+        stellarExplorerTxUrl(StellarNetwork.testnet, hash),
+        'https://stellar.expert/explorer/testnet/tx/$hash',
+      );
 
-    final controller = TransactionProgressController(
-      flow: TransactionProgressFlow.transfer,
-    )..setSwapSubmitting();
-    addTearDown(controller.dispose);
+      final controller = TransactionProgressController(
+        flow: TransactionProgressFlow.transfer,
+      )..setSwapSubmitting();
+      addTearDown(controller.dispose);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: owlletDelegates,
-        onGenerateRoute: (settings) => MaterialPageRoute<void>(
-          settings: RouteSettings(
-            name: '/transaction-processing',
-            arguments: TransactionProcessingArguments(
-              controller: controller,
-              networkKey: StellarNetwork.pubnet.networkKey,
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: owlletDelegates,
+          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+            settings: RouteSettings(
+              name: '/transaction-processing',
+              arguments: TransactionProcessingArguments(
+                controller: controller,
+                networkKey: StellarNetwork.pubnet.networkKey,
+              ),
+            ),
+            builder: (_) =>
+                const TransactionProcessingScreen(festiveOverride: true),
+          ),
+        ),
+      );
+      await tester.pump();
+      final context = tester.element(find.byType(TransactionProcessingScreen));
+      final l = AppLocalizations.of(context);
+      expect(
+        find.byKey(const Key('transaction-processing-primary-button')),
+        findsOneWidget,
+      );
+      expect(find.text(l.transactionDetails), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      controller.setSubmitted(reference: hash, detailsUrl: url);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(l.transactionSubmittedTitle), findsOneWidget);
+      expect(
+        find.byKey(const Key('transaction-submission-result')),
+        findsOneWidget,
+      );
+      expect(find.text(l.viewOnExplorer), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      controller.setConfirmed(reference: hash, detailsUrl: url);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.byKey(const ValueKey<String>('transaction-success-festive')),
+        findsOneWidget,
+      );
+      expect(find.text(l.viewOnExplorer), findsOneWidget);
+      expect(find.text(l.closeLabel), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'multi-asset snapshot renders EURC and PYUSD in Home and Token Management',
+    (tester) async {
+      final eurc = pinnedEurc(target.network);
+      final pyusd = pinnedPyusd(target.network);
+      final usdc = pinnedUsdc(target.network);
+      final multiAssets = StellarAssetVerification(target.network, [
+        usdc,
+        eurc,
+        pyusd,
+      ], report: (_) {});
+      final account = ActiveStellarAccount(
+        target.network,
+        address,
+        observedLedger: observed(),
+        sequence: BigInt.one,
+        subentryCount: 2,
+        numSponsoring: 0,
+        numSponsored: 0,
+        balances: [
+          (
+            asset: StellarAsset.native,
+            balance: BigInt.from(100000000),
+            buyingLiabilities: BigInt.zero,
+            sellingLiabilities: BigInt.zero,
+            trustline: null,
+          ),
+          (
+            asset: eurc,
+            balance: BigInt.from(50000000),
+            buyingLiabilities: BigInt.zero,
+            sellingLiabilities: BigInt.zero,
+            trustline: (
+              limit: StellarNumbers.maxI64,
+              authorization: TrustlineAuthorization.authorized,
+              authRequired: false,
+              authRevocable: true,
+              clawbackEnabled: false,
             ),
           ),
-          builder: (_) =>
-              const TransactionProcessingScreen(festiveOverride: true),
+          (
+            asset: pyusd,
+            balance: BigInt.from(20000000),
+            buyingLiabilities: BigInt.zero,
+            sellingLiabilities: BigInt.zero,
+            trustline: (
+              limit: StellarNumbers.maxI64,
+              authorization: TrustlineAuthorization.authorized,
+              authRequired: false,
+              authRevocable: true,
+              clawbackEnabled: true,
+            ),
+          ),
+        ],
+        signers: const [],
+        thresholds: (masterWeight: 1, low: 1, medium: 1, high: 1),
+      );
+      final snapshot = StellarHomeSnapshot.fromEvidence(
+        target: target,
+        evidence: (
+          account: account,
+          assets: multiAssets,
+          ledger: params(5000000),
+          stats: null,
         ),
-      ),
-    );
-    await tester.pump();
-    final context = tester.element(find.byType(TransactionProcessingScreen));
-    final l = AppLocalizations.of(context);
-    expect(
-      find.byKey(const Key('transaction-processing-primary-button')),
-      findsOneWidget,
-    );
-    expect(find.text(l.transactionDetails), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    controller.setSubmitted(reference: hash, detailsUrl: url);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text(l.transactionSubmittedTitle), findsOneWidget);
-    expect(find.byKey(const Key('transaction-submission-result')), findsOneWidget);
-    expect(find.text(l.viewOnExplorer), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    controller.setConfirmed(reference: hash, detailsUrl: url);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(
-      find.byKey(const ValueKey<String>('transaction-success-festive')),
-      findsOneWidget,
-    );
-    expect(find.text(l.viewOnExplorer), findsOneWidget);
-    expect(find.text(l.closeLabel), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('multi-asset snapshot renders EURC and PYUSD in Home and Token Management', (
-    tester,
-  ) async {
-    final eurc = pinnedEurc(target.network);
-    final pyusd = pinnedPyusd(target.network);
-    final usdc = pinnedUsdc(target.network);
-    final multiAssets = StellarAssetVerification(
-      target.network,
-      [usdc, eurc, pyusd],
-      report: (_) {},
-    );
-    final account = ActiveStellarAccount(
-      target.network,
-      address,
-      observedLedger: observed(),
-      sequence: BigInt.one,
-      subentryCount: 2,
-      numSponsoring: 0,
-      numSponsored: 0,
-      balances: [
-        (
-          asset: StellarAsset.native,
-          balance: BigInt.from(100000000),
-          buyingLiabilities: BigInt.zero,
-          sellingLiabilities: BigInt.zero,
-          trustline: null,
-        ),
-        (
-          asset: eurc,
-          balance: BigInt.from(50000000),
-          buyingLiabilities: BigInt.zero,
-          sellingLiabilities: BigInt.zero,
-          trustline: (
-            limit: StellarNumbers.maxI64,
-            authorization: TrustlineAuthorization.authorized,
-            authRequired: false,
-            authRevocable: true,
-            clawbackEnabled: false,
+        quotes: const {
+          'stellar': (usd: 0.4, change24h: 1.0),
+          'euro-coin': (usd: 1.1, change24h: 0.1),
+          'paypal-usd': (usd: 1.0, change24h: 0.0),
+        },
+        now: now,
+      );
+      expect(snapshot.issuedAssets.length, 2);
+      expect(snapshot.totalUsd, closeTo(4.0 + 5.5 + 2.0, 1e-9));
+      await tester.pumpWidget(
+        wrap(
+          Column(
+            children: [
+              StellarHomeAssetsSection(snapshot: snapshot),
+              StellarManagedAssetsSection(
+                query: 'pyusd',
+                initialSnapshot: snapshot,
+              ),
+            ],
           ),
         ),
-        (
-          asset: pyusd,
-          balance: BigInt.from(20000000),
-          buyingLiabilities: BigInt.zero,
-          sellingLiabilities: BigInt.zero,
-          trustline: (
-            limit: StellarNumbers.maxI64,
-            authorization: TrustlineAuthorization.authorized,
-            authRequired: false,
-            authRevocable: true,
-            clawbackEnabled: true,
-          ),
-        ),
-      ],
-      signers: const [],
-      thresholds: (masterWeight: 1, low: 1, medium: 1, high: 1),
-    );
-    final snapshot = StellarHomeSnapshot.fromEvidence(
-      target: target,
-      evidence: (account: account, assets: multiAssets, ledger: params(5000000), stats: null),
-      quotes: const {
-        'stellar': (usd: 0.4, change24h: 1.0),
-        'euro-coin': (usd: 1.1, change24h: 0.1),
-        'paypal-usd': (usd: 1.0, change24h: 0.0),
-      },
-      now: now,
-    );
-    expect(snapshot.issuedAssets.length, 2);
-    expect(snapshot.totalUsd, closeTo(4.0 + 5.5 + 2.0, 1e-9));
-    await tester.pumpWidget(
-      wrap(
-        Column(
-          children: [
-            StellarHomeAssetsSection(snapshot: snapshot),
-            StellarManagedAssetsSection(query: 'pyusd', initialSnapshot: snapshot),
-          ],
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('EURO COIN'), findsOneWidget);
-    expect(find.text('PAYPAL USD'), findsOneWidget);
-    expect(find.text('PayPal USD'), findsOneWidget);
-    expect(find.text('Clawback'), findsOneWidget);
-    expect(find.text('Euro Coin'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('EURO COIN'), findsOneWidget);
+      expect(find.text('PAYPAL USD'), findsOneWidget);
+      expect(find.text('PayPal USD'), findsOneWidget);
+      expect(find.text('Clawback'), findsOneWidget);
+      expect(find.text('Euro Coin'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  test('parseStellarAssetQuery accepts CODE:ISSUER and rejects malformed queries', () {
-    const issuer = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
-    final parsed = TokenManagementQueryHelper.parseStellarAssetQuery(
-      'AQUA:$issuer',
-    );
-    expect(parsed, isNotNull);
-    expect(parsed!.code, 'AQUA');
-    expect(parsed.issuer, issuer);
-    expect(TokenManagementQueryHelper.parseStellarAssetQuery('AQUA'), isNull);
-    expect(
-      TokenManagementQueryHelper.parseStellarAssetQuery('AQUA:invalid'),
-      isNull,
-    );
-  });
+  test(
+    'parseStellarAssetQuery accepts CODE:ISSUER and rejects malformed queries',
+    () {
+      const issuer = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
+      final parsed = TokenManagementQueryHelper.parseStellarAssetQuery(
+        'AQUA:$issuer',
+      );
+      expect(parsed, isNotNull);
+      expect(parsed!.code, 'AQUA');
+      expect(parsed.issuer, issuer);
+      expect(TokenManagementQueryHelper.parseStellarAssetQuery('AQUA'), isNull);
+      expect(
+        TokenManagementQueryHelper.parseStellarAssetQuery('AQUA:invalid'),
+        isNull,
+      );
+    },
+  );
 }

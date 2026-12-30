@@ -962,7 +962,11 @@ class _TransferConfirmationScreenState
     final nativeDecimals = _nativeDecimalsForFamily(transferFamily);
     final exactFee =
         '${AmountUtils.formatBaseUnits(_gasFeeWei, nativeDecimals, maxFractionDigits: nativeDecimals)} $nativeSymbol';
-    final displayFee = _formatCompactFee(_gasFeeWei, nativeDecimals, nativeSymbol);
+    final displayFee = _formatCompactFee(
+      _gasFeeWei,
+      nativeDecimals,
+      nativeSymbol,
+    );
     final maxTotalDisplay = !feeKnown
         ? '$parsedAmount $symbol + ${l.networkFeeLabel}'
         : isNative

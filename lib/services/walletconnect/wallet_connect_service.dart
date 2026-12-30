@@ -205,7 +205,10 @@ class WalletConnectService extends ChangeNotifier {
   Future<void> _handleSessionProposal(SessionProposalEvent? event) async {
     if (event == null) return;
     final deadline = event.params.expiry * 1000;
-    await _authorization.run('proposal:${event.id}', () => _reviewProposal(event, deadline));
+    await _authorization.run(
+      'proposal:${event.id}',
+      () => _reviewProposal(event, deadline),
+    );
   }
 
   Future<void> _reviewProposal(SessionProposalEvent event, int deadline) async {
@@ -319,7 +322,8 @@ class WalletConnectService extends ChangeNotifier {
     );
 
     final context = DateTime.now().millisecondsSinceEpoch >= deadline
-        ? null : await _waitForReadyModalContext();
+        ? null
+        : await _waitForReadyModalContext();
     if (context == null || !context.mounted || !_readyBefore(deadline)) {
       await kit.rejectSession(
         id: event.id,
@@ -494,8 +498,13 @@ class WalletConnectService extends ChangeNotifier {
   /// Handle incoming Session Request (Signing / Transacting)
   Future<void> _handleSessionRequest(SessionRequestEvent? event) async {
     if (event == null) return;
-    final deadline = DateTime.now().add(const Duration(minutes: 2)).millisecondsSinceEpoch;
-    await _authorization.run('request:${event.topic}:${event.id}', () => _reviewRequest(event, deadline));
+    final deadline = DateTime.now()
+        .add(const Duration(minutes: 2))
+        .millisecondsSinceEpoch;
+    await _authorization.run(
+      'request:${event.topic}:${event.id}',
+      () => _reviewRequest(event, deadline),
+    );
   }
 
   Future<void> _reviewRequest(SessionRequestEvent event, int deadline) async {
@@ -514,7 +523,8 @@ class WalletConnectService extends ChangeNotifier {
       return;
     }
     final session = kit.getActiveSessions()[topic];
-    if (session == null || session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
+    if (session == null ||
+        session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
       await _respondError(
         kit,
         topic: topic,
@@ -616,7 +626,8 @@ class WalletConnectService extends ChangeNotifier {
     );
 
     final context = DateTime.now().millisecondsSinceEpoch >= deadline
-        ? null : await _waitForReadyModalContext();
+        ? null
+        : await _waitForReadyModalContext();
     if (context == null || !context.mounted || !_readyBefore(deadline)) {
       await _respondError(
         kit,
@@ -630,8 +641,13 @@ class WalletConnectService extends ChangeNotifier {
 
     if (!kit.getActiveSessions().containsKey(topic) ||
         session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
-      await _respondError(kit, topic: topic, id: event.id, code: 4100,
-          message: 'The session expired while waiting for unlock.');
+      await _respondError(
+        kit,
+        topic: topic,
+        id: event.id,
+        code: 4100,
+        message: 'The session expired while waiting for unlock.',
+      );
       return;
     }
     final approved = await WalletConnectRequestModal.show(
@@ -666,7 +682,8 @@ class WalletConnectService extends ChangeNotifier {
       reason: 'Authenticate to complete $dappName request.',
       requireTwoFactor: false,
     );
-    if (!authenticated || !_readyBefore(deadline) ||
+    if (!authenticated ||
+        !_readyBefore(deadline) ||
         !kit.getActiveSessions().containsKey(topic) ||
         session.expiry * 1000 <= DateTime.now().millisecondsSinceEpoch) {
       await _respondError(
@@ -683,8 +700,13 @@ class WalletConnectService extends ChangeNotifier {
     try {
       await _validateActiveAccount(chainId, approvedAddress);
       if (!_readyBefore(deadline)) {
-        await _respondError(kit, topic: topic, id: event.id, code: 4001,
-            message: 'Request expired or wallet locked. Request approval again.');
+        await _respondError(
+          kit,
+          topic: topic,
+          id: event.id,
+          code: 4001,
+          message: 'Request expired or wallet locked. Request approval again.',
+        );
         return;
       }
       final result = await _executeRequest(

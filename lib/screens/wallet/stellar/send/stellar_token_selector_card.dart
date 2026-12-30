@@ -45,7 +45,8 @@ class StellarTokenSelectorCard extends StatelessWidget {
     if (acct is ActiveStellarAccount) {
       for (final b in acct.balances) {
         final a = b.asset;
-        if (a is IssuedAsset && seen.add(a)) items.add((asset: a, name: a.code));
+        if (a is IssuedAsset && seen.add(a))
+          items.add((asset: a, name: a.code));
       }
     }
     return items;
@@ -101,7 +102,11 @@ class StellarTokenSelectorCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.arrow_forward_ios, size: 12, color: Color(0xFF94A3B8)),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 12,
+              color: Color(0xFF94A3B8),
+            ),
           ],
         ),
       ),
@@ -160,7 +165,10 @@ class StellarTokenSelectorCard extends StatelessWidget {
                   ),
                   subtitle: Text(
                     '${item.asset?.code ?? 'XLM'} · $netName',
-                    style: GoogleFonts.inter(fontSize: 12, color: Colors.white54),
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: Colors.white54,
+                    ),
                   ),
                   trailing: current == item.asset
                       ? Icon(Icons.check_rounded, color: accentColor)

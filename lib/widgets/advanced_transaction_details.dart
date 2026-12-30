@@ -37,6 +37,7 @@ class _AdvancedTransactionDetailsState
     super.initState();
     _expanded = widget.initiallyExpanded;
   }
+
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white.withValues(alpha: 0.05),

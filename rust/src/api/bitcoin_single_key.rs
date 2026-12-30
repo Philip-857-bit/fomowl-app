@@ -7,8 +7,8 @@ use owllet_core::accounts::bitcoin_single_key::{
 };
 use owllet_core::bitcoin_single_key_vault::{
     export_bitcoin_single_key_wif as core_export_wif,
-    open_bitcoin_single_key_vault as core_open_vault,
-    seal_bitcoin_wif_vault as core_seal_wif, BitcoinSingleKeyHandle, BitcoinSingleKeySession,
+    open_bitcoin_single_key_vault as core_open_vault, seal_bitcoin_wif_vault as core_seal_wif,
+    BitcoinSingleKeyHandle, BitcoinSingleKeySession,
 };
 use owllet_core::transactions::bitcoin::BitcoinRecipient;
 use owllet_core::transactions::bitcoin_single_key::{
@@ -192,8 +192,12 @@ pub fn seal_bitcoin_wif(
 ) -> Result<SealedBitcoinSingleKeyDto, String> {
     let wif = Zeroizing::new(wif);
     let key = Zeroizing::new(wrapping_key);
-    let (account, encrypted_vault) =
-        core_seal_wif(wif.trim(), network.core(), key_bytes(&key)?, &rand::random())?;
+    let (account, encrypted_vault) = core_seal_wif(
+        wif.trim(),
+        network.core(),
+        key_bytes(&key)?,
+        &rand::random(),
+    )?;
     Ok(SealedBitcoinSingleKeyDto {
         account: BitcoinSingleKeyAccountDto::from_core(account)?,
         encrypted_vault,

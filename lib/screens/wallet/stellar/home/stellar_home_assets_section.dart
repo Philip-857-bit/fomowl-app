@@ -31,7 +31,9 @@ class StellarHomeAssetsSection extends StatelessWidget {
     if (s == null) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final isTestnet = s.target.network == StellarNetwork.testnet;
-    final badge = isTestnet ? 'STELLAR · ${l.stellarTestnet.toUpperCase()}' : 'STELLAR';
+    final badge = isTestnet
+        ? 'STELLAR · ${l.stellarTestnet.toUpperCase()}'
+        : 'STELLAR';
     final xlmSubtitle = switch (s.activation) {
       ActivationState.active when s.xlmBalanceStroops != null => stellarAmount(
         s.xlmBalanceStroops,
@@ -86,12 +88,8 @@ class StellarHomeAssetsSection extends StatelessWidget {
             subtitle: l.stellarSetup,
             usdValue: null,
             change24h: null,
-            onTap: () => _open(
-              context,
-              s,
-              isUsdc: true,
-              issuedAsset: usdcAsset,
-            ),
+            onTap: () =>
+                _open(context, s, isUsdc: true, issuedAsset: usdcAsset),
           ),
       ],
     );
@@ -194,10 +192,11 @@ class _StellarRow extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: (isTestnet
-                                  ? AppColors.warning
-                                  : const Color(0xFF14B6E7))
-                              .withValues(alpha: 0.16),
+                          color:
+                              (isTestnet
+                                      ? AppColors.warning
+                                      : const Color(0xFF14B6E7))
+                                  .withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(

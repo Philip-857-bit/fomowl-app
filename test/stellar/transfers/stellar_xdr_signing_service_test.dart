@@ -130,15 +130,28 @@ void main() {
     );
   });
 
-  test('formatEnvelopeReview displays issuer, sanitized memo, and auth tree', () {
-    final text = formatEnvelopeReview(
-      _summary(memoValue: 'order\u202E-42\n'),
-      title: 'Review Swap',
-    );
-    expect(text, contains('Stellar Mainnet'));
-    expect(text, contains('Memo (text): order-42'));
-    expect(text, contains('USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN'));
-    expect(text, contains('Auth (SourceAccount):'));
-    expect(text, contains('transfer @ CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75'));
-  });
+  test(
+    'formatEnvelopeReview displays issuer, sanitized memo, and auth tree',
+    () {
+      final text = formatEnvelopeReview(
+        _summary(memoValue: 'order\u202E-42\n'),
+        title: 'Review Swap',
+      );
+      expect(text, contains('Stellar Mainnet'));
+      expect(text, contains('Memo (text): order-42'));
+      expect(
+        text,
+        contains(
+          'USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+        ),
+      );
+      expect(text, contains('Auth (SourceAccount):'));
+      expect(
+        text,
+        contains(
+          'transfer @ CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75',
+        ),
+      );
+    },
+  );
 }

@@ -444,7 +444,9 @@ class _DecentralizedProfileScreenState
           ),
         ),
         content: Text(
-          warn ? '${l.confirmClearLocalData}\n\n${l.stellarRemoveWarning}' : l.confirmClearLocalData,
+          warn
+              ? '${l.confirmClearLocalData}\n\n${l.stellarRemoveWarning}'
+              : l.confirmClearLocalData,
           style: GoogleFonts.outfit(color: Colors.white70),
         ),
         actions: [

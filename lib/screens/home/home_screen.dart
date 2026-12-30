@@ -3,21 +3,13 @@ import 'dart:convert';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:showcaseview/showcaseview.dart';
 import '../../config/app_environment.dart';
 import '../../constants/app_colors.dart';
-import '../../features/mini_apps/mini_app_host_screen.dart';
-import '../../features/mini_apps/mini_app_registry.dart';
-import '../../features/burst/burst_native_screen.dart';
-import '../../features/burst/burst_theme.dart';
 import '../../features/shell/app_shell_controller.dart';
 import '../../models/chain.dart';
-import '../../models/network_entry.dart';
-import '../../models/stellar/network.dart';
-import '../profile/add_network_screen.dart';
 import '../../models/token.dart';
 import '../../widgets/bottom_navigation.dart';
 import '../../services/wallet_service.dart';
@@ -51,11 +43,11 @@ import '../wallet/stellar/history/stellar_history_screen.dart';
 import '../wallet/stellar/home/stellar_home_assets_section.dart';
 import '../wallet/stellar/receive/stellar_receive_screen.dart';
 import '../wallet/stellar/send/stellar_send_screen.dart';
+import 'home_stellar_coordinator.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/connectivity_banner.dart';
 import 'widgets/home_promo_carousel.dart';
 import 'widgets/home_top_bar.dart';
-import 'widgets/network_selector_sheet.dart';
 import 'widgets/quick_actions_row.dart';
 import 'widgets/tokens_section.dart';
 import '../../services/home_snapshot_service.dart';
@@ -1603,65 +1595,25 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadStellarSnapshot({String? address}) async {
     final targetAddress = (address ?? _lastWalletAddress ?? '').trim();
     final gen = ++_stellarLoadGeneration;
-    final blockchain = _blockchain;
-    if (targetAddress.isEmpty) {
-      if (blockchain?.activeStellarViewNetwork != null) {
-        blockchain!.setActiveStellarViewNetwork(null);
-      }
-      if (mounted && (_stellarSnapshot != null || _stellarTargets.isNotEmpty)) {
-        setState(() {
-          _stellarTargets = const [];
-          _stellarSnapshot = null;
-        });
-      }
-      return;
-    }
-    final targets = await _stellarBalanceService.choices(targetAddress);
-    if (!mounted || gen != _stellarLoadGeneration) return;
-    if ((_lastWalletAddress ?? '').trim().toLowerCase() !=
-        targetAddress.toLowerCase()) {
-      return;
-    }
-    if (targets.isEmpty) {
-      if (blockchain?.activeStellarViewNetwork != null) {
-        blockchain!.setActiveStellarViewNetwork(null);
-      }
-      if (_stellarSnapshot != null || _stellarTargets.isNotEmpty) {
-        setState(() {
-          _stellarTargets = const [];
-          _stellarSnapshot = null;
-        });
-      }
-      return;
-    }
-    final admitted = {for (final t in targets) t.network};
-    var preferred = blockchain?.activeStellarViewNetwork;
-    if (preferred == null && blockchain != null) {
-      final saved = await blockchain.stellarSelection.read(admitted: admitted);
-      if (!mounted || gen != _stellarLoadGeneration) return;
-      if (saved != null && admitted.contains(saved)) {
-        preferred = saved;
-        blockchain.setActiveStellarViewNetwork(saved);
-      }
-    } else if (preferred != null && !admitted.contains(preferred)) {
-      preferred = null;
-      blockchain?.setActiveStellarViewNetwork(null);
-    }
-    final target = preferred != null
-        ? targets.firstWhere((t) => t.network == preferred)
-        : targets.firstWhere(
-            (t) => t.network == StellarNetwork.pubnet,
-            orElse: () => targets.first,
-          );
-    final next = await _stellarBalanceService.loadTarget(target);
-    if (!mounted || gen != _stellarLoadGeneration) return;
-    if ((_lastWalletAddress ?? '').trim().toLowerCase() !=
-        targetAddress.toLowerCase()) {
+    final result = await resolveHomeStellarSnapshot(
+      targetAddress: targetAddress,
+      blockchain: _blockchain,
+      balanceService: _stellarBalanceService,
+      isStillCurrent: () =>
+          mounted &&
+          gen == _stellarLoadGeneration &&
+          (_lastWalletAddress ?? '').trim().toLowerCase() ==
+              targetAddress.toLowerCase(),
+    );
+    if (!mounted || result == null) return;
+    if (result.targets.isEmpty &&
+        _stellarSnapshot == null &&
+        _stellarTargets.isEmpty) {
       return;
     }
     setState(() {
-      _stellarTargets = targets;
-      _stellarSnapshot = next;
+      _stellarTargets = result.targets;
+      _stellarSnapshot = result.snapshot;
     });
   }
 
@@ -1843,61 +1795,14 @@ class _HomeScreenState extends State<HomeScreen> {
     await InAppLinkRouter.open(context, 'https://t.me/FOMOWL');
   }
 
-  Future<void> _openOwlletPayDeposit() async {
-    if (context.read<BlockchainService>().activeFamily == ChainFamily.bitcoin) {
-      ToastUtils.showInfo('Bitcoin payments are not available yet.');
-      return;
-    }
-    final base = OwlletMiniApps.owlletPay.configuredLaunchUri;
-    final depositUrl = base?.replace(path: '/deposit').toString();
-    await Navigator.pushNamed(
-      context,
-      '/owllet-pay',
-      arguments: MiniAppHostArguments(
-        miniAppId: 'owllet_pay',
-        launchSource: 'home_deposit',
-        initialUrl: depositUrl,
-      ),
-    );
-    if (!mounted) return;
-    final blockchain = context.read<BlockchainService>();
-    final wallet = blockchain.activeWalletAddress.trim();
-    if (wallet.isNotEmpty) {
-      await blockchain.requestTransactionBalanceRefresh(
-        walletAddress: wallet,
-        networkKey: blockchain.activeNetworkKey,
-        family: 'transfer',
-        operationReference:
-            'owllet-pay-deposit-return-${DateTime.now().microsecondsSinceEpoch}',
-      );
-    }
-    if (mounted) {
-      await _refreshBalancesAfterMiniApp();
-    }
-  }
+  Future<void> _openOwlletPayDeposit() => openHomeOwlletPayDeposit(
+    context: context,
+    refreshBalancesAfterMiniApp: _refreshBalancesAfterMiniApp,
+  );
 
-  /// Open OwlletPay straight on its withdraw (off-ramp) page. The
-  /// hosted app's own middleware redirects unauthenticated users to its login
-  /// screen and returns them to `/withdraw` after signing in, so we only need to
-  /// point the host at the withdraw URL here. Falls back to the mini app's base
-  /// launch URL when the deep link can't be built.
-  void _openCashInWithdraw() {
-    final base = OwlletMiniApps.owlletPay.configuredLaunchUri;
-    final withdrawUrl = base?.replace(path: '/withdraw').toString();
-    Navigator.pushNamed(
-      context,
-      '/owllet-pay',
-      arguments: MiniAppHostArguments(
-        miniAppId: 'owllet_pay',
-        launchSource: 'home_withdraw',
-        initialUrl: withdrawUrl,
-      ),
-    );
-  }
+  void _openCashInWithdraw() => openHomeCashInWithdraw(context);
 
-  void _openSettingsScreen() {
-    Navigator.pushNamed(context, '/profile');
-  }
+  void _openSettingsScreen() => Navigator.pushNamed(context, '/profile');
 
   Future<void> _openTokenManager() async {
     final hasChanges = await Navigator.pushNamed(context, '/token-management');
@@ -1918,133 +1823,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _openNativeBurst() async {
-    var production = false;
-    if (AppEnvironment.backendHost == 'corestaging.owlletapp.com') {
-      final selection = await showModalBottomSheet<bool>(
-        context: context,
-        builder: (sheetContext) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: const Text('Staging Burst'),
-                onTap: () => Navigator.pop(sheetContext, false),
-              ),
-              ListTile(
-                title: const Text('Production Burst'),
-                subtitle: const Text('Use live campaigns and transactions'),
-                onTap: () => Navigator.pop(sheetContext, true),
-              ),
-            ],
-          ),
-        ),
-      );
-      if (selection == null || !mounted) return;
-      production = selection;
-    }
-    await Navigator.of(context).push(
-      BurstPageRoute<void>(
-        builder: (_) => BurstNativeScreen(production: production),
-      ),
-    );
-  }
+  Future<void> _openNativeBurst() => openHomeNativeBurst(context);
 
-  void _showNetworkSelector() {
-    final blockchain = Provider.of<BlockchainService>(context, listen: false);
-    final entries = <NetworkEntry>[
-      ...blockchain.networkEntries,
-      for (final t in _stellarTargets) StellarNetworkEntry(t.network),
-    ];
-    final admittedStellar = {for (final t in _stellarTargets) t.network};
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.cardDark,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => NetworkSelectorSheet(
-        entries: entries,
-        activeNetworkKey: blockchain.activeViewNetworkKey,
-        onSelect: (entry) {
-          if (entry is StellarNetworkEntry) {
-            blockchain.setActiveStellarViewNetwork(entry.network);
-            unawaited(
-              blockchain.stellarSelection.select(
-                entry.network,
-                admitted: admittedStellar,
-              ),
-            );
-            unawaited(_loadStellarSnapshot());
-          } else {
-            blockchain.setActiveStellarViewNetwork(null);
-            unawaited(blockchain.stellarSelection.clear());
-            blockchain.setActiveNetworkKey(entry.networkKey);
-          }
-          Navigator.pop(ctx);
-        },
-        onAddCustomNetwork: blockchain.enabledFamilies.contains(ChainFamily.evm)
-            ? () async {
-                Navigator.pop(ctx);
-                await Navigator.pushNamed(context, '/add-network');
-              }
-            : null,
-        onEditCustom: (chain) async {
-          Navigator.pop(ctx);
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddNetworkScreen(existing: chain),
-            ),
-          );
-        },
-        onDeleteCustom: (chain) async {
-          Navigator.pop(ctx);
-          await _confirmDeleteCustomNetwork(blockchain, chain);
-        },
-      ),
-    );
-  }
-
-  Future<void> _confirmDeleteCustomNetwork(
-    BlockchainService blockchain,
-    EvmChain chain,
-  ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: AppColors.cardDark,
-        title: Text(
-          'Remove ${chain.name}?',
-          style: GoogleFonts.outfit(color: Colors.white),
-        ),
-        content: Text(
-          'This removes the custom network from this device.',
-          style: GoogleFonts.outfit(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx, false),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.outfit(color: Colors.white54),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx, true),
-            child: Text(
-              'Remove',
-              style: GoogleFonts.outfit(color: AppColors.accentRed),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
-      await blockchain.removeCustomChain(chain.chainId);
-    }
-  }
+  void _showNetworkSelector() => showHomeNetworkSelector(
+    context: context,
+    stellarTargets: _stellarTargets,
+    onReloadStellar: () => _loadStellarSnapshot(),
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -14,8 +14,7 @@ import 'package:fomowl_wallet/services/bitcoin/bitcoin_single_key_record.dart';
 import 'package:fomowl_wallet/services/stellar/network/stellar_http_transport.dart';
 
 void main() {
-  const validG =
-      'GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6';
+  const validG = 'GDRXE2BQUC3AZNPVFSCEZ76NJ3WWL25FYFK6RGZGIEKWE4SOOHSUJUJ6';
   const validBtc = 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu';
   const validPubHex =
       '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
@@ -56,18 +55,12 @@ void main() {
   });
 
   test('StellarHttpTransport accepts uppercase G... and rejects lowercase', () {
-    final transport = StellarHttpTransport(
-      validG,
-      allowed: (_, _) => true,
-    );
+    final transport = StellarHttpTransport(validG, allowed: (_, _) => true);
     expect(transport.walletIdentity, validG);
     transport.dispose();
 
     expect(
-      () => StellarHttpTransport(
-        validG.toLowerCase(),
-        allowed: (_, _) => true,
-      ),
+      () => StellarHttpTransport(validG.toLowerCase(), allowed: (_, _) => true),
       throwsA(anything),
     );
   });

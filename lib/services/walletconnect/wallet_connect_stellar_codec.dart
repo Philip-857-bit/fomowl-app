@@ -22,8 +22,7 @@ class WalletConnectStellarCodec {
   static const int maxXdrBytes = 65536;
   static const String pubnetPassphrase =
       'Public Global Stellar Network ; September 2015';
-  static const String testnetPassphrase =
-      'Test SDF Network ; September 2015';
+  static const String testnetPassphrase = 'Test SDF Network ; September 2015';
 
   static String networkPassphraseForChain(String chainId) =>
       chainId == WalletConnectPolicy.stellarTestnetChain

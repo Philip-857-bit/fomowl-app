@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'bitcoin_bridge_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:decimal/decimal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,11 +7,9 @@ import 'package:showcaseview/showcaseview.dart';
 import '../../constants/app_colors.dart';
 import '../../features/shell/app_shell_controller.dart';
 import '../../l10n/app_localizations.dart';
-import '../../theme/app_chain_theme.dart';
 import '../../widgets/bottom_navigation.dart';
 import '../../models/token.dart';
 import '../../models/token_standard.dart';
-import '../../models/stellar/network.dart';
 import '../../services/cow_limit_order_signing.dart';
 import '../../services/swap_service.dart';
 import '../../services/bridge_service.dart';
@@ -24,7 +20,6 @@ import '../../services/solana_limit_service.dart';
 import '../../services/solana_swap_execution_service.dart';
 import '../../services/tron_swap_execution_service.dart';
 import '../../services/stellar/transfers/stellar_swap_service.dart';
-import '../../services/stellar/transfers/stellar_xdr_signing_service.dart';
 import '../../services/wallet_service.dart';
 import '../../models/chain.dart';
 import '../../services/blockchain_service.dart';
@@ -41,7 +36,6 @@ import '../../utils/amount_utils.dart';
 import '../../utils/app_error_utils.dart';
 import '../../utils/swap_quote_error_messages.dart';
 import '../../utils/toast_utils.dart';
-import '../../utils/token_visibility_utils.dart';
 import '../../utils/token_trust_utils.dart';
 import '../../utils/value_formatter.dart';
 import '../../utils/sensitive_access_guard.dart';
@@ -55,13 +49,14 @@ import 'swap_screen_helpers.dart';
 import 'logic/limit_order_draft.dart';
 import 'logic/limit_order_expiry.dart';
 import 'logic/limit_order_readiness.dart';
+import 'logic/limit_price_calculator.dart';
 import 'logic/non_evm_quote_coordinator.dart';
 import 'logic/stellar_swap_adapter.dart';
+import 'logic/stellar_swap_coordinator.dart';
 import 'logic/swap_price_cache.dart';
 import 'logic/swap_quote_state.dart';
 import 'widgets/bridge_tab_content.dart';
 import 'widgets/swap_limit_widgets.dart';
-import 'widgets/swap_network_card.dart';
 import 'widgets/swap_tab_content.dart';
 import 'widgets/swap_token_selector_dialog.dart';
 
@@ -950,70 +945,12 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     _applySuggestedLimitSide();
   }
 
-  List<Token> _visibleTokens(List<Token> tokens) {
-    final stellarCtx = widget.stellarContext;
-    if (stellarCtx != null) {
-      return buildStellarSwapTokens(
-        stellarCtx.target.network,
-        stellarCtx.evidence,
-      );
-    }
-    final blockchain = Provider.of<BlockchainService>(context, listen: false);
-    final chainId = blockchain.activeTokenStorageChainId;
-    final base = _visibleTokensForChain(tokens, chainId);
-
-    // Merge custom tokens added by the user that may not yet appear in the live
-    // wallet-tokens list (e.g. zero-balance tokens the backend omits).
-    final existing = {
-      for (final t in base)
-        (t.contractAddress?.trim().toLowerCase() ?? '').isNotEmpty
-            ? t.contractAddress!.trim().toLowerCase()
-            : t.symbol.toLowerCase(),
-    };
-
-    final extra = <Token>[];
-    for (final custom in blockchain.customTokensForActiveChain) {
-      final addr = custom.address.trim().toLowerCase();
-      if (addr.isNotEmpty && existing.contains(addr)) continue;
-      final token = Token(
-        symbol: custom.symbol,
-        name: custom.name,
-        contractAddress: custom.address,
-        balance: 0,
-        valueUsd: 0,
-        priceUsd: 0,
-        changePercent24h: 0,
-        decimals: custom.decimals,
-        imageUrl: custom.imageUrl,
-        coinGeckoId: custom.coinGeckoId,
-        isCertified: false,
-        networkKey: custom.networkKey,
-        tokenStandard: custom.tokenStandard,
-      );
-      if (!isSwapEligibleTokenForChain(token, chainId)) continue;
-      extra.add(token);
-    }
-
-    if (extra.isEmpty) return base;
-    return [...base, ...extra];
-  }
-
-  List<Token> _visibleTokensForChain(List<Token> tokens, int chainId) {
-    final hiddenTokens = _tokenVisibilityService.getHiddenTokens(chainId);
-    return tokens.where((token) {
-      if (!isSwapEligibleTokenForChain(token, chainId)) {
-        return false;
-      }
-      if (hiddenTokens.isEmpty) {
-        return true;
-      }
-      final contractAddress = token.contractAddress ?? '';
-      if (contractAddress.isEmpty) {
-        return true;
-      }
-      return !TokenVisibilityUtils.contains(hiddenTokens, token);
-    }).toList();
-  }
+  List<Token> _visibleTokens(List<Token> tokens) => resolveVisibleSwapTokens(
+    tokens: tokens,
+    blockchain: Provider.of<BlockchainService>(context, listen: false),
+    visibilityService: _tokenVisibilityService,
+    stellarContext: widget.stellarContext,
+  );
 
   Future<void> _showTokenSelector(bool isFrom) async {
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
@@ -3317,43 +3254,6 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     return quote;
   }
 
-  Future<bool> _confirmStellarReviewText(String title, String body) async {
-    if (!mounted) return false;
-    final approved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: AppColors.cardDark,
-        title: Text(title, style: GoogleFonts.inter(color: Colors.white)),
-        content: SingleChildScrollView(
-          child: SelectableText(
-            body,
-            style: GoogleFonts.jetBrainsMono(
-              fontSize: 11,
-              color: Colors.white70,
-              height: 1.4,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx, false),
-            child: const Text('Reject'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(dialogCtx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF14B6E7),
-              foregroundColor: Colors.black,
-            ),
-            child: const Text('Confirm & Sign'),
-          ),
-        ],
-      ),
-    );
-    return approved ?? false;
-  }
-
   Future<void> _executeStellarSwap() async {
     if (_isSwapFlowActive || _isSwapping) return;
     final ctx = widget.stellarContext;
@@ -3366,28 +3266,17 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     }
     setState(() => _isSwapping = true);
     try {
-      final result = await _stellarSwapService.executeSameChainSwap(
+      final submitted = await runStellarSwapExecution(
         context: context,
-        target: ctx.target,
+        service: _stellarSwapService,
+        launchContext: ctx,
         quote: quote,
-        sellAsset: parseStellarIssuedId(fromToken.contractAddress),
-        buyAsset: parseStellarIssuedId(toToken.contractAddress),
+        sellContract: fromToken.contractAddress,
+        buyContract: toToken.contractAddress,
         slippageBps: _slippageBps,
-        confirmEnvelope: (_, review) =>
-            _confirmStellarReviewText('Review Stellar Swap', review),
-        confirmPathPayment: (summary) =>
-            _confirmStellarReviewText('Review Stellar SDEX Swap', summary),
+        onError: _showError,
       );
-      if (!mounted || result == null) return;
-      final hash = result.hash;
-      final short = hash.length > 10 ? '${hash.substring(0, 10)}...' : hash;
-      if (result.status == StellarSubmitStatus.pendingUnknown) {
-        ToastUtils.showInfo(
-          'Stellar swap status is pending ($short). Check Activity before retrying.',
-        );
-        return;
-      }
-      ToastUtils.showSuccess('Stellar swap submitted ($short)');
+      if (!mounted || !submitted) return;
       setState(() => _fromController.clear());
       _getQuote();
     } catch (error) {
@@ -4207,39 +4096,7 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
                         ).backButtonTooltip,
                       ),
                     ),
-                    Center(
-                      child: _activeTab == SwapTab.limit
-                          ? Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Limit Order',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  'Place a limit order to buy or sell tokens',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    color: const Color(0xFF8894A0),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Text(
-                              _activeTab == SwapTab.bridge ? 'BRIDGE' : 'SWAP',
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: 1.8,
-                              ),
-                            ),
-                    ),
+                    Center(child: _buildSwapHeaderCenter()),
                     if (_activeTab == SwapTab.limit)
                       Align(
                         alignment: Alignment.centerRight,
@@ -4335,38 +4192,12 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
                       ],
                       // The bridge tab embeds its own origin-chain selector in
                       // the "BRIDGE FROM" card, so skip the network card there.
-                      if (_isStellarMode && _activeTab != SwapTab.bridge)
-                        SwapNetworkCard(
-                          networkName:
-                              widget.stellarContext!.target.network ==
-                                  StellarNetwork.testnet
-                              ? 'Stellar Testnet'
-                              : 'Stellar',
-                          accentColor: AppChainTheme.forNetworkKeyInContext(
-                            context,
-                            widget.stellarContext!.target.network.networkKey,
-                          ).accentColor,
-                          logoWidget: SvgPicture.asset(
-                            'assets/images/chains/stellar.svg',
-                            width: 22,
-                            height: 22,
-                          ),
-                          canSwitch: false,
-                        )
-                      else if (blockchain.activeFamily == ChainFamily.evm &&
-                          _activeTab != SwapTab.bridge)
-                        NetworkCard(
-                          chain: blockchain.activeChain,
-                          onTap: _showNetworkSelector,
-                        )
-                      else if (blockchain.activeFamily != ChainFamily.evm &&
-                          _activeTab != SwapTab.bridge)
-                        SwapNetworkCard(
-                          networkName: blockchain.activeNetworkName,
-                          accentColor: context.chainTheme.accentColor,
-                          logoUrl: blockchain.activeNetworkLogoUrl,
-                          canSwitch: blockchain.enabledFamilies.length > 1,
-                          onChangeNetwork: _showNetworkSelector,
+                      if (_activeTab != SwapTab.bridge)
+                        buildSwapActiveNetworkCard(
+                          context: context,
+                          blockchain: blockchain,
+                          stellarContext: widget.stellarContext,
+                          onShowNetworkSelector: _showNetworkSelector,
                         ),
 
                       const SizedBox(height: 16),
@@ -4612,6 +4443,9 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     );
   }
 
+  Widget _buildSwapHeaderCenter() =>
+      buildSwapHeaderTitle(activeTab: _activeTab);
+
   bool _limitEnabled() {
     final fromAmount = parseDecimalAmount(_fromController.text);
     final limitPrice = parseDecimalAmount(_limitPriceController.text);
@@ -4636,112 +4470,55 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
         !_isSubmittingLimit;
   }
 
-  String _limitExecutionPriceText() {
-    final limitPrice = parseDecimalAmount(_limitPriceController.text);
-    if (limitPrice <= Decimal.zero) {
-      return _selectedFiatToTokenRateText(_limitTargetToken);
-    }
-    final target = _limitTargetToken;
-    final quote = _limitQuoteToken;
-    return '1 ${target?.symbol ?? ''} $_priceSeparator ${limitPrice.toString()} ${quote?.symbol ?? ''}';
-  }
+  String _limitExecutionPriceText() => formatLimitExecutionPriceText(
+    limitPriceText: _limitPriceController.text,
+    fallbackRateText: _selectedFiatToTokenRateText(_limitTargetToken),
+    targetSymbol: _limitTargetToken?.symbol ?? '',
+    quoteSymbol: _limitQuoteToken?.symbol ?? '',
+    priceSeparator: _priceSeparator,
+  );
 
-  String _limitExecutionPriceUsdText() {
-    final limitPrice = parseDecimalAmount(_limitPriceController.text);
-    if (limitPrice <= Decimal.zero) {
-      return ValueFormatter.formatCurrencyWithGrouping(Decimal.zero);
-    }
-    final limitPriceValue = double.tryParse(limitPrice.toString()) ?? 0.0;
-    if (limitPriceValue <= 0) {
-      return ValueFormatter.formatCurrencyWithGrouping(Decimal.zero);
-    }
-    // The limit price is denominated in the quote token, so use its USD rate.
-    final usdValue = _usdValueFor(_limitQuoteToken, limitPriceValue);
-    if (usdValue <= 0) {
-      return ValueFormatter.formatCurrencyWithGrouping(Decimal.zero);
-    }
-    return ValueFormatter.formatCurrencyWithGrouping(
-      ValueFormatter.decimalFromNum(usdValue),
-    );
-  }
+  String _limitExecutionPriceUsdText() => formatLimitExecutionPriceUsdText(
+    limitPriceText: _limitPriceController.text,
+    quoteToUsd: (amount) => _usdValueFor(_limitQuoteToken, amount),
+  );
 
-  /// Calculates the percentage deviation of the user's limit price from the
-  /// current market price of the target token. Returns e.g. "+1.2%" or "-5.0%".
-  String? _limitPriceDeviationLabel() {
-    final limitPrice = parseDecimalAmount(_limitPriceController.text);
-    if (limitPrice <= Decimal.zero) return null;
-    final limitPriceValue = double.tryParse(limitPrice.toString()) ?? 0.0;
-    if (limitPriceValue <= 0) return null;
+  String? _limitPriceDeviationLabel() => computeLimitPriceDeviationLabel(
+    limitPriceText: _limitPriceController.text,
+    targetUsd: _resolvedTokenUnitPriceUsd(_limitTargetToken),
+    quoteUsd: _resolvedTokenUnitPriceUsd(_limitQuoteToken),
+  );
 
-    // Compute the market price of the target token in terms of the quote token.
-    final targetUsd = _resolvedTokenUnitPriceUsd(_limitTargetToken);
-    final quoteUsd = _resolvedTokenUnitPriceUsd(_limitQuoteToken);
-    if (targetUsd <= 0 || quoteUsd <= 0) return null;
-
-    final marketPrice = targetUsd / quoteUsd;
-    if (marketPrice <= 0) return null;
-
-    final deviation = ((limitPriceValue - marketPrice) / marketPrice) * 100;
-    final sign = deviation >= 0 ? '+' : '';
-    return '$sign${deviation.toStringAsFixed(1)}%';
-  }
-
-  /// Adjusts the limit price by a percentage relative to market price.
-  /// [percent] can be negative (e.g. -25 means 25% below market).
   void _adjustLimitPrice(int percent) {
-    final targetUsd = _resolvedTokenUnitPriceUsd(_limitTargetToken);
-    final quoteUsd = _resolvedTokenUnitPriceUsd(_limitQuoteToken);
-    if (targetUsd <= 0 || quoteUsd <= 0) return;
-
-    final marketPrice = targetUsd / quoteUsd;
-    final adjusted = marketPrice * (1 + percent / 100.0);
-    if (adjusted <= 0) return;
-
-    final decimals = _limitQuoteToken?.decimals ?? 6;
-    final displayDecimals = decimals > 6 ? 6 : decimals;
-    _limitPriceController.text = adjusted.toStringAsFixed(displayDecimals);
-    // Sync the USD field with the adjusted price
-    _syncLimitUsdField(adjusted);
+    final result = computeAdjustedLimitPrice(
+      percent: percent,
+      targetUsd: _resolvedTokenUnitPriceUsd(_limitTargetToken),
+      quoteUsd: _resolvedTokenUnitPriceUsd(_limitQuoteToken),
+      quoteDecimals: _limitQuoteToken?.decimals ?? 6,
+    );
+    if (result == null) return;
+    _limitPriceController.text = result.tokenPriceText;
+    _syncLimitUsdField(result.adjustedPrice);
     _updateLimitPreview();
-    setState(() {
-      _limitDraft.selectedPriceAdjustment = percent;
-    });
+    setState(() => _limitDraft.selectedPriceAdjustment = percent);
   }
 
-  /// Called when the user edits the USD field in the execution card.
-  /// Converts the entered USD value back to a token price.
   void _onLimitUsdChanged(String usdText) {
-    final displayValue =
-        Decimal.tryParse(usdText.replaceAll(',', '')) ?? Decimal.zero;
-    if (displayValue <= Decimal.zero) return;
-
-    // We need the quote token's USD price to convert.
-    // selected-fiat / rate = USD; USD / quoteTokenUsdPrice = priceInQuoteTokens
-    final quoteUsd = _resolvedTokenUnitPriceUsd(_limitQuoteToken);
-    if (quoteUsd <= 0) return;
-
-    final usdValue = ValueFormatter.doubleFromDecimal(
-      ValueFormatter.convertToUsdDecimal(displayValue),
+    final text = computeTokenPriceFromUsdInput(
+      usdText: usdText,
+      quoteUsd: _resolvedTokenUnitPriceUsd(_limitQuoteToken),
+      quoteDecimals: _limitQuoteToken?.decimals ?? 6,
     );
-    final tokenPrice = usdValue / quoteUsd;
-    final decimals = _limitQuoteToken?.decimals ?? 6;
-    final displayDecimals = decimals > 6 ? 6 : decimals;
-    _limitPriceController.text = tokenPrice.toStringAsFixed(displayDecimals);
+    if (text == null) return;
+    _limitPriceController.text = text;
     _updateLimitPreview();
     setState(() {});
   }
 
-  /// Syncs the USD input field when the token price changes.
   void _syncLimitUsdField(double tokenPrice) {
-    final quoteUsd = _resolvedTokenUnitPriceUsd(_limitQuoteToken);
-    if (quoteUsd <= 0) {
-      _limitUsdController.text = '';
-      return;
-    }
-    final usdValue = tokenPrice * quoteUsd;
-    _limitUsdController.text = ValueFormatter.formatPlainFiatFromUsd(
-      ValueFormatter.decimalFromNum(usdValue),
-      trimTrailingZeros: false,
+    _limitUsdController.text = formatLimitUsdFieldText(
+      tokenPrice: tokenPrice,
+      quoteUsd: _resolvedTokenUnitPriceUsd(_limitQuoteToken),
     );
   }
 }

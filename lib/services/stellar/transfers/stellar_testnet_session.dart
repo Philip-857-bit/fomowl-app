@@ -332,7 +332,10 @@ class StellarTestnetSession {
       } catch (_) {
         // The signed entry is already durable. Never imply the relay failed.
       }
-      var outcome = _outcomeFor(await journal.snapshot(), pending.transactionHash);
+      var outcome = _outcomeFor(
+        await journal.snapshot(),
+        pending.transactionHash,
+      );
       onProgress?.call(pending, outcome);
       for (var i = 0; i < 2; i++) {
         if (outcome != StellarSubmissionOutcome.submitted ||
@@ -352,7 +355,10 @@ class StellarTestnetSession {
         } catch (_) {
           break;
         }
-        final next = _outcomeFor(await journal.snapshot(), pending.transactionHash);
+        final next = _outcomeFor(
+          await journal.snapshot(),
+          pending.transactionHash,
+        );
         if (next != outcome) {
           outcome = next;
           onProgress?.call(pending, outcome);

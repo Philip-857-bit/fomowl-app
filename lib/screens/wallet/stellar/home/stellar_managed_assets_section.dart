@@ -159,7 +159,9 @@ class _StellarManagedAssetsSectionState
         ),
         enabled: held != null,
         native: false,
-        verified: held?.verified ?? (s.evidence?.assets.isVerified(meta.asset) ?? false),
+        verified:
+            held?.verified ??
+            (s.evidence?.assets.isVerified(meta.asset) ?? false),
         balanceStroops: held?.balanceStroops ?? BigInt.zero,
         trustLabel: meta.clawbackEnabled ? 'Clawback' : null,
       ));
@@ -258,12 +260,8 @@ class _StellarManagedAssetsSectionState
             isSuspicious: !row.native && !row.verified,
             onToggleChanged: row.asset == null
                 ? null
-                : (value) => _handleToggle(
-                    s,
-                    row.asset!,
-                    row.balanceStroops,
-                    value,
-                  ),
+                : (value) =>
+                      _handleToggle(s, row.asset!, row.balanceStroops, value),
           ),
       ],
     );

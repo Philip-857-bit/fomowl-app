@@ -82,17 +82,14 @@ void main() {
   test('EURC and 5-char PYUSD previews surface clawback risk accurately', () {
     final eurc = pinnedEurc(target.network);
     final pyusd = pinnedPyusd(target.network);
-    final multiAssets = StellarAssetVerification(
-      target.network,
-      [usdc, eurc, pyusd],
-      report: (_) {},
-    );
+    final multiAssets = StellarAssetVerification(target.network, [
+      usdc,
+      eurc,
+      pyusd,
+    ], report: (_) {});
     expect(multiAssets.isVerified(eurc), isTrue);
     expect(multiAssets.isVerified(pyusd), isTrue);
-    expect(
-      multiAssets.isVerified(IssuedAsset('PYUSD', address)),
-      isFalse,
-    );
+    expect(multiAssets.isVerified(IssuedAsset('PYUSD', address)), isFalse);
     final base = ActiveStellarAccount(
       target.network,
       address,

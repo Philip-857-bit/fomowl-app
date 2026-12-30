@@ -53,6 +53,7 @@ import '../../services/token_visibility_service.dart';
 import '../../screens/transaction/transaction_processing_screen.dart';
 import '../discover/discover_url_utils.dart';
 import 'mini_app_definition.dart';
+import 'mini_app_switch_network_sheet.dart';
 import 'mini_app_registry.dart';
 import 'stellar_mini_app_bridge.dart';
 import 'burst_sign_in.dart';
@@ -683,21 +684,10 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
             },
           )
           .toList(growable: false);
-      if (stellarWalletAddress != null &&
-          !availableNetworks.any(
-            (entry) => entry['networkKey'] == 'stellar:mainnet',
-          )) {
-        availableNetworks = <Map<String, dynamic>>[
-          ...availableNetworks,
-          <String, dynamic>{
-            'networkKey': 'stellar:mainnet',
-            'name': 'Stellar',
-            'symbol': 'XLM',
-            'logoUrl': '/assets/chains/stellar.svg',
-            'chainFamily': 'stellar',
-          },
-        ];
-      }
+      availableNetworks = StellarMiniAppBridge.appendStellarNetwork(
+        availableNetworks,
+        stellarWalletAddress,
+      );
       // networkKey is "<family>:<rest>" â€” e.g. "evm:56", "tron:mainnet".
       if (activeNetworkKey.contains(':')) {
         final parts = activeNetworkKey.split(':');
@@ -1804,13 +1794,9 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
     }
     final networkKey = payload['networkKey']?.toString().trim() ?? '';
     if (networkKey == 'stellar:mainnet' || networkKey == 'stellar:pubnet') {
-      final wallet = _bridgeContext['walletAddress']?.toString() ?? '';
-      final balances = await StellarMiniAppBridge.fetchNetworkBalances(wallet);
-      return <String, dynamic>{
-        'ok': true,
-        'complete': true,
-        'balances': balances,
-      };
+      return StellarMiniAppBridge.fetchBalancesPayload(
+        _bridgeContext['walletAddress']?.toString() ?? '',
+      );
     }
     final blockchain = context.read<BlockchainService>();
     if (networkKey.isEmpty ||
@@ -2631,20 +2617,11 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       }
     }
     if (request['networkKey']?.toString().startsWith('stellar:') == true) {
-      final evmWallet =
-          await _walletService.getCurrentWalletAddress() ??
-          _bridgeContext['walletAddress']?.toString() ??
-          '';
-      if (!mounted) {
-        return const <String, dynamic>{
-          'ok': false,
-          'error': 'Mini-app closed before Stellar transfer.',
-        };
-      }
-      return StellarMiniAppBridge.executeTransfer(
+      return StellarMiniAppBridge.executeBridgeStep(
         context: context,
-        evmWallet: evmWallet,
-        request: request,
+        resolveEvmWallet: _walletService.getCurrentWalletAddress,
+        bridgeContext: _bridgeContext,
+        stepRequest: request,
       );
     }
 
@@ -2732,7 +2709,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       tokenStandard: tokenContract == null || tokenContract.isEmpty
           ? TokenStandard.native
           : switch (family) {
-              ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+              ChainFamily.bitcoin ||
+              ChainFamily.stellar => throw UnsupportedError(
                 'This network is unavailable for this operation.',
               ),
               ChainFamily.solana => TokenStandard.spl,
@@ -2819,7 +2797,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       if (confirmation == TransactionConfirmationStatus.confirmed) {
         if (!isOwlletPay) {
           final historyChainId = switch (family) {
-            ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+            ChainFamily.bitcoin ||
+            ChainFamily.stellar => throw UnsupportedError(
               'This network is unavailable for this operation.',
             ),
             ChainFamily.solana => BridgeService.relaySolanaChainId,
@@ -2827,7 +2806,8 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
             ChainFamily.evm => NetworkKey.evmChainIdOf(networkKey) ?? 0,
           };
           final historyNetworkName = switch (family) {
-            ChainFamily.bitcoin || ChainFamily.stellar => throw UnsupportedError(
+            ChainFamily.bitcoin ||
+            ChainFamily.stellar => throw UnsupportedError(
               'This network is unavailable for this operation.',
             ),
             ChainFamily.solana => 'Solana',
@@ -3522,20 +3502,11 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
         (steps.first.isStellarTransfer ||
             steps.first.isDirectStellarTransfer)) {
       final step = steps.first;
-      final evmWallet =
-          await _walletService.getCurrentWalletAddress() ??
-          _bridgeContext['walletAddress']?.toString() ??
-          '';
-      if (!mounted) {
-        return const <String, dynamic>{
-          'ok': false,
-          'error': 'Mini-app was closed before the Stellar transfer started.',
-        };
-      }
-      return StellarMiniAppBridge.executeTransfer(
+      return StellarMiniAppBridge.executeBridgeStep(
         context: context,
-        evmWallet: evmWallet,
-        request: <String, dynamic>{
+        resolveEvmWallet: _walletService.getCurrentWalletAddress,
+        bridgeContext: _bridgeContext,
+        stepRequest: <String, dynamic>{
           'toAddress': step.stellarTo,
           'amountBaseUnits': step.stellarAmount.toString(),
           'tokenContract': step.stellarAsset,
@@ -4836,7 +4807,9 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
         token.contractAddress == null || token.contractAddress!.isEmpty;
     switch (family) {
       case ChainFamily.bitcoin || ChainFamily.stellar:
-        throw UnsupportedError('This network is unavailable for this operation.');
+        throw UnsupportedError(
+          'This network is unavailable for this operation.',
+        );
       case ChainFamily.solana:
         return _walletService.sendSolanaTransaction(
           fromAddress: fromAddress,
@@ -5151,136 +5124,4 @@ class _MiniAppUnavailableScreen extends StatelessWidget {
   }
 }
 
-/// Native confirmation bottom sheet shown when a mini-app requests a network
-/// switch via `OwlletMiniApp.switchNetwork()`. The user must explicitly approve
-/// â€” rejection returns `{ ok: false }` to the caller without any chain change.
-class _SwitchNetworkSheet extends StatelessWidget {
-  const _SwitchNetworkSheet({
-    required this.networkLabel,
-    required this.appName,
-  });
-
-  final String networkLabel;
-  final String appName;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF141414),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        24,
-        20,
-        24,
-        24 + MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          // Network icon placeholder
-          Center(
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: const Color(0xFF0c8f66).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: const Color(0xFF0c8f66).withValues(alpha: 0.4),
-                  width: 1.5,
-                ),
-              ),
-              child: const Icon(
-                Icons.swap_horiz_rounded,
-                color: Color(0xFF50D199),
-                size: 28,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Switch Network',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '$appName wants to switch your active network to $networkLabel.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
-              fontSize: 14,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'This will change your active wallet network in the Owllet app.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 24),
-          // Approve button
-          SizedBox(
-            height: 52,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0c8f66),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text('Switch to $networkLabel'),
-            ),
-          ),
-          const SizedBox(height: 10),
-          // Reject button
-          SizedBox(
-            height: 48,
-            child: TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white.withValues(alpha: 0.6),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+typedef _SwitchNetworkSheet = MiniAppSwitchNetworkSheet;

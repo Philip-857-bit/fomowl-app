@@ -207,13 +207,13 @@ class _StellarConfirmationScreenState extends State<StellarConfirmationScreen> {
                                   ? (removing
                                         ? '0'
                                         : i.summary.amountOrLimit ==
-                                                  StellarNumbers.maxI64
-                                              ? 'Unlimited'
-                                              : stellarAmount(
-                                                  i.summary.amountOrLimit,
-                                                  l.transactionUnavailable,
-                                                  unit: '',
-                                                ).trim())
+                                              StellarNumbers.maxI64
+                                        ? 'Unlimited'
+                                        : stellarAmount(
+                                            i.summary.amountOrLimit,
+                                            l.transactionUnavailable,
+                                            unit: '',
+                                          ).trim())
                                   : stellarAmount(
                                       i.summary.amountOrLimit,
                                       l.transactionUnavailable,

@@ -192,12 +192,60 @@ class StellarMiniAppBridge {
         'error': 'Invalid Stellar destination, asset, amount, or memo.',
       };
     } catch (error) {
-      return <String, dynamic>{
-        'ok': false,
-        'error': error.toString(),
-      };
+      return <String, dynamic>{'ok': false, 'error': error.toString()};
     } finally {
       receiveService.dispose();
     }
+  }
+
+  static List<Map<String, dynamic>> appendStellarNetwork(
+    List<Map<String, dynamic>> networks,
+    String? stellarWalletAddress,
+  ) {
+    if (stellarWalletAddress == null ||
+        networks.any((e) => e['networkKey'] == 'stellar:mainnet')) {
+      return networks;
+    }
+    return <Map<String, dynamic>>[
+      ...networks,
+      <String, dynamic>{
+        'networkKey': 'stellar:mainnet',
+        'name': 'Stellar',
+        'symbol': 'XLM',
+        'logoUrl': '/assets/chains/stellar.svg',
+        'chainFamily': 'stellar',
+      },
+    ];
+  }
+
+  static Future<Map<String, dynamic>> fetchBalancesPayload(
+    String walletAddress,
+  ) async => <String, dynamic>{
+    'ok': true,
+    'complete': true,
+    'balances': await fetchNetworkBalances(walletAddress),
+  };
+
+  static Future<Map<String, dynamic>> executeBridgeStep({
+    required BuildContext context,
+    required Future<String?> Function() resolveEvmWallet,
+    required Map<String, dynamic> bridgeContext,
+    required Map<String, dynamic> stepRequest,
+  }) async {
+    final evmWallet =
+        await resolveEvmWallet() ??
+        bridgeContext['walletAddress']?.toString() ??
+        '';
+    if (!context.mounted) {
+      return const <String, dynamic>{
+        'ok': false,
+        'error': 'Mini-app closed before Stellar transfer.',
+      };
+    }
+    return executeTransfer(
+      context: context,
+      evmWallet: evmWallet,
+      request: stepRequest,
+    );
   }
 }

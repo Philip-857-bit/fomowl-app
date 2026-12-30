@@ -96,7 +96,9 @@ class StellarHttpTransport {
       encoded.length <= 16384 && !RegExp(r'S[A-Z2-7]{55}').hasMatch(encoded),
     );
     if (body['cursor'] != null) {
-      requireWire(RegExp(r'^[0-9]{1,32}(?:-[0-9]{1,31})?$').hasMatch(body['cursor']));
+      requireWire(
+        RegExp(r'^[0-9]{1,32}(?:-[0-9]{1,31})?$').hasMatch(body['cursor']),
+      );
     }
     if (op == 'postDestination') {
       requireWire(destination?.address == body['destination']);

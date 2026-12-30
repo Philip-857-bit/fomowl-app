@@ -81,7 +81,9 @@ void main() {
 
   group('WalletConnectStellarCodec', () {
     test('extracts valid base64 XDR from Map or List params', () {
-      final payload = base64Encode(Uint8List.fromList([0, 0, 0, 2, 1, 2, 3, 4]));
+      final payload = base64Encode(
+        Uint8List.fromList([0, 0, 0, 2, 1, 2, 3, 4]),
+      );
       expect(
         WalletConnectStellarCodec.extractXdrPayload({'xdr': payload}),
         payload,
@@ -92,10 +94,7 @@ void main() {
         ]),
         payload,
       );
-      expect(
-        WalletConnectStellarCodec.extractXdrPayload([payload]),
-        payload,
-      );
+      expect(WalletConnectStellarCodec.extractXdrPayload([payload]), payload);
     });
 
     test('rejects missing, invalid base64, and oversized XDR payloads', () {

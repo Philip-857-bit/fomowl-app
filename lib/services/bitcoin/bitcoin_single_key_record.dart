@@ -67,7 +67,9 @@ class ProtectedBitcoinSingleKeyRecord {
         encryptedVault.isEmpty ||
         encryptedVault.length > 4096 ||
         wrappingKey.length != 32) {
-      throw const FormatException('Invalid protected Bitcoin single-key record');
+      throw const FormatException(
+        'Invalid protected Bitcoin single-key record',
+      );
     }
   }
 

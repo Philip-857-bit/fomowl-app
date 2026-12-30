@@ -431,7 +431,9 @@ class _WalletsScreenState extends State<WalletsScreen> {
       ToastUtils.showError(l.mustKeepOneWallet);
       return;
     }
-    final warn = await _walletService.stellarSafety.removalWarning(account.address);
+    final warn = await _walletService.stellarSafety.removalWarning(
+      account.address,
+    );
     if (!mounted) return;
     final confirm = await showDialog<bool>(
       context: context,
@@ -442,7 +444,9 @@ class _WalletsScreenState extends State<WalletsScreen> {
           style: GoogleFonts.outfit(color: Colors.white),
         ),
         content: Text(
-          warn ? '${l.removeWalletWarning}\n\n${l.stellarRemoveWarning}' : l.removeWalletWarning,
+          warn
+              ? '${l.removeWalletWarning}\n\n${l.stellarRemoveWarning}'
+              : l.removeWalletWarning,
           style: GoogleFonts.outfit(color: Colors.white70),
         ),
         actions: [

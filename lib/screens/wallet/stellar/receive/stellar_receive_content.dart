@@ -170,7 +170,8 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
         ? switch (setup?.state) {
             SetupState.pending => 'Waiting for $symbol approval.',
             SetupState.full => '$symbol balance limit reached.',
-            _ => 'Enable $symbol first before receiving $symbol at this address.',
+            _ =>
+              'Enable $symbol first before receiving $symbol at this address.',
           }
         : (widget.checked && model.activation == ActivationState.unactivated)
         ? l.stellarFirst
@@ -196,7 +197,10 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
               GestureDetector(
                 onTap: () => _pickAsset(netName, chain.accentColor),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.cardDark,
                     borderRadius: BorderRadius.circular(18),
@@ -304,15 +308,26 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                   alignment: WrapAlignment.center,
                   spacing: 6,
                   children: [
-                    Text('${l.stellarMinimum}:', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white60)),
+                    Text(
+                      '${l.stellarMinimum}:',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: Colors.white60,
+                      ),
+                    ),
                     StellarLtrText(
                       stellarAmount(minimum, l.transactionUnavailable),
-                      style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),
               ],
-              if (widget.checked && model.activation == ActivationState.activationUnknown) ...[
+              if (widget.checked &&
+                  model.activation == ActivationState.activationUnknown) ...[
                 const SizedBox(height: 16),
                 ReceiveWarningBanner(
                   message: l.stellarUnknown,
@@ -324,12 +339,29 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                 TextButton.icon(
                   onPressed: widget.busy ? null : widget.onRefresh,
                   icon: widget.busy
-                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(Icons.refresh_rounded, size: 16, color: chain.accentColor),
-                  label: Text(l.stellarCheck, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white70, fontWeight: FontWeight.w500)),
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          Icons.refresh_rounded,
+                          size: 16,
+                          color: chain.accentColor,
+                        ),
+                  label: Text(
+                    l.stellarCheck,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ],
-              if (selected != null && setup?.state == SetupState.absent && widget.current != null) ...[
+              if (selected != null &&
+                  setup?.state == SetupState.absent &&
+                  widget.current != null) ...[
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -337,28 +369,56 @@ class _StellarReceiveContentState extends State<StellarReceiveContent> {
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.cardDark,
                       foregroundColor: Colors.white,
-                      side: BorderSide(color: chain.accentColor.withValues(alpha: 0.4)),
+                      side: BorderSide(
+                        color: chain.accentColor.withValues(alpha: 0.4),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     onPressed: () {
                       if (widget.current!()) {
-                        showStellarAssetSetup(context, target, evidence!, widget.current!, asset: selected);
+                        showStellarAssetSetup(
+                          context,
+                          target,
+                          evidence!,
+                          widget.current!,
+                          asset: selected,
+                        );
                       }
                     },
-                    child: Text('Enable $symbol', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+                    child: Text(
+                      'Enable $symbol',
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
-              if (selected != null && removal != null && removal.block == null && widget.current != null) ...[
+              if (selected != null &&
+                  removal != null &&
+                  removal.block == null &&
+                  widget.current != null) ...[
                 const SizedBox(height: 10),
                 TextButton(
                   onPressed: () {
                     if (widget.current!()) {
-                      showStellarAssetRemoval(context, target, evidence!, widget.current!, asset: selected);
+                      showStellarAssetRemoval(
+                        context,
+                        target,
+                        evidence!,
+                        widget.current!,
+                        asset: selected,
+                      );
                     }
                   },
-                  child: Text('Disable $symbol', style: GoogleFonts.outfit(color: Colors.white60, fontWeight: FontWeight.w500)),
+                  child: Text(
+                    'Disable $symbol',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white60,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -397,18 +457,36 @@ class _AssetOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            TokenIcon(tokenSymbol: symbol, size: 34, customChainBadgeAsset: badgeAsset),
+            TokenIcon(
+              tokenSymbol: symbol,
+              size: 34,
+              customChainBadgeAsset: badgeAsset,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(symbol, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text('$name · $network', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12)),
+                  Text(
+                    symbol,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    '$name · $network',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white60,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             ),
-            if (selected) Icon(Icons.check_circle_rounded, color: accentColor, size: 20),
+            if (selected)
+              Icon(Icons.check_circle_rounded, color: accentColor, size: 20),
           ],
         ),
       ),

@@ -166,7 +166,9 @@ class HomePortfolioRepository {
 
   String _sectionNetworkKey(EvmChain chain) {
     return switch (chain.family) {
-      ChainFamily.stellar => throw UnsupportedError('Use the Stellar wallet flow'),
+      ChainFamily.stellar => throw UnsupportedError(
+        'Use the Stellar wallet flow',
+      ),
       ChainFamily.bitcoin => chain.networkKey,
       ChainFamily.solana => NetworkKey.solana('mainnet'),
       ChainFamily.tron => NetworkKey.tron('mainnet'),

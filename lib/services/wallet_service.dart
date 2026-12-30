@@ -36,8 +36,8 @@ import '../models/evm_fee_quote.dart';
 import '../models/evm_outbound_transaction.dart';
 import 'evm_outbound_store.dart';
 import 'evm_replacement_service.dart';
+import 'wallet_auth_challenge_router.dart';
 import 'wallet_vault_service.dart';
-import 'wallet_standalone_import_service.dart';
 import '../src/rust/api/wallet_vault.dart' as rust_vault;
 
 part 'discovery/seed_account_scan.dart';
@@ -313,7 +313,10 @@ class WalletService {
     await _initializeDerivedWallet(material.evmAddress, active: makeActive);
   }
 
-  Future<void> _initializeDerivedWallet(String address, {bool active = true}) async {
+  Future<void> _initializeDerivedWallet(
+    String address, {
+    bool active = true,
+  }) async {
     await migrateWalletVaults();
     await BitcoinSeedWalletInitializer(
       storage: _storage,
@@ -464,40 +467,27 @@ class WalletService {
     }
   }
 
+  WalletAuthChallengeRouter get _standaloneRouter =>
+      WalletAuthChallengeRouter(storage: _storage);
+
   Future<Map<String, String>> importWalletFromStellarKey(
     String secretSeed, {
     String? walletName,
-  }) => WalletStandaloneImportService(
-    storage: _storage,
-  ).importStellarSecretSeed(secretSeed, walletName: walletName);
+  }) => _standaloneRouter.importStellarKey(secretSeed, walletName: walletName);
 
   Future<Map<String, String>> importWalletFromBitcoinKey(
     String secretInput, {
     String? walletName,
-  }) => WalletStandaloneImportService(
-    storage: _storage,
-  ).importBitcoinKey(secretInput, walletName: walletName);
+  }) => _standaloneRouter.importBitcoinKey(secretInput, walletName: walletName);
 
-  /// Signs a wallet backend authentication challenge for EVM (`0x...`),
-  /// Stellar (`G...`), or Bitcoin (`bc1...`/`tb1...`).
   Future<String> signBackendAuthChallenge(
     String walletAddress,
     String message,
-  ) async {
-    final trimmed = walletAddress.trim();
-    if (WalletAccount.isStellarAccountAddress(trimmed)) {
-      return WalletStandaloneImportService(
-        storage: _storage,
-      ).signStellarAuthChallenge(trimmed, message);
-    }
-    if (WalletAccount.isBitcoinAccountAddress(trimmed)) {
-      return WalletStandaloneImportService(
-        storage: _storage,
-      ).signBitcoinAuthChallenge(trimmed, message);
-    }
-    final sig = await signMessageForAddress(trimmed, message);
-    return sig.startsWith('0x') ? sig : '0x$sig';
-  }
+  ) => _standaloneRouter.signChallenge(
+    walletAddress: walletAddress,
+    message: message,
+    signEvmMessage: signMessageForAddress,
+  );
 
   /// Get current wallet address
   Future<String?> getCurrentWalletAddress() async {
@@ -536,19 +526,11 @@ class WalletService {
     WalletAccount account,
     ChainFamily family,
   ) async {
-    if (family == ChainFamily.stellar) {
-      return WalletStandaloneImportService(
-        storage: _storage,
-      ).exportStellarSecret(
-        account.address,
-        account.isStandaloneStellar ? 0 : (account.derivationIndex ?? 0),
-      );
-    }
-    if (family == ChainFamily.bitcoin && account.supportsFamily(family)) {
-      return WalletStandaloneImportService(
-        storage: _storage,
-      ).exportBitcoinSecret(account);
-    }
+    final standalone = await _standaloneRouter.exportStandaloneSecret(
+      account,
+      family,
+    );
+    if (standalone != null) return standalone;
     final familyAddress = account.getWalletAddressForFamily(family)?.trim();
     if (familyAddress == null || familyAddress.isEmpty) {
       throw Exception('This account does not support ${family.wireValue}.');
@@ -2052,55 +2034,7 @@ class WalletService {
     return txHash;
   }
 
-  Uint8List? _decodeHexBytes(String? value) {
-    final trimmed = value?.trim();
-    if (trimmed == null || trimmed.isEmpty || trimmed == '0x') {
-      return null;
-    }
-    final normalized = trimmed.startsWith('0x')
-        ? trimmed.substring(2)
-        : trimmed;
-    if (normalized.isEmpty) {
-      return null;
-    }
-    if (normalized.length.isOdd) {
-      throw const FormatException(
-        'Invalid transaction data hex: expected an even number of characters.',
-      );
-    }
-    if (!RegExp(r'^[0-9a-fA-F]+$').hasMatch(normalized)) {
-      throw const FormatException(
-        'Invalid transaction data hex: contains non-hex characters.',
-      );
-    }
-    return Uint8List.fromList(HEX.decode(normalized));
-  }
+  Uint8List? _decodeHexBytes(String? value) => decodeWalletHexBytes(value);
 }
 
-class _DerivedWalletMaterial {
-  const _DerivedWalletMaterial({
-    required this.derivationIndex,
-    required this.privateKey,
-    required this.evmAddress,
-    required this.solanaAddress,
-    required this.tronAddress,
-    required this.publicKey,
-  });
-
-  final int derivationIndex;
-  final String privateKey;
-  final String evmAddress;
-  final String solanaAddress;
-  final String tronAddress;
-  final String publicKey;
-
-  Map<String, String> toResult() => {
-    'address': evmAddress,
-    'evmAddress': evmAddress,
-    'solanaAddress': solanaAddress,
-    'tronAddress': tronAddress,
-    'privateKey': privateKey,
-    'publicKey': publicKey,
-    'derivationIndex': derivationIndex.toString(),
-  };
-}
+typedef _DerivedWalletMaterial = DerivedWalletMaterial;

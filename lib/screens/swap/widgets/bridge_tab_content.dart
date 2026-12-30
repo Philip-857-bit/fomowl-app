@@ -24,7 +24,6 @@ import '../../../utils/wallet_unlock_navigation.dart';
 import '../../../utils/sensitive_access_guard.dart';
 import '../../../utils/bitcoin_amount_utils.dart';
 import '../../wallet/bitcoin_transfer_confirmation_screen.dart';
-import '../../wallet/stellar/review/stellar_confirmation.dart';
 import '../../../models/token.dart';
 import '../../../services/blockchain/asset_chain_bridge_client.dart';
 import '../../../services/blockchain/asset_chain_native_bridge_service.dart';
@@ -39,7 +38,6 @@ import '../../../services/http_client_service.dart';
 import '../../../services/transaction_monitor.dart';
 import '../../../services/swap_service.dart';
 import '../../../services/tron_swap_service.dart';
-import '../../../services/stellar/transfers/stellar_swap_service.dart';
 import '../../../services/wallet_service.dart';
 import '../../../services/evm_transaction_service.dart';
 import '../../../services/evm_bridge_transaction_service.dart';
@@ -51,11 +49,12 @@ import '../../../utils/app_error_utils.dart';
 import '../../../utils/toast_utils.dart';
 import '../../../utils/token_trust_utils.dart';
 import '../../../utils/value_formatter.dart';
-import '../../../widgets/chain_logo_image.dart';
 import '../../../widgets/token_icon.dart';
 import '../../transaction/transaction_processing_screen.dart';
 import '../../transaction/transactions_screen.dart';
+import '../logic/stellar_bridge_coordinator.dart';
 import '../logic/stellar_swap_adapter.dart';
+import 'bridge_chain_pill.dart';
 import '../swap_screen_helpers.dart';
 import 'swap_figma_icons.dart';
 import 'swap_primary_button.dart';
@@ -2288,8 +2287,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     final amountIn = BigInt.tryParse(quote.amountIn) ?? BigInt.zero;
     final totalValue = quote.steps
         .where(
-          (step) =>
-              !step.isSolana && !step.isTron && !step.isStellarTransfer,
+          (step) => !step.isSolana && !step.isTron && !step.isStellarTransfer,
         )
         .fold<BigInt>(BigInt.zero, (sum, step) => sum + step.value);
     if (isNative ? totalValue > amountIn : totalValue > BigInt.zero) {
@@ -2301,38 +2299,20 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     }
 
     if (_isStellarOrigin || quote.steps.any((s) => s.isStellarTransfer)) {
-      final stellarCtx = widget.stellarContext;
-      if (stellarCtx == null) {
-        setState(
-          () => _quoteError =
-              'Open Bridge from a Stellar asset to sign Stellar deposits.',
-        );
-        return;
-      }
       setState(() => _isBridging = true);
-      try {
-        final txHash = await StellarSwapService(bridge: _bridgeService)
-            .executeStellarBridgeDeposit(
-              context: context,
-              target: stellarCtx.target,
-              quote: quote,
-              expectedAssetId: from.contractAddress,
-              current: stellarCtx.current,
-              confirm: (r, ledger) =>
-                  confirmStellarReview(context, r, ledger, changed: false),
-            );
-        if (mounted && txHash != null) {
-          await widget.onBridgeCompleted?.call();
-        }
-      } catch (error) {
-        if (mounted) {
-          setState(
-            () => _quoteError =
-                'Unable to start Stellar bridge deposit: $error',
-          );
-        }
-      } finally {
-        if (mounted) setState(() => _isBridging = false);
+      final outcome = await runStellarBridgeDeposit(
+        context: context,
+        bridgeService: _bridgeService,
+        stellarContext: widget.stellarContext,
+        quote: quote,
+        expectedAssetId: from.contractAddress,
+      );
+      if (mounted) {
+        setState(() {
+          _isBridging = false;
+          if (outcome.error != null) _quoteError = outcome.error;
+        });
+        if (outcome.completed) await widget.onBridgeCompleted?.call();
       }
       return;
     }
@@ -3621,192 +3601,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
 
 /// Card shell with a "BRIDGE FROM/TO" header and a chain selector pill,
 /// per the Figma bridge design.
-class _BridgeCard extends StatelessWidget {
-  final String label;
-  final String chainName;
-  final String? chainLogoUrl;
-  final Widget? chainLogoWidget;
-  final int? chainId;
-  final VoidCallback? onSelectChain;
-  final Widget child;
-
-  const _BridgeCard({
-    required this.label,
-    required this.chainName,
-    required this.chainLogoUrl,
-    this.chainLogoWidget,
-    this.chainId,
-    required this.onSelectChain,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: const Color(0xFF151C24),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x0DFFFFFF)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFFB2B5BD),
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _ChainPill(
-                name: chainName,
-                logoUrl: chainLogoUrl,
-                logoWidget: chainLogoWidget,
-                chainId: chainId,
-                onTap: onSelectChain,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _ChainPill extends StatelessWidget {
-  final String name;
-  final String? logoUrl;
-  final Widget? logoWidget;
-  final int? chainId;
-  final VoidCallback? onTap;
-
-  const _ChainPill({
-    required this.name,
-    required this.logoUrl,
-    this.logoWidget,
-    this.chainId,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A222B),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0x1AFFFFFF)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _ChainLogoDot(
-              url: logoUrl,
-              logoWidget: logoWidget,
-              chainId: chainId,
-            ),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            const FigmaDropdownIcon(width: 6, color: Color(0xFFC8C6C5)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ChainLogoDot extends StatelessWidget {
-  final String? url;
-  final Widget? logoWidget;
-  final int? chainId;
-
-  const _ChainLogoDot({this.url, this.logoWidget, this.chainId});
-
-  @override
-  Widget build(BuildContext context) {
-    if (logoWidget != null) {
-      return SizedBox(
-        width: 20,
-        height: 20,
-        child: Center(child: logoWidget),
-      );
-    }
-    const fallback = SizedBox(
-      width: 20,
-      height: 20,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color(0xFF2A2A2A),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(Icons.language, color: Color(0xFFC8C6C5), size: 12),
-      ),
-    );
-    final trimmed = url?.trim() ?? '';
-    if (trimmed.startsWith('assets/')) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.asset(
-          trimmed,
-          width: 20,
-          height: 20,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => fallback,
-        ),
-      );
-    }
-    if (chainId != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: ChainLogoImage(
-          chainId: chainId!,
-          logoUrl: trimmed.isEmpty ? null : trimmed,
-          width: 20,
-          height: 20,
-          fit: BoxFit.cover,
-          fallback: fallback,
-        ),
-      );
-    }
-    if (trimmed.isEmpty) return fallback;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Image.network(
-        trimmed,
-        width: 20,
-        height: 20,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
-      ),
-    );
-  }
-}
+typedef _BridgeCard = BridgeCard;
 
 /// Tappable chip for the destination token: shows the selected token, or the
 /// chain's native coin by default. Tapping opens the destination token picker.
@@ -3848,7 +3643,7 @@ class _DestinationTokenChip extends StatelessWidget {
                 chainId: chainId,
               )
             else
-              _ChainLogoDot(url: logo, chainId: chainId),
+              BridgeChainLogoDot(url: logo, chainId: chainId),
             const SizedBox(width: 7),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 90),
@@ -4039,7 +3834,7 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                                 ? null
                                 : () => Navigator.of(ctx).pop(c),
                             leading: c.isNative
-                                ? _ChainLogoDot(
+                                ? BridgeChainLogoDot(
                                     url: c.logoUri,
                                     chainId: widget.chainId,
                                   )
@@ -4444,7 +4239,7 @@ class _ChainPickerSheetState extends State<_ChainPickerSheet> {
                       final chain = filtered[index];
                       return ListTile(
                         onTap: () => Navigator.of(ctx).pop(chain),
-                        leading: _ChainLogoDot(
+                        leading: BridgeChainLogoDot(
                           url: chain.logoUrl,
                           chainId: chain.family == ChainFamily.evm
                               ? chain.chainId
@@ -4531,7 +4326,7 @@ class _AssetChainCurrencyPickerSheet extends StatelessWidget {
                     return ListTile(
                       onTap: () => Navigator.of(ctx).pop(c),
                       leading: c.isNative
-                          ? _ChainLogoDot(url: c.logoUri, chainId: chainId)
+                          ? BridgeChainLogoDot(url: c.logoUri, chainId: chainId)
                           : TokenIcon(
                               tokenSymbol: c.symbol,
                               tokenAddress: c.address,

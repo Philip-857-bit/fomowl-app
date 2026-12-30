@@ -52,7 +52,11 @@ final class StellarReserves {
     required DateTime now,
   }) {
     if (account is! ActiveStellarAccount ||
-        !freshLedger(account.observedLedger, now, const Duration(seconds: 30))) {
+        !freshLedger(
+          account.observedLedger,
+          now,
+          const Duration(seconds: 30),
+        )) {
       return null;
     }
     final base = freshBaseReserve(account.network, params, now);

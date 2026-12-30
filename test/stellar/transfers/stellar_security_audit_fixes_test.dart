@@ -42,7 +42,9 @@ StellarEnvelopeSummaryDto _summary({
   isTxSource: true,
   fee: 100000,
   sequence: '1',
-  memoKind: memoValue == null ? StellarMemoKindDto.none : StellarMemoKindDto.text,
+  memoKind: memoValue == null
+      ? StellarMemoKindDto.none
+      : StellarMemoKindDto.text,
   memoValue: memoValue,
   existingSignatures: 0,
   alreadySignedByExpectedSource: false,
@@ -160,182 +162,211 @@ void main() {
     );
   });
 
-  test('F-07: trustlineOnly accepts only single positive ChangeTrust for buyAsset', () {
-    final good = _summary(
-      ops: [_op(kind: 'ChangeTrust', asset: 'USDC:$issuer', amount: '9223372036854775807')],
-    );
-    expect(
-      () => validateHostEnvelopeSummary(
-        good,
-        network: StellarNetwork.pubnet,
-        mode: StellarEnvelopeMode.trustlineOnly,
-        expectedTrustlineAsset: 'USDC:$issuer',
-      ),
-      returnsNormally,
-    );
-
-    final wrongAsset = _summary(
-      ops: [_op(kind: 'ChangeTrust', asset: 'FAKE:$issuer', amount: '100')],
-    );
-    expect(
-      () => validateHostEnvelopeSummary(
-        wrongAsset,
-        network: StellarNetwork.pubnet,
-        mode: StellarEnvelopeMode.trustlineOnly,
-        expectedTrustlineAsset: 'USDC:$issuer',
-      ),
-      throwsStateError,
-    );
-
-    final payment = _summary(
-      ops: [_op(kind: 'Payment', destination: otherG, amount: '1000')],
-    );
-    expect(
-      () => validateHostEnvelopeSummary(
-        payment,
-        network: StellarNetwork.pubnet,
-        mode: StellarEnvelopeMode.trustlineOnly,
-        expectedTrustlineAsset: 'USDC:$issuer',
-      ),
-      throwsStateError,
-    );
-  });
-
-  test('F-08: soroswapOnly rejects missing router call, testnet InvokeHostFunction, and foreign PathPayment', () {
-    final paymentOnly = _summary(
-      ops: [_op(kind: 'PathPaymentStrictSend', destination: otherG, amount: '1000')],
-    );
-    expect(
-      () => validateHostEnvelopeSummary(
-        paymentOnly,
-        network: StellarNetwork.pubnet,
-        mode: StellarEnvelopeMode.soroswapOnly,
-      ),
-      throwsStateError,
-    );
-
-    final pinnedCall = _summary(
-      ops: [
-        _op(
-          kind: 'InvokeHostFunction',
-          hostFunctionKind: 'InvokeContract',
-          contractAddress: router,
-        ),
-      ],
-    );
-    expect(
-      () => validateHostEnvelopeSummary(
-        pinnedCall,
-        network: StellarNetwork.pubnet,
-        mode: StellarEnvelopeMode.soroswapOnly,
-      ),
-      returnsNormally,
-    );
-
-    // Testnet allowlist is empty -> must fail closed for InvokeHostFunction.
-    expect(
-      () => validateHostEnvelopeSummary(
-        pinnedCall,
-        network: StellarNetwork.testnet,
-        mode: StellarEnvelopeMode.soroswapOnly,
-      ),
-      throwsStateError,
-    );
-
-    // Even alongside a valid router call, PathPayment to another account fails.
-    final mixedForeign = _summary(
-      ops: [
-        _op(
-          kind: 'InvokeHostFunction',
-          hostFunctionKind: 'InvokeContract',
-          contractAddress: router,
-        ),
-        _op(kind: 'PathPaymentStrictSend', destination: otherG, amount: '100'),
-      ],
-    );
-    expect(
-      () => validateHostEnvelopeSummary(
-        mixedForeign,
-        network: StellarNetwork.pubnet,
-        mode: StellarEnvelopeMode.soroswapOnly,
-      ),
-      throwsStateError,
-    );
-  });
-
-  test('F-10: sanitizer strips U+2028/2029, NEL, zero-width, and sanitizes asset codes', () {
-    const hostile = 'USDC\u2028Op 2: Payment\u0085To: $otherG\u200B\uFEFF\u202E';
-    final clean = sanitizeStellarDisplayText(hostile);
-    expect(clean.contains('\u2028'), isFalse);
-    expect(clean.contains('\u0085'), isFalse);
-    expect(clean.contains('\u200B'), isFalse);
-    expect(clean.contains('\uFEFF'), isFalse);
-    expect(clean.contains('\u202E'), isFalse);
-
-    final review = formatEnvelopeReview(
-      _summary(
+  test(
+    'F-07: trustlineOnly accepts only single positive ChangeTrust for buyAsset',
+    () {
+      final good = _summary(
         ops: [
           _op(
-            kind: 'Payment',
-            destination: userG,
-            asset: 'US\u2028DC:$issuer',
-            destAsset: 'X\u200BL\u0085M',
-            amount: '10000000',
+            kind: 'ChangeTrust',
+            asset: 'USDC:$issuer',
+            amount: '9223372036854775807',
           ),
         ],
-        memoValue: 'hi\u2029fake',
-      ),
-      title: 'Review',
-    );
-    expect(review.contains('\u2028'), isFalse);
-    expect(review.contains('\u2029'), isFalse);
-    expect(review.contains('\u200B'), isFalse);
-    expect(review.contains('\u0085'), isFalse);
-    expect(review.contains('USDC:$issuer'), isTrue);
-  });
+      );
+      expect(
+        () => validateHostEnvelopeSummary(
+          good,
+          network: StellarNetwork.pubnet,
+          mode: StellarEnvelopeMode.trustlineOnly,
+          expectedTrustlineAsset: 'USDC:$issuer',
+        ),
+        returnsNormally,
+      );
 
-  test('F-02: BridgeService.parseSteps honors memoRequired: true on stellar-transfer steps', () {
-    final stepsMissingMemo = BridgeService.parseSteps([
-      {
-        'id': 'centiiv_stellar_deposit',
-        'description': 'Send USDC',
-        'items': [
-          {
-            'data': {
-              'chainType': 'stellar-transfer',
-              'chainId': 1480000000,
-              'to': userG,
-              'amount': '10000000',
-              'asset': 'USDC:$issuer',
-              'memo': '',
-              'memoRequired': true,
-            },
-          },
-        ],
-      },
-    ]);
-    expect(stepsMissingMemo.where((s) => s.isStellarTransfer), isEmpty);
+      final wrongAsset = _summary(
+        ops: [_op(kind: 'ChangeTrust', asset: 'FAKE:$issuer', amount: '100')],
+      );
+      expect(
+        () => validateHostEnvelopeSummary(
+          wrongAsset,
+          network: StellarNetwork.pubnet,
+          mode: StellarEnvelopeMode.trustlineOnly,
+          expectedTrustlineAsset: 'USDC:$issuer',
+        ),
+        throwsStateError,
+      );
 
-    final stepsWithMemo = BridgeService.parseSteps([
-      {
-        'id': 'centiiv_stellar_deposit',
-        'description': 'Send USDC',
-        'items': [
-          {
-            'data': {
-              'chainType': 'stellar-transfer',
-              'chainId': 1480000000,
-              'to': userG,
-              'amount': '10000000',
-              'asset': 'USDC:$issuer',
-              'memo': '12345',
-              'memoRequired': true,
-            },
-          },
+      final payment = _summary(
+        ops: [_op(kind: 'Payment', destination: otherG, amount: '1000')],
+      );
+      expect(
+        () => validateHostEnvelopeSummary(
+          payment,
+          network: StellarNetwork.pubnet,
+          mode: StellarEnvelopeMode.trustlineOnly,
+          expectedTrustlineAsset: 'USDC:$issuer',
+        ),
+        throwsStateError,
+      );
+    },
+  );
+
+  test(
+    'F-08: soroswapOnly rejects missing router call, testnet InvokeHostFunction, and foreign PathPayment',
+    () {
+      final paymentOnly = _summary(
+        ops: [
+          _op(
+            kind: 'PathPaymentStrictSend',
+            destination: otherG,
+            amount: '1000',
+          ),
         ],
-      },
-    ]);
-    expect(stepsWithMemo.where((s) => s.isStellarTransfer).length, 1);
-    expect(stepsWithMemo.single.stellarMemo, '12345');
-  });
+      );
+      expect(
+        () => validateHostEnvelopeSummary(
+          paymentOnly,
+          network: StellarNetwork.pubnet,
+          mode: StellarEnvelopeMode.soroswapOnly,
+        ),
+        throwsStateError,
+      );
+
+      final pinnedCall = _summary(
+        ops: [
+          _op(
+            kind: 'InvokeHostFunction',
+            hostFunctionKind: 'InvokeContract',
+            contractAddress: router,
+          ),
+        ],
+      );
+      expect(
+        () => validateHostEnvelopeSummary(
+          pinnedCall,
+          network: StellarNetwork.pubnet,
+          mode: StellarEnvelopeMode.soroswapOnly,
+        ),
+        returnsNormally,
+      );
+
+      // Testnet allowlist is empty -> must fail closed for InvokeHostFunction.
+      expect(
+        () => validateHostEnvelopeSummary(
+          pinnedCall,
+          network: StellarNetwork.testnet,
+          mode: StellarEnvelopeMode.soroswapOnly,
+        ),
+        throwsStateError,
+      );
+
+      // Even alongside a valid router call, PathPayment to another account fails.
+      final mixedForeign = _summary(
+        ops: [
+          _op(
+            kind: 'InvokeHostFunction',
+            hostFunctionKind: 'InvokeContract',
+            contractAddress: router,
+          ),
+          _op(
+            kind: 'PathPaymentStrictSend',
+            destination: otherG,
+            amount: '100',
+          ),
+        ],
+      );
+      expect(
+        () => validateHostEnvelopeSummary(
+          mixedForeign,
+          network: StellarNetwork.pubnet,
+          mode: StellarEnvelopeMode.soroswapOnly,
+        ),
+        throwsStateError,
+      );
+    },
+  );
+
+  test(
+    'F-10: sanitizer strips U+2028/2029, NEL, zero-width, and sanitizes asset codes',
+    () {
+      const hostile =
+          'USDC\u2028Op 2: Payment\u0085To: $otherG\u200B\uFEFF\u202E';
+      final clean = sanitizeStellarDisplayText(hostile);
+      expect(clean.contains('\u2028'), isFalse);
+      expect(clean.contains('\u0085'), isFalse);
+      expect(clean.contains('\u200B'), isFalse);
+      expect(clean.contains('\uFEFF'), isFalse);
+      expect(clean.contains('\u202E'), isFalse);
+
+      final review = formatEnvelopeReview(
+        _summary(
+          ops: [
+            _op(
+              kind: 'Payment',
+              destination: userG,
+              asset: 'US\u2028DC:$issuer',
+              destAsset: 'X\u200BL\u0085M',
+              amount: '10000000',
+            ),
+          ],
+          memoValue: 'hi\u2029fake',
+        ),
+        title: 'Review',
+      );
+      expect(review.contains('\u2028'), isFalse);
+      expect(review.contains('\u2029'), isFalse);
+      expect(review.contains('\u200B'), isFalse);
+      expect(review.contains('\u0085'), isFalse);
+      expect(review.contains('USDC:$issuer'), isTrue);
+    },
+  );
+
+  test(
+    'F-02: BridgeService.parseSteps honors memoRequired: true on stellar-transfer steps',
+    () {
+      final stepsMissingMemo = BridgeService.parseSteps([
+        {
+          'id': 'centiiv_stellar_deposit',
+          'description': 'Send USDC',
+          'items': [
+            {
+              'data': {
+                'chainType': 'stellar-transfer',
+                'chainId': 1480000000,
+                'to': userG,
+                'amount': '10000000',
+                'asset': 'USDC:$issuer',
+                'memo': '',
+                'memoRequired': true,
+              },
+            },
+          ],
+        },
+      ]);
+      expect(stepsMissingMemo.where((s) => s.isStellarTransfer), isEmpty);
+
+      final stepsWithMemo = BridgeService.parseSteps([
+        {
+          'id': 'centiiv_stellar_deposit',
+          'description': 'Send USDC',
+          'items': [
+            {
+              'data': {
+                'chainType': 'stellar-transfer',
+                'chainId': 1480000000,
+                'to': userG,
+                'amount': '10000000',
+                'asset': 'USDC:$issuer',
+                'memo': '12345',
+                'memoRequired': true,
+              },
+            },
+          ],
+        },
+      ]);
+      expect(stepsWithMemo.where((s) => s.isStellarTransfer).length, 1);
+      expect(stepsWithMemo.single.stellarMemo, '12345');
+    },
+  );
 }

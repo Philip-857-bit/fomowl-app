@@ -12,7 +12,10 @@ void main() {
     expect(formatEditableStroops(BigInt.one), '0.0000001');
     expect(formatEditableStroops(BigInt.from(12500000)), '1.25');
     expect(formatEditableStroops(BigInt.from(10000000)), '1');
-    expect(formatEditableStroops(StellarNumbers.maxI64), '922337203685.4775807');
+    expect(
+      formatEditableStroops(StellarNumbers.maxI64),
+      '922337203685.4775807',
+    );
   });
 
   test('maxSendableStroops subtracts reserve and fee for XLM', () {

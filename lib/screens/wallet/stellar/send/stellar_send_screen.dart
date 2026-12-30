@@ -59,7 +59,10 @@ class _SendState extends State<StellarSendScreen> {
   StellarTransferSession? session;
   DepositEvidence? evidence;
   IssuedAsset? _selectedAsset;
-  bool usdc = false, busy = false, loadingEvidence = false, _receiverSelected = false;
+  bool usdc = false,
+      busy = false,
+      loadingEvidence = false,
+      _receiverSelected = false;
   int? _selectedPercentage;
   String _recipientLabel = '';
   String? problem;
@@ -72,7 +75,10 @@ class _SendState extends State<StellarSendScreen> {
       RegExp(r'^(G[A-Z2-7]{55}|M[A-Z2-7]{68})$').hasMatch(raw.trim());
   bool current() =>
       mounted &&
-      service.current(widget.target, context.read<BlockchainService>().activeWalletAddress);
+      service.current(
+        widget.target,
+        context.read<BlockchainService>().activeWalletAddress,
+      );
 
   @override
   void initState() {
@@ -101,7 +107,9 @@ class _SendState extends State<StellarSendScreen> {
   }
 
   void _resetRouting() => setState(() => problem = null);
-  void _policyChanged() { if (mounted) setState(() {}); }
+  void _policyChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
@@ -136,7 +144,10 @@ class _SendState extends State<StellarSendScreen> {
       setState(() => problem = l.stellarAcknowledge);
       return;
     }
-    setState(() { problem = null; busy = true; });
+    setState(() {
+      problem = null;
+      busy = true;
+    });
     final active = session = StellarTransferSession(widget.target, current);
     var confirmations = 0, prepared = false;
     TransactionProgressController? progress;
@@ -159,7 +170,12 @@ class _SendState extends State<StellarSendScreen> {
         ack,
         (r, ledger) async {
           if (!current()) return false;
-          return confirmStellarReview(context, r, ledger, changed: confirmations++ > 0);
+          return confirmStellarReview(
+            context,
+            r,
+            ledger,
+            changed: confirmations++ > 0,
+          );
         },
         onSubmitting: (_) {
           if (!mounted) return;
@@ -216,7 +232,9 @@ class _SendState extends State<StellarSendScreen> {
         },
       );
     } on StellarMemoBlocked catch (error) {
-      problem = error.reason == MemoBlock.required || error.reason == MemoBlock.emptyText
+      problem =
+          error.reason == MemoBlock.required ||
+              error.reason == MemoBlock.emptyText
           ? l.stellarMissingMemo
           : l.stellarUnknown;
       if (progress != null && !progressClosed) {
@@ -228,7 +246,11 @@ class _SendState extends State<StellarSendScreen> {
         progress!.setError(problem!);
       }
     } catch (_) {
-      problem = !prepared ? l.stellarInvalid : confirmations > 0 ? l.stellarCheckHistory : l.stellarUnknown;
+      problem = !prepared
+          ? l.stellarInvalid
+          : confirmations > 0
+          ? l.stellarCheckHistory
+          : l.stellarUnknown;
       if (progress != null && !progressClosed) {
         progress!.setError(problem!);
       }
@@ -242,9 +264,14 @@ class _SendState extends State<StellarSendScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final owner = context.select<BlockchainService, String>((s) => s.activeWalletAddress);
+    final owner = context.select<BlockchainService, String>(
+      (s) => s.activeWalletAddress,
+    );
     final allowed = service.current(widget.target, owner);
-    final chain = AppChainTheme.forNetworkKeyInContext(context, widget.target.network.networkKey);
+    final chain = AppChainTheme.forNetworkKeyInContext(
+      context,
+      widget.target.network.networkKey,
+    );
 
     if (allowed && !_receiverSelected) {
       return SendReceiverStep(
@@ -297,7 +324,10 @@ class _SendState extends State<StellarSendScreen> {
                       else ...[
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF13161B),
                             borderRadius: BorderRadius.circular(14),
@@ -308,28 +338,60 @@ class _SendState extends State<StellarSendScreen> {
                               const CircleAvatar(
                                 radius: 18,
                                 backgroundColor: Color(0xFF1E293B),
-                                child: Icon(Icons.person_outline, color: Colors.white, size: 18),
+                                child: Icon(
+                                  Icons.person_outline,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('SENDING TO', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.6)),
+                                    Text(
+                                      'SENDING TO',
+                                      style: GoogleFonts.inter(
+                                        color: const Color(0xFF94A3B8),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
                                     const SizedBox(height: 4),
-                                    Text(receiverName, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                                    Text(
+                                      receiverName,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.inter(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
                               TextButton(
-                                onPressed: () => setState(() => _receiverSelected = false),
-                                child: Text('Change', style: TextStyle(color: chain.accentColor)),
+                                onPressed: () =>
+                                    setState(() => _receiverSelected = false),
+                                child: Text(
+                                  'Change',
+                                  style: TextStyle(color: chain.accentColor),
+                                ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 24),
-                        Text('ASSET', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.7)),
+                        Text(
+                          'ASSET',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF94A3B8),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
                         const SizedBox(height: 10),
                         StellarTokenSelectorCard(
                           network: widget.target.network,
@@ -341,7 +403,9 @@ class _SendState extends State<StellarSendScreen> {
                             if (usdc == v) return;
                             setState(() {
                               usdc = v;
-                              _selectedAsset = v ? pinnedUsdc(widget.target.network) : null;
+                              _selectedAsset = v
+                                  ? pinnedUsdc(widget.target.network)
+                                  : null;
                               amount.clear();
                               _selectedPercentage = null;
                               ack = false;
@@ -371,26 +435,66 @@ class _SendState extends State<StellarSendScreen> {
                           selectedPercentage: _selectedPercentage,
                           accentColor: chain.accentColor,
                           onRefresh: _loadEvidence,
-                          onSelectPercentage: (value, pct) => setState(() { amount.text = value; _selectedPercentage = pct; problem = null; }),
+                          onSelectPercentage: (value, pct) => setState(() {
+                            amount.text = value;
+                            _selectedPercentage = pct;
+                            problem = null;
+                          }),
                         ),
                         const SizedBox(height: 24),
                         if (muxed)
-                          WarningBanner(message: l.stellarMuxed, accentColor: chain.accentColor)
+                          WarningBanner(
+                            message: l.stellarMuxed,
+                            accentColor: chain.accentColor,
+                          )
                         else ...[
-                          Text(l.stellarMemo.toUpperCase(), style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.7)),
+                          Text(
+                            l.stellarMemo.toUpperCase(),
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF94A3B8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(color: const Color(0xFF13161B), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF2A333D))),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF13161B),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFF2A333D),
+                              ),
+                            ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<StellarMemoType>(
                                 key: ValueKey(kind),
                                 value: kind,
                                 isExpanded: true,
                                 dropdownColor: const Color(0xFF13161B),
-                                style: GoogleFonts.inter(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
-                                items: [for (final t in StellarMemoType.values) DropdownMenuItem(value: t, child: Text(t == StellarMemoType.none ? l.stellarWithout : t.name))],
-                                onChanged: (v) => setState(() { kind = v!; memo.clear(); ack = false; problem = null; }),
+                                style: GoogleFonts.inter(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                items: [
+                                  for (final t in StellarMemoType.values)
+                                    DropdownMenuItem(
+                                      value: t,
+                                      child: Text(
+                                        t == StellarMemoType.none
+                                            ? l.stellarWithout
+                                            : t.name,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (v) => setState(() {
+                                  kind = v!;
+                                  memo.clear();
+                                  ack = false;
+                                  problem = null;
+                                }),
                               ),
                             ),
                           ),
@@ -399,27 +503,61 @@ class _SendState extends State<StellarSendScreen> {
                               contentPadding: const EdgeInsets.only(top: 6),
                               value: ack,
                               activeColor: chain.accentColor,
-                              title: Text(l.stellarAcknowledge, style: GoogleFonts.inter(fontSize: 13, color: Colors.white70)),
-                              onChanged: (v) => setState(() { ack = v == true; problem = null; }),
+                              title: Text(
+                                l.stellarAcknowledge,
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                              onChanged: (v) => setState(() {
+                                ack = v == true;
+                                problem = null;
+                              }),
                             )
                           else ...[
                             const SizedBox(height: 10),
                             Container(
-                              decoration: BoxDecoration(color: const Color(0xFF13161B), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF2A333D))),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF13161B),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFF2A333D),
+                                ),
+                              ),
                               child: TextField(
                                 controller: memo,
                                 textDirection: TextDirection.ltr,
                                 autocorrect: false,
                                 enableSuggestions: false,
-                                style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
-                                decoration: InputDecoration(hintText: l.stellarMemo, hintStyle: const TextStyle(color: Color(0xFF64748B)), border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
+                                style: GoogleFonts.inter(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: l.stellarMemo,
+                                  hintStyle: const TextStyle(
+                                    color: Color(0xFF64748B),
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 14,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 12),
-                            WarningBanner(message: l.stellarPublic, accentColor: chain.accentColor),
+                            WarningBanner(
+                              message: l.stellarPublic,
+                              accentColor: chain.accentColor,
+                            ),
                           ],
                         ],
-                        if (problem != null) ...[const SizedBox(height: 12), BlockReasonBanner(problem!)],
+                        if (problem != null) ...[
+                          const SizedBox(height: 12),
+                          BlockReasonBanner(problem!),
+                        ],
                       ],
                     ],
                   ),

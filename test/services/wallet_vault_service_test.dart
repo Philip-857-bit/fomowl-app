@@ -47,7 +47,9 @@ void main() {
       () async {
         final secret = '07' * 32;
         final address = switch (family) {
-          ChainFamily.stellar => throw UnsupportedError('Separate Stellar vault'),
+          ChainFamily.stellar => throw UnsupportedError(
+            'Separate Stellar vault',
+          ),
           ChainFamily.bitcoin => throw UnsupportedError(
             'Bitcoin is unavailable for this operation.',
           ),

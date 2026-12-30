@@ -59,11 +59,7 @@ class AddressDisplayCard extends StatelessWidget {
                   color: badgeAccent.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(
-                  Icons.copy,
-                  color: badgeAccent,
-                  size: 18,
-                ),
+                child: Icon(Icons.copy, color: badgeAccent, size: 18),
               ),
             ),
           ),

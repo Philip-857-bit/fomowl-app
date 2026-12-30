@@ -8,10 +8,8 @@ import 'package:provider/provider.dart';
 
 import '../../../constants/app_colors.dart';
 import '../../../models/chain.dart';
-import '../../../models/stellar/network.dart';
 import '../../../services/blockchain_service.dart';
 import '../../../services/rpc_service.dart';
-import '../../../services/stellar/transfers/stellar_xdr_signing_service.dart';
 import '../../../services/wallet_history_service.dart';
 import '../../../services/wallet_service.dart';
 import '../../../services/walletconnect/wallet_connect_policy.dart';
@@ -19,8 +17,10 @@ import '../../../utils/sensitive_access_guard.dart';
 import '../browser/browser_session_controller.dart';
 import '../discover_url_utils.dart';
 import '../permissions/dapp_permission_service.dart';
+import 'dapp_sign_payload_parser.dart';
 import 'dapp_stellar_provider.dart';
 import 'discover_provider_approval_request.dart';
+import 'stellar_dapp_provider_handler.dart';
 
 /// Signature of the biometric/passcode guard used before signing or
 /// broadcasting. Mirrors [SensitiveAccessGuard.verify] so tests can inject a
@@ -660,87 +660,14 @@ ${DappStellarProvider.injectionSnippet}
       if (DappStellarProvider.methods.contains(method)) {
         try {
           return _result(
-            await DappStellarProvider.handleMethod(
+            await handleDappStellarMethod(
+              context: context,
               method: method,
               origin: origin,
               params: params,
               walletService: _walletService,
               permissionService: permissionService,
-              xdrSigner: ({
-                required String xdr,
-                required String chainId,
-                required String address,
-                required bool submit,
-              }) async {
-                final network = chainId == WalletConnectPolicy.stellarTestnetChain
-                    ? StellarNetwork.testnet
-                    : chainId == WalletConnectPolicy.stellarPubnetChain
-                    ? StellarNetwork.pubnet
-                    : throw const WalletConnectPolicyException(
-                        4200,
-                        'Unsupported Stellar network.',
-                      );
-                final evmWallet = await _walletService
-                    .getCurrentWalletAddress();
-                if (evmWallet == null || evmWallet.isEmpty) {
-                  throw const WalletConnectPolicyException(
-                    4100,
-                    'No active wallet found.',
-                  );
-                }
-                if (!context.mounted) {
-                  throw const WalletConnectPolicyException(
-                    4100,
-                    'Browser view is no longer active.',
-                  );
-                }
-                final netLabel = network == StellarNetwork.testnet
-                    ? 'Stellar Testnet'
-                    : 'Stellar Mainnet';
-                try {
-                  return await const StellarXdrSigningService()
-                      .inspectSignAndMaybeSubmit(
-                        evmWallet: evmWallet,
-                        network: network,
-                        sourceAddress: address,
-                        envelopeBase64: xdr,
-                        mode: StellarEnvelopeMode.general,
-                        submit: submit,
-                        submitProvider: 'horizon',
-                        authContext: context,
-                        title: 'Sign Transaction ($netLabel)',
-                        confirm: (_, formattedReview) async {
-                          if (!context.mounted) return false;
-                          final approved = await _approvalHandler?.call(
-                            context,
-                            DiscoverProviderApprovalRequest(
-                              title: 'Sign Stellar Transaction ($netLabel)',
-                              message: formattedReview,
-                              confirmLabel: 'Sign',
-                            ),
-                          );
-                          return approved ?? false;
-                        },
-                      );
-                } catch (_) {
-                  throw const WalletConnectPolicyException(
-                    4001,
-                    'Stellar transaction was rejected or could not be signed.',
-                  );
-                }
-              },
-              promptApproval: (site) async {
-                final approved = await _approvalHandler?.call(
-                  context,
-                  DiscoverProviderApprovalRequest(
-                    title: 'Connect Stellar Account',
-                    message:
-                        'Allow $site to view your public Stellar address?',
-                    confirmLabel: 'Connect',
-                  ),
-                );
-                return approved ?? false;
-              },
+              approvalHandler: _approvalHandler,
             ),
           );
         } on WalletConnectPolicyException catch (error) {
@@ -2177,94 +2104,26 @@ ${DappStellarProvider.injectionSnippet}
     List<dynamic> params,
     String walletAddress,
   ) {
-    if (params.length < 2) {
-      throw _ProviderBridgeException(
-        -32602,
-        'personal_sign requires message and address.',
-      );
-    }
-    final first = params[0]?.toString() ?? '';
-    final second = params[1]?.toString() ?? '';
-    final normalizedWallet = walletAddress.toLowerCase();
-    final isFirstAddress = first.toLowerCase() == normalizedWallet;
-    final isSecondAddress = second.toLowerCase() == normalizedWallet;
-    if (!isFirstAddress && !isSecondAddress) {
-      throw _ProviderBridgeException(
-        -32602,
-        'personal_sign requires the active wallet address.',
-      );
-    }
-    final payload = isFirstAddress ? second : first;
-    final displayPayload = _personalSignPreview(payload);
-    final preview = displayPayload.length > 240
-        ? '${displayPayload.substring(0, 240)}...'
-        : displayPayload;
-    return _ResolvedSignPayload(payload: payload, preview: preview);
-  }
-
-  String _personalSignPreview(String payload) {
-    final normalized = payload.startsWith('0x') || payload.startsWith('0X')
-        ? payload.substring(2)
-        : null;
-    if (normalized == null ||
-        normalized.length.isOdd ||
-        !RegExp(r'^[0-9a-fA-F]*$').hasMatch(normalized)) {
-      return payload;
-    }
-
     try {
-      final bytes = <int>[
-        for (var index = 0; index < normalized.length; index += 2)
-          int.parse(normalized.substring(index, index + 2), radix: 16),
-      ];
-      final decoded = utf8.decode(bytes);
-      return decoded.trim().isEmpty ? payload : decoded;
-    } on FormatException {
-      return payload;
+      final parsed = resolveDappPersonalSignPayload(params, walletAddress);
+      return _ResolvedSignPayload(
+        payload: parsed.payload,
+        preview: parsed.preview,
+      );
+    } on DappSignPayloadException catch (e) {
+      throw _ProviderBridgeException(e.code, e.message);
     }
   }
 
   String _normalizeTypedDataPayload(Object? value) {
-    final jsonData = switch (value) {
-      String stringValue => stringValue.trim(),
-      Map<dynamic, dynamic> mapValue => jsonEncode(mapValue),
-      List<dynamic> listValue => jsonEncode(listValue),
-      null => '',
-      _ => value.toString().trim(),
-    };
-    if (jsonData.isEmpty) {
-      return '';
-    }
     try {
-      final decoded = jsonDecode(jsonData);
-      if (decoded is Map<String, dynamic> || decoded is List<dynamic>) {
-        return jsonData;
-      }
-    } catch (_) {}
-    throw _ProviderBridgeException(
-      -32602,
-      'Invalid typed-data signing request.',
-    );
+      return normalizeDappTypedDataPayload(value);
+    } on DappSignPayloadException catch (e) {
+      throw _ProviderBridgeException(e.code, e.message);
+    }
   }
 
-  String _typedDataSummary(String jsonData) {
-    try {
-      final decoded = jsonDecode(jsonData);
-      if (decoded is! Map<String, dynamic>) {
-        return 'Review the requested typed data carefully before signing.';
-      }
-      final domain = decoded['domain'] as Map<String, dynamic>? ?? const {};
-      final primaryType = decoded['primaryType']?.toString() ?? 'Unknown';
-      final name = domain['name']?.toString() ?? 'Unknown domain';
-      final version = domain['version']?.toString();
-      return [
-        'Domain: $name${version == null ? '' : ' v$version'}',
-        'Primary type: $primaryType',
-      ].join('\n');
-    } catch (_) {
-      return 'Review the requested typed data carefully before signing.';
-    }
-  }
+  String _typedDataSummary(String jsonData) => summarizeDappTypedData(jsonData);
 
   Map<String, dynamic> _result(Object? value) => <String, dynamic>{
     'result': value,

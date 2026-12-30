@@ -109,7 +109,8 @@ class StellarHomeSnapshot {
         final meta = stellarAssetMeta(target.network, asset);
         final quote = meta == null ? null : quotes[meta.coinGeckoId];
         final val = _usdOf(b.balance, quote?.usd);
-        final auth = b.trustline?.authorization == TrustlineAuthorization.authorized;
+        final auth =
+            b.trustline?.authorization == TrustlineAuthorization.authorized;
         if (asset == usdcAsset) {
           hasUsdc = true;
           usdcBalance = b.balance;

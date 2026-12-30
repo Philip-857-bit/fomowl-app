@@ -31,7 +31,8 @@ class StorageService implements WalletVaultStore {
   final SecureStore _secureStore;
   DiscoveryExclusionStore get discoveryExclusions =>
       DiscoveryExclusionStore(() => _prefs);
-  StellarDiscoveryRecordStore get stellarDiscovery => StellarDiscoveryRecordStore(() => _prefs);
+  StellarDiscoveryRecordStore get stellarDiscovery =>
+      StellarDiscoveryRecordStore(() => _prefs);
   StellarAccountStore get stellarAccounts =>
       StellarAccountStore(_secureStore, () => _prefs);
   BitcoinAccountStore get bitcoinAccounts => BitcoinAccountStore(_secureStore);
