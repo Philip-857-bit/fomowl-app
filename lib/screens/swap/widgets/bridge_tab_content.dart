@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:web3dart/web3dart.dart';
 
 import '../../../models/chain.dart';
+import '../../../models/stellar/network.dart';
 import '../../../models/bitcoin_account_state.dart';
 import '../../../models/bitcoin_discovery.dart';
 import '../../../models/bitcoin_wallet_balance.dart';
@@ -22,6 +24,7 @@ import '../../../utils/wallet_unlock_navigation.dart';
 import '../../../utils/sensitive_access_guard.dart';
 import '../../../utils/bitcoin_amount_utils.dart';
 import '../../wallet/bitcoin_transfer_confirmation_screen.dart';
+import '../../wallet/stellar/review/stellar_confirmation.dart';
 import '../../../models/token.dart';
 import '../../../services/blockchain/asset_chain_bridge_client.dart';
 import '../../../services/blockchain/asset_chain_native_bridge_service.dart';
@@ -36,6 +39,7 @@ import '../../../services/http_client_service.dart';
 import '../../../services/transaction_monitor.dart';
 import '../../../services/swap_service.dart';
 import '../../../services/tron_swap_service.dart';
+import '../../../services/stellar/transfers/stellar_swap_service.dart';
 import '../../../services/wallet_service.dart';
 import '../../../services/evm_transaction_service.dart';
 import '../../../services/evm_bridge_transaction_service.dart';
@@ -51,6 +55,7 @@ import '../../../widgets/chain_logo_image.dart';
 import '../../../widgets/token_icon.dart';
 import '../../transaction/transaction_processing_screen.dart';
 import '../../transaction/transactions_screen.dart';
+import '../logic/stellar_swap_adapter.dart';
 import '../swap_screen_helpers.dart';
 import 'swap_figma_icons.dart';
 import 'swap_primary_button.dart';
@@ -251,6 +256,7 @@ class BridgeTabContent extends StatefulWidget {
   final VoidCallback onSelectFromChain;
   final Future<void> Function()? onBridgeCompleted;
   final AssetChainNativeBridgeService? assetChainBridgeService;
+  final StellarSwapLaunchContext? stellarContext;
 
   const BridgeTabContent({
     super.key,
@@ -261,6 +267,7 @@ class BridgeTabContent extends StatefulWidget {
     required this.onSelectFromChain,
     this.onBridgeCompleted,
     this.assetChainBridgeService,
+    this.stellarContext,
   });
 
   @override
@@ -300,6 +307,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
   String? _solanaAddress;
   String? _evmAddress;
   String? _tronAddress;
+  String? _stellarAddress;
   String? _lastNetworkKey;
   PendingBridgeOperation? _pendingOperation;
   bool _isCheckingPending = false;
@@ -355,6 +363,14 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     family: ChainFamily.bitcoin,
     logoUrl: bridgeFamilyLogoUrl(ChainFamily.bitcoin),
   );
+  static final EvmChain _stellarChain = EvmChain(
+    name: 'Stellar',
+    symbol: 'XLM',
+    chainId: BridgeService.stellarBridgeChainId,
+    rpcUrl: '',
+    family: ChainFamily.stellar,
+    logoUrl: null,
+  );
 
   bool get _isBitcoinOrigin =>
       widget.blockchain.activeFamily == ChainFamily.bitcoin;
@@ -369,8 +385,14 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
   }
 
   bool get _isSolanaOrigin =>
-      widget.blockchain.activeFamily == ChainFamily.solana;
-  bool get _isTronOrigin => widget.blockchain.activeFamily == ChainFamily.tron;
+      widget.blockchain.activeFamily == ChainFamily.solana &&
+      widget.stellarContext == null;
+  bool get _isTronOrigin =>
+      widget.blockchain.activeFamily == ChainFamily.tron &&
+      widget.stellarContext == null;
+  bool get _isStellarOrigin =>
+      widget.stellarContext != null ||
+      widget.blockchain.activeFamily == ChainFamily.stellar;
   bool get _isAssetChainOrigin =>
       widget.blockchain.activeFamily == ChainFamily.evm &&
       SwapService.isAssetChain(widget.blockchain.activeChain.chainId);
@@ -383,6 +405,12 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       _isAssetChainOrigin || _isAssetChainDestination;
 
   List<Token> get _originTokens {
+    if (_isStellarOrigin && widget.stellarContext != null) {
+      return buildStellarSwapTokens(
+        widget.stellarContext!.target.network,
+        widget.stellarContext!.evidence,
+      );
+    }
     final scoped = filterBridgeOriginTokens(
       tokens: widget.tokens,
       activeNetworkKey: widget.blockchain.activeNetworkKey,
@@ -423,11 +451,15 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     final solana = await address(ChainFamily.solana);
     final evm = await address(ChainFamily.evm);
     final tron = await address(ChainFamily.tron);
+    final stellar = widget.stellarContext != null
+        ? widget.stellarContext!.target.address
+        : await resolvePublicStellarAddress(evm);
     if (!mounted || widget.walletAddress != originalWallet) return;
     setState(() {
       if (solana != null && solana.isNotEmpty) _solanaAddress = solana;
       if (evm != null && evm.isNotEmpty) _evmAddress = evm;
       if (tron != null && tron.isNotEmpty) _tronAddress = tron;
+      if (stellar != null && stellar.isNotEmpty) _stellarAddress = stellar;
     });
     await _loadBitcoinAddress();
     await _loadPendingBridge();
@@ -641,6 +673,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     if (chainId == BridgeService.relayBitcoinChainId) return 'Bitcoin';
     if (chainId == BridgeService.relaySolanaChainId) return 'Solana';
     if (chainId == BridgeService.tronBridgeChainId) return 'TRON';
+    if (chainId == BridgeService.stellarBridgeChainId) return 'Stellar';
     for (final chain in widget.blockchain.allChains) {
       if (chain.chainId == chainId) return chain.name;
     }
@@ -651,6 +684,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     if (chainId == BridgeService.relayBitcoinChainId) return 'bitcoin:mainnet';
     if (chainId == BridgeService.relaySolanaChainId) return 'solana:mainnet';
     if (chainId == BridgeService.tronBridgeChainId) return 'tron:mainnet';
+    if (chainId == BridgeService.stellarBridgeChainId) return 'stellar:pubnet';
     return 'evm:$chainId';
   }
 
@@ -833,6 +867,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       if (SwapService.isAssetChain(chain.chainId)) return false;
       if (!_isBitcoinOrigin &&
           !_isSolanaOrigin &&
+          !_isStellarOrigin &&
           chain.chainId == widget.blockchain.activeChain.chainId) {
         return false;
       }
@@ -869,6 +904,8 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       if (!_isSolanaOrigin && _solanaAddress != null) _solanaChain,
       if (!_isTronOrigin && !_isBitcoinOrigin && _tronAddress != null)
         _tronChain,
+      if (!_isStellarOrigin && !_isBitcoinOrigin && _stellarAddress != null)
+        _stellarChain,
       if (!_isBitcoinOrigin &&
           !_isTronOrigin &&
           _bitcoinAllowed &&
@@ -1384,12 +1421,15 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
 
     final isSolanaOrigin = _isSolanaOrigin;
     final isTronOrigin = _isTronOrigin;
+    final isStellarOrigin = _isStellarOrigin;
     final originChainId = _isBitcoinOrigin
         ? BridgeService.relayBitcoinChainId
         : isSolanaOrigin
         ? BridgeService.relaySolanaChainId
         : isTronOrigin
         ? BridgeService.tronBridgeChainId
+        : isStellarOrigin
+        ? BridgeService.stellarBridgeChainId
         : widget.blockchain.activeChain.chainId;
 
     // User-added custom networks aren't necessarily on Relay — fail with a
@@ -1397,6 +1437,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     final relayIds = _relayChainIds;
     if (!isSolanaOrigin &&
         !isTronOrigin &&
+        !isStellarOrigin &&
         relayIds != null &&
         !relayIds.contains(originChainId)) {
       setState(() {
@@ -1409,13 +1450,16 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
 
     final isSolanaDestination = toChain.family == ChainFamily.solana;
     final isTronDestination = toChain.family == ChainFamily.tron;
+    final isStellarDestination = toChain.family == ChainFamily.stellar;
     final recipient = toChain.family == ChainFamily.bitcoin
         ? _bitcoinReceive?.address
         : isSolanaDestination
         ? _solanaAddress
         : isTronDestination
         ? _tronAddress
-        : (isSolanaOrigin || isTronOrigin || _isBitcoinOrigin
+        : isStellarDestination
+        ? _stellarAddress
+        : (isSolanaOrigin || isTronOrigin || isStellarOrigin || _isBitcoinOrigin
               ? _evmAddress
               : wallet);
     if (recipient == null || recipient.isEmpty) {
@@ -1425,6 +1469,8 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
             ? 'This wallet has no Solana address to receive the bridged funds.'
             : isTronDestination
             ? 'This wallet has no TRON address to receive the bridged funds.'
+            : isStellarDestination
+            ? 'This wallet has no Stellar address to receive the bridged funds.'
             : 'This wallet has no EVM address to receive the bridged funds.';
       });
       return;
@@ -1440,6 +1486,10 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
         ? (from.contractAddress?.isNotEmpty == true
               ? from.contractAddress!
               : BridgeService.tronNativeCurrency)
+        : isStellarOrigin
+        ? (from.contractAddress?.isNotEmpty == true
+              ? from.contractAddress!
+              : BridgeService.stellarNativeCurrency)
         : (from.contractAddress ?? '');
 
     final seq = ++_quoteSeq;
@@ -1458,6 +1508,8 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
             ? BridgeService.solanaNativeCurrency
             : isTronDestination
             ? BridgeService.tronNativeCurrency
+            : isStellarDestination
+            ? BridgeService.stellarNativeCurrency
             : BridgeService.nativeCurrency);
 
     final quote = await _bridgeService.getQuote(
@@ -1466,7 +1518,11 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       originCurrency: originCurrency,
       destinationCurrency: destinationCurrency,
       amountWei: amountWei,
-      walletAddress: _isBitcoinOrigin ? _bitcoinReceive!.address : wallet,
+      walletAddress: _isBitcoinOrigin
+          ? _bitcoinReceive!.address
+          : isStellarOrigin
+          ? (_stellarAddress ?? wallet)
+          : wallet,
       recipientAddress: recipient,
       amountUsd: from.priceUsd > 0 ? _amountValue * from.priceUsd : null,
       slippageBps: _slippageBps,
@@ -1751,6 +1807,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
   void _flipChains() {
     final toChain = _toChain;
     if (toChain == null) return;
+    if (_isStellarOrigin || toChain.family == ChainFamily.stellar) return;
     if (toChain.family == ChainFamily.bitcoin) {
       if (!_bitcoinAllowed || _bitcoinReceive == null) return;
       final oldOrigin = _isSolanaOrigin
@@ -2126,13 +2183,18 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       if (toChain == null || wallet == null || wallet.isEmpty) return;
       final isSolanaDestination = toChain.family == ChainFamily.solana;
       final isTronDestination = toChain.family == ChainFamily.tron;
+      final isStellarDestination = toChain.family == ChainFamily.stellar;
       final recipient = toChain.family == ChainFamily.bitcoin
           ? _bitcoinReceive?.address
           : isSolanaDestination
           ? _solanaAddress
           : isTronDestination
           ? _tronAddress
-          : (_isSolanaOrigin || _isTronOrigin ? _evmAddress : wallet);
+          : isStellarDestination
+          ? _stellarAddress
+          : (_isSolanaOrigin || _isTronOrigin || _isStellarOrigin
+                ? _evmAddress
+                : wallet);
       if (recipient == null || recipient.isEmpty) return;
       final originCurrency = _isSolanaOrigin
           ? (from.contractAddress?.isNotEmpty == true
@@ -2142,6 +2204,10 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
           ? (from.contractAddress?.isNotEmpty == true
                 ? from.contractAddress!
                 : BridgeService.tronNativeCurrency)
+          : _isStellarOrigin
+          ? (from.contractAddress?.isNotEmpty == true
+                ? from.contractAddress!
+                : BridgeService.stellarNativeCurrency)
           : (from.contractAddress ?? '');
       final destinationCurrency =
           _toCurrency?.address ??
@@ -2151,6 +2217,8 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
               ? BridgeService.solanaNativeCurrency
               : isTronDestination
               ? BridgeService.tronNativeCurrency
+              : isStellarDestination
+              ? BridgeService.stellarNativeCurrency
               : BridgeService.nativeCurrency);
       setState(() => _isBridging = true);
       final committed = await _bridgeService.commitQuote(
@@ -2219,13 +2287,52 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
         from.contractAddress == null || from.contractAddress!.isEmpty;
     final amountIn = BigInt.tryParse(quote.amountIn) ?? BigInt.zero;
     final totalValue = quote.steps
-        .where((step) => !step.isSolana && !step.isTron)
+        .where(
+          (step) =>
+              !step.isSolana && !step.isTron && !step.isStellarTransfer,
+        )
         .fold<BigInt>(BigInt.zero, (sum, step) => sum + step.value);
     if (isNative ? totalValue > amountIn : totalValue > BigInt.zero) {
       setState(() {
         _quoteError =
             'Bridge transaction values do not match the quote. Aborting for your safety; please refresh the quote.';
       });
+      return;
+    }
+
+    if (_isStellarOrigin || quote.steps.any((s) => s.isStellarTransfer)) {
+      final stellarCtx = widget.stellarContext;
+      if (stellarCtx == null) {
+        setState(
+          () => _quoteError =
+              'Open Bridge from a Stellar asset to sign Stellar deposits.',
+        );
+        return;
+      }
+      setState(() => _isBridging = true);
+      try {
+        final txHash = await StellarSwapService(bridge: _bridgeService)
+            .executeStellarBridgeDeposit(
+              context: context,
+              target: stellarCtx.target,
+              quote: quote,
+              current: stellarCtx.current,
+              confirm: (r, ledger) =>
+                  confirmStellarReview(context, r, ledger, changed: false),
+            );
+        if (mounted && txHash != null) {
+          await widget.onBridgeCompleted?.call();
+        }
+      } catch (error) {
+        if (mounted) {
+          setState(
+            () => _quoteError =
+                'Unable to start Stellar bridge deposit: $error',
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isBridging = false);
+      }
       return;
     }
 
@@ -2982,10 +3089,16 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
     final acQuote = _assetChainQuote;
     // Family-aware origin display: shows "Solana" + its logo when the
     // active network is Solana, the active EVM chain otherwise.
-    final fromChainName = widget.blockchain.activeNetworkName;
-    final fromChainLogo = widget.blockchain.activeNetworkLogoUrl;
+    final fromChainName = _isStellarOrigin
+        ? (widget.stellarContext?.target.network == StellarNetwork.testnet
+              ? 'Stellar Testnet'
+              : 'Stellar')
+        : widget.blockchain.activeNetworkName;
+    final fromChainLogo = _isStellarOrigin
+        ? null
+        : widget.blockchain.activeNetworkLogoUrl;
     final fromTokenIconChainId =
-        _isBitcoinOrigin || _isSolanaOrigin || _isTronOrigin
+        _isBitcoinOrigin || _isSolanaOrigin || _isTronOrigin || _isStellarOrigin
         ? null
         : widget.blockchain.activeChain.chainId;
 
@@ -3013,6 +3126,8 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
               ? 9
               : toChain?.family == ChainFamily.tron
               ? 6
+              : toChain?.family == ChainFamily.stellar
+              ? 7
               : 18);
       toAmountText = AmountUtils.formatBaseUnits(
         outWei,
@@ -3240,8 +3355,15 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
           label: 'BRIDGE FROM',
           chainName: fromChainName,
           chainLogoUrl: fromChainLogo,
+          chainLogoWidget: _isStellarOrigin
+              ? SvgPicture.asset(
+                  'assets/images/chains/stellar.svg',
+                  width: 18,
+                  height: 18,
+                )
+              : null,
           chainId: fromTokenIconChainId,
-          onSelectChain: widget.onSelectFromChain,
+          onSelectChain: _isStellarOrigin ? null : widget.onSelectFromChain,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -3372,6 +3494,13 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
           label: 'BRIDGE TO',
           chainName: toChain?.name ?? '--',
           chainLogoUrl: toChain?.logoUrl,
+          chainLogoWidget: toChain?.family == ChainFamily.stellar
+              ? SvgPicture.asset(
+                  'assets/images/chains/stellar.svg',
+                  width: 18,
+                  height: 18,
+                )
+              : null,
           chainId: toChain?.family == ChainFamily.evm ? toChain?.chainId : null,
           onSelectChain: _isBridging ? null : _selectToChain,
           child: Column(
@@ -3495,6 +3624,7 @@ class _BridgeCard extends StatelessWidget {
   final String label;
   final String chainName;
   final String? chainLogoUrl;
+  final Widget? chainLogoWidget;
   final int? chainId;
   final VoidCallback? onSelectChain;
   final Widget child;
@@ -3503,6 +3633,7 @@ class _BridgeCard extends StatelessWidget {
     required this.label,
     required this.chainName,
     required this.chainLogoUrl,
+    this.chainLogoWidget,
     this.chainId,
     required this.onSelectChain,
     required this.child,
@@ -3538,6 +3669,7 @@ class _BridgeCard extends StatelessWidget {
               _ChainPill(
                 name: chainName,
                 logoUrl: chainLogoUrl,
+                logoWidget: chainLogoWidget,
                 chainId: chainId,
                 onTap: onSelectChain,
               ),
@@ -3554,12 +3686,14 @@ class _BridgeCard extends StatelessWidget {
 class _ChainPill extends StatelessWidget {
   final String name;
   final String? logoUrl;
+  final Widget? logoWidget;
   final int? chainId;
   final VoidCallback? onTap;
 
   const _ChainPill({
     required this.name,
     required this.logoUrl,
+    this.logoWidget,
     this.chainId,
     this.onTap,
   });
@@ -3578,7 +3712,11 @@ class _ChainPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _ChainLogoDot(url: logoUrl, chainId: chainId),
+            _ChainLogoDot(
+              url: logoUrl,
+              logoWidget: logoWidget,
+              chainId: chainId,
+            ),
             const SizedBox(width: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
@@ -3604,12 +3742,20 @@ class _ChainPill extends StatelessWidget {
 
 class _ChainLogoDot extends StatelessWidget {
   final String? url;
+  final Widget? logoWidget;
   final int? chainId;
 
-  const _ChainLogoDot({this.url, this.chainId});
+  const _ChainLogoDot({this.url, this.logoWidget, this.chainId});
 
   @override
   Widget build(BuildContext context) {
+    if (logoWidget != null) {
+      return SizedBox(
+        width: 20,
+        height: 20,
+        child: Center(child: logoWidget),
+      );
+    }
     const fallback = SizedBox(
       width: 20,
       height: 20,

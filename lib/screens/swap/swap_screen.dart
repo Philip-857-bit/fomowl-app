@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'bitcoin_bridge_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import '../../theme/app_chain_theme.dart';
 import '../../widgets/bottom_navigation.dart';
 import '../../models/token.dart';
 import '../../models/token_standard.dart';
+import '../../models/stellar/network.dart';
 import '../../services/cow_limit_order_signing.dart';
 import '../../services/swap_service.dart';
 import '../../services/bridge_service.dart';
@@ -21,6 +23,7 @@ import '../../services/tron_swap_service.dart';
 import '../../services/solana_limit_service.dart';
 import '../../services/solana_swap_execution_service.dart';
 import '../../services/tron_swap_execution_service.dart';
+import '../../services/stellar/transfers/stellar_swap_service.dart';
 import '../../services/wallet_service.dart';
 import '../../models/chain.dart';
 import '../../services/blockchain_service.dart';
@@ -52,6 +55,7 @@ import 'logic/limit_order_draft.dart';
 import 'logic/limit_order_expiry.dart';
 import 'logic/limit_order_readiness.dart';
 import 'logic/non_evm_quote_coordinator.dart';
+import 'logic/stellar_swap_adapter.dart';
 import 'logic/swap_price_cache.dart';
 import 'logic/swap_quote_state.dart';
 import 'widgets/bridge_tab_content.dart';
@@ -66,21 +70,34 @@ bool supportsSwapBridgeTab(BlockchainService blockchain) => true;
 /// Swap Screen — DEX token swap interface
 class SwapScreen extends StatelessWidget {
   final bool showBottomNavigation;
-  const SwapScreen({super.key, this.showBottomNavigation = true});
+  final StellarSwapLaunchContext? stellarContext;
+  const SwapScreen({
+    super.key,
+    this.showBottomNavigation = true,
+    this.stellarContext,
+  });
   @override
   Widget build(BuildContext context) {
-    if (context.watch<BlockchainService>().activeFamily ==
-        ChainFamily.bitcoin) {
+    if (stellarContext == null &&
+        context.watch<BlockchainService>().activeFamily ==
+            ChainFamily.bitcoin) {
       return BitcoinBridgeScreen(showBottomNavigation: showBottomNavigation);
     }
-    return _SupportedSwapScreen(showBottomNavigation: showBottomNavigation);
+    return _SupportedSwapScreen(
+      showBottomNavigation: showBottomNavigation,
+      stellarContext: stellarContext,
+    );
   }
 }
 
 class _SupportedSwapScreen extends StatefulWidget {
-  const _SupportedSwapScreen({this.showBottomNavigation = true});
+  const _SupportedSwapScreen({
+    this.showBottomNavigation = true,
+    this.stellarContext,
+  });
 
   final bool showBottomNavigation;
+  final StellarSwapLaunchContext? stellarContext;
 
   @override
   State<_SupportedSwapScreen> createState() => _SwapScreenState();
@@ -190,6 +207,9 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   late final SolanaSwapExecutionService _solanaSwapExecutionService;
   late final TronSwapExecutionService _tronSwapExecutionService;
   late final NonEvmQuoteCoordinator _nonEvmQuoteCoordinator;
+  final StellarSwapService _stellarSwapService = StellarSwapService();
+  StellarSwapQuote? _currentStellarQuote;
+  bool get _isStellarMode => widget.stellarContext != null;
   // Solana limit orders (kept separate from EVM LimitOrderSummary list)
   List<SolanaLimitOrder> _solanaLimitOrders = const [];
   bool _isLoadingSolanaLimitOrders = false;
@@ -257,7 +277,10 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
       _toToken = null;
     }
 
-    final networkKey = blockchain.activeNetworkKey;
+    final stellarCtx = widget.stellarContext;
+    final networkKey = stellarCtx != null
+        ? stellarCtx.target.network.networkKey
+        : blockchain.activeNetworkKey;
     final walletKey = _walletSyncKey(blockchain);
     final visibleTokens = _visibleTokens(blockchain.tokens);
     final tokenSignature = _tokenSignature(visibleTokens);
@@ -273,7 +296,16 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
       if (_isGasless && !_isGaslessSupported) {
         _isGasless = false;
       }
-      _walletAddress = null;
+      _walletAddress = stellarCtx?.target.address;
+      if (stellarCtx != null && _initialFromOverride == null) {
+        final initialCode = stellarCtx.initialAsset?.code ?? 'XLM';
+        final match = visibleTokens.where(
+          (t) => t.symbol.toUpperCase() == initialCode.toUpperCase(),
+        );
+        if (match.isNotEmpty) {
+          _initialFromOverride = match.first;
+        }
+      }
       _syncSelectedTokens(visibleTokens);
       _loadWalletBalance();
     } else if (_fromToken == null || _toToken == null || tokensChanged) {
@@ -507,6 +539,9 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   }
 
   bool _supportsLimitTab(BlockchainService blockchain) {
+    if (_isStellarMode || blockchain.activeFamily == ChainFamily.stellar) {
+      return false;
+    }
     if (blockchain.activeFamily == ChainFamily.evm &&
         SwapService.isAssetChain(blockchain.activeChain.chainId)) {
       return false;
@@ -544,6 +579,9 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   }
 
   int _tokenStorageChainId(BlockchainService blockchain) {
+    if (_isStellarMode || blockchain.activeFamily == ChainFamily.stellar) {
+      return stellarTokenStorageSentinel;
+    }
     return blockchain.activeTokenStorageChainId;
   }
 
@@ -709,6 +747,18 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   }
 
   Future<void> _loadWalletBalance() async {
+    if (_isStellarMode) {
+      if (mounted) {
+        setState(() {
+          _walletAddress = widget.stellarContext!.target.address;
+          _limitOrders = const [];
+          _solanaLimitOrders = const [];
+          _isLoadingLimitOrders = false;
+          _isLoadingSolanaLimitOrders = false;
+        });
+      }
+      return;
+    }
     final loadGeneration = ++_walletBalanceLoadGeneration;
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
     final family = blockchain.activeFamily;
@@ -781,6 +831,13 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   }
 
   String _walletSyncKey(BlockchainService blockchain) {
+    final stellarCtx = widget.stellarContext;
+    if (stellarCtx != null) {
+      return [
+        stellarCtx.target.network.networkKey,
+        stellarCtx.target.address,
+      ].join(':');
+    }
     return [
       blockchain.activeNetworkKey,
       blockchain.activeWalletAddress.trim().toLowerCase(),
@@ -893,6 +950,13 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   }
 
   List<Token> _visibleTokens(List<Token> tokens) {
+    final stellarCtx = widget.stellarContext;
+    if (stellarCtx != null) {
+      return buildStellarSwapTokens(
+        stellarCtx.target.network,
+        stellarCtx.evidence,
+      );
+    }
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
     final chainId = blockchain.activeTokenStorageChainId;
     final base = _visibleTokensForChain(tokens, chainId);
@@ -972,8 +1036,9 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
       builder: (ctx) => SwapTokenSelectorDialog(
         tokens: tokens,
         chainId: _tokenStorageChainId(blockchain),
-        blockUnverifiedSelection: !isFrom,
+        blockUnverifiedSelection: !_isStellarMode && !isFrom,
         tokenFilter: (token) {
+          if (_isStellarMode) return true;
           if (!isSwapEligibleTokenForChain(
             token,
             blockchain.activeChain.chainId,
@@ -1082,6 +1147,10 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
   /// The per-chain constants are conservative fallbacks used only when the live
   /// estimate can't be fetched. Non-EVM chains use a flat headroom.
   Future<Decimal> _nativeGasBuffer(BlockchainService blockchain) async {
+    if (_isStellarMode) {
+      // Reserve headroom covering base account reserve + trustline + tx fees.
+      return Decimal.parse('1.5');
+    }
     if (blockchain.activeFamily == ChainFamily.solana) {
       // Solana fees are near-deterministic, so a live "gas price" estimate
       // doesn't apply. Size the flat buffer to cover the worst realistic case:
@@ -1289,6 +1358,7 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
       preserveRequestId: preserveRequestId,
       clearStatusMessage: clearQuoteStatusMessage,
     );
+    _currentStellarQuote = null;
     _toController.clear();
     if (clearInputAmounts) {
       _fromController.clear();
@@ -2020,6 +2090,10 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
 
     // Route to chain-specific quote handler
+    if (_isStellarMode) {
+      await _getStellarQuote(requestId: requestId);
+      return;
+    }
     if (blockchain.activeFamily == ChainFamily.solana) {
       await _getSolanaQuote(requestId: requestId);
       return;
@@ -2313,6 +2387,25 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     _applyNonEvmQuoteResult(
       result,
       onProviderQuote: (quote) => _currentSolanaQuote = quote,
+    );
+  }
+
+  Future<void> _getStellarQuote({required int requestId}) async {
+    final stellarCtx = widget.stellarContext;
+    if (stellarCtx == null || _fromToken == null || _toToken == null) return;
+    final result = await fetchStellarSwapQuote(
+      service: _stellarSwapService,
+      fromToken: _fromToken!,
+      toToken: _toToken!,
+      amountText: _fromController.text,
+      walletAddress: stellarCtx.target.address,
+      slippageBps: _slippageBps,
+      timeout: _quoteUiTimeout,
+    );
+    if (!mounted || requestId != _quoteRequestId) return;
+    _applyNonEvmQuoteResult(
+      result,
+      onProviderQuote: (quote) => _currentStellarQuote = quote,
     );
   }
 
@@ -3228,6 +3321,12 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
         !_runtimeConfig.snapshot.allows(RuntimeFeature.swaps)) {
       return;
     }
+    if (_isStellarMode) {
+      _showError(
+        'Same-chain Stellar swap execution is waiting on native XDR signing support. Use the Bridge tab for cross-chain Stellar swaps today.',
+      );
+      return;
+    }
     if (_isSwapFlowActive || _isApproving || _isSwapping) {
       return;
     }
@@ -3918,9 +4017,11 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
     final hasQuote =
         (_currentQuote != null ||
             _currentSolanaQuote != null ||
-            _currentTronQuote != null) &&
+            _currentTronQuote != null ||
+            _currentStellarQuote != null) &&
         _toController.text.isNotEmpty;
     final chainSupported =
+        _isStellarMode ||
         blockchain.activeFamily == ChainFamily.solana ||
         blockchain.activeFamily == ChainFamily.tron ||
         _swapService.isChainSupported(
@@ -4155,7 +4256,25 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
                       ],
                       // The bridge tab embeds its own origin-chain selector in
                       // the "BRIDGE FROM" card, so skip the network card there.
-                      if (blockchain.activeFamily == ChainFamily.evm &&
+                      if (_isStellarMode && _activeTab != SwapTab.bridge)
+                        SwapNetworkCard(
+                          networkName:
+                              widget.stellarContext!.target.network ==
+                                  StellarNetwork.testnet
+                              ? 'Stellar Testnet'
+                              : 'Stellar',
+                          accentColor: AppChainTheme.forNetworkKeyInContext(
+                            context,
+                            widget.stellarContext!.target.network.networkKey,
+                          ).accentColor,
+                          logoWidget: SvgPicture.asset(
+                            'assets/images/chains/stellar.svg',
+                            width: 22,
+                            height: 22,
+                          ),
+                          canSwitch: false,
+                        )
+                      else if (blockchain.activeFamily == ChainFamily.evm &&
                           _activeTab != SwapTab.bridge)
                         NetworkCard(
                           chain: blockchain.activeChain,
@@ -4235,8 +4354,11 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
                         BridgeTabContent(
                           blockchain: blockchain,
                           walletService: _walletService,
-                          walletAddress: _walletAddress,
+                          walletAddress: _isStellarMode
+                              ? widget.stellarContext!.target.address
+                              : _walletAddress,
                           tokens: _visibleTokens(blockchain.tokens),
+                          stellarContext: widget.stellarContext,
                           onSelectFromChain: _showNetworkSelector,
                           onBridgeCompleted: () =>
                               _refreshWalletState(blockchain: blockchain),

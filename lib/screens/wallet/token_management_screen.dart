@@ -97,7 +97,9 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
   /// per network family. EVM uses the real chainId; non-EVM uses negative
   /// BIP-44 coin-type sentinels that cannot collide with any real chain ID.
   int _effectiveChainId(BlockchainService blockchain) =>
-      blockchain.activeTokenStorageChainId;
+      blockchain.activeFamily == ChainFamily.stellar
+      ? -148
+      : blockchain.activeTokenStorageChainId;
 
   void _handleBlockchainChanged() {
     final blockchain = _blockchain;
@@ -140,6 +142,16 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
     final blockchain = context.read<BlockchainService>();
     _attachBlockchainListener();
     if (!mounted) return;
+    if (blockchain.activeFamily == ChainFamily.stellar) {
+      if (mounted) {
+        setState(() {
+          _walletTokens = const [];
+          _hiddenKeys = const {};
+          _isLoading = false;
+        });
+      }
+      return;
+    }
     final effectiveChainId = _effectiveChainId(blockchain);
     final isEvm = blockchain.activeFamily == ChainFamily.evm;
     if (showSpinner) {
@@ -901,21 +913,33 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
                   // Unified token list
                   Expanded(
                     child: displayTokens.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Text(
-                                query.isEmpty
-                                    ? (showingSuggestions
-                                          ? l.noSuggestedTokensYet
-                                          : l.noTokensDetectedYet)
-                                    : l.noMatchingTokensFound,
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white38,
-                                  fontSize: 14,
+                        ? ListView(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              StellarManagedAssetsSection(
+                                query: _query,
+                                emptyPlaceholder: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 48,
+                                    horizontal: 20,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      query.isEmpty
+                                          ? (showingSuggestions
+                                                ? l.noSuggestedTokensYet
+                                                : l.noTokensDetectedYet)
+                                          : l.noMatchingTokensFound,
+                                      style: GoogleFonts.outfit(
+                                        color: Colors.white38,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : ListView.builder(
                             padding: const EdgeInsets.symmetric(horizontal: 20),

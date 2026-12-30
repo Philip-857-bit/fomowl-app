@@ -10,6 +10,7 @@ class SwapNetworkCard extends StatelessWidget {
     required this.accentColor,
     required this.canSwitch,
     this.logoUrl,
+    this.logoWidget,
     this.onChangeNetwork,
   });
 
@@ -17,6 +18,7 @@ class SwapNetworkCard extends StatelessWidget {
   final Color accentColor;
   final bool canSwitch;
   final String? logoUrl;
+  final Widget? logoWidget;
   final VoidCallback? onChangeNetwork;
 
   @override
@@ -56,7 +58,9 @@ class SwapNetworkCard extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: logoUrl != null && logoUrl!.isNotEmpty
+                    child: logoWidget != null
+                        ? Center(child: logoWidget)
+                        : logoUrl != null && logoUrl!.isNotEmpty
                         ? Image.network(
                             logoUrl!,
                             width: 32,

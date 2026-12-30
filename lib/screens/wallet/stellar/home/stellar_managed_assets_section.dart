@@ -18,11 +18,15 @@ import '../usdc_setup/usdc_setup_sheet.dart';
 class StellarManagedAssetsSection extends StatefulWidget {
   final String query;
   final StellarHomeSnapshot? initialSnapshot;
+  final Widget? emptyPlaceholder;
+  final bool showSectionHeader;
 
   const StellarManagedAssetsSection({
     super.key,
     required this.query,
     this.initialSnapshot,
+    this.emptyPlaceholder,
+    this.showSectionHeader = true,
   });
 
   @override
@@ -109,7 +113,7 @@ class _StellarManagedAssetsSectionState
   @override
   Widget build(BuildContext context) {
     final s = _snapshot;
-    if (s == null) return const SizedBox.shrink();
+    if (s == null) return widget.emptyPlaceholder ?? const SizedBox.shrink();
     final q = widget.query.trim().toLowerCase();
     final netLabel = s.target.network == StellarNetwork.testnet
         ? 'Stellar Testnet'
@@ -194,23 +198,26 @@ class _StellarManagedAssetsSectionState
                     'stellar'.contains(q),
               )
               .toList();
-    if (filtered.isEmpty) return const SizedBox.shrink();
+    if (filtered.isEmpty) {
+      return widget.emptyPlaceholder ?? const SizedBox.shrink();
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
-          child: Text(
-            netLabel,
-            style: GoogleFonts.outfit(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Colors.white54,
+        if (widget.showSectionHeader)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
+            child: Text(
+              netLabel,
+              style: GoogleFonts.outfit(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white54,
+              ),
             ),
           ),
-        ),
         for (final row in filtered)
           ManagedTokenTile(
             key: ValueKey(

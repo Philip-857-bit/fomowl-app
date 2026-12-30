@@ -21,10 +21,11 @@ import '../../widgets/token_detail/token_actions_row.dart';
 import '../../widgets/token_detail/token_chart_card.dart';
 import '../../widgets/token_detail/token_detail_header.dart';
 import '../../widgets/token_detail/token_info_table.dart';
+import '../../../swap/logic/stellar_swap_adapter.dart';
+import '../../../swap/swap_screen.dart';
 import '../history/stellar_history_screen.dart';
 import '../receive/stellar_receive_screen.dart';
 import '../send/stellar_send_screen.dart';
-import '../swap/stellar_swap_sheet.dart';
 import '../usdc_setup/usdc_setup_sheet.dart';
 import '../usdc_setup/usdc_setup_view_model.dart';
 import '../widgets/block_reason_banner.dart';
@@ -192,7 +193,19 @@ class _StellarAssetDetailScreenState extends State<StellarAssetDetailScreen> {
       ),
       TokenActionData(
         icon: Icons.swap_horiz_rounded, label: 'Swap',
-        onTap: () => showStellarSwapSheet(context, target: widget.target, evidence: s?.evidence, current: _current, initialAsset: issued),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SwapScreen(
+              showBottomNavigation: false,
+              stellarContext: StellarSwapLaunchContext(
+                target: widget.target,
+                evidence: s?.evidence,
+                current: _current,
+                initialAsset: issued,
+              ),
+            ),
+          ),
+        ),
       ),
       TokenActionData(
         icon: Icons.history_rounded, label: l.history,
