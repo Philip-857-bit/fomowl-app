@@ -89,7 +89,7 @@ void main() {
       () => validateHostEnvelopeSummary(
         _summary(),
         network: StellarNetwork.pubnet,
-        soroswapOnly: true,
+        mode: StellarEnvelopeMode.soroswapOnly,
       ),
       returnsNormally,
     );
@@ -97,7 +97,7 @@ void main() {
       () => validateHostEnvelopeSummary(
         _summary(hasUnrecognizedArgs: true),
         network: StellarNetwork.pubnet,
-        soroswapOnly: false,
+        mode: StellarEnvelopeMode.general,
       ),
       throwsStateError,
     );
@@ -105,7 +105,7 @@ void main() {
       () => validateHostEnvelopeSummary(
         _summary(hostFunctionKind: 'UploadContractWasm'),
         network: StellarNetwork.pubnet,
-        soroswapOnly: false,
+        mode: StellarEnvelopeMode.general,
       ),
       throwsStateError,
     );
@@ -116,7 +116,15 @@ void main() {
               'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4',
         ),
         network: StellarNetwork.pubnet,
-        soroswapOnly: true,
+        mode: StellarEnvelopeMode.soroswapOnly,
+      ),
+      throwsStateError,
+    );
+    expect(
+      () => validateHostEnvelopeSummary(
+        _summary(),
+        network: StellarNetwork.testnet,
+        mode: StellarEnvelopeMode.soroswapOnly,
       ),
       throwsStateError,
     );
