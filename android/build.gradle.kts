@@ -38,6 +38,19 @@ subprojects {
     }
 }
 
+// Pin androidx.core 1.18.0 (minAGP 8.9.1) because 1.19.0 requires AGP 9.1.0+
+// while this project builds on AGP 9.0.0 / Gradle 9.1.0.
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy {
+            force(
+                "androidx.core:core:1.18.0",
+                "androidx.core:core-ktx:1.18.0",
+            )
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

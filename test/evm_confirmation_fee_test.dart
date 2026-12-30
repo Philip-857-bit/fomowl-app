@@ -102,7 +102,14 @@ void main() {
         find.byType(TransactionDetailsCard),
       );
       final fee = tester.widget<Text>(find.text(card.gasValue));
-      expect(fee.maxLines, isNull);
+      expect(fee.maxLines, 1);
+      expect(
+        find.ancestor(
+          of: find.text(card.gasValue),
+          matching: find.byType(FittedBox),
+        ),
+        findsOneWidget,
+      );
       expect(fee.overflow, isNot(TextOverflow.ellipsis));
       expect(fee.style!.fontSize, 12);
       expect(tester.takeException(), isNull);
@@ -131,7 +138,7 @@ void main() {
       final card = tester.widget<TransactionDetailsCard>(
         find.byType(TransactionDetailsCard),
       );
-      expect(card.maxTotalDisplay, '1 USDC + 0.0000462000000462 ETH');
+      expect(card.maxTotalDisplay, '1 USDC + 0.000046 ETH');
       expect(card.maxTotalDisplay, isNot(contains('999')));
       expect(tester.takeException(), isNull);
     },

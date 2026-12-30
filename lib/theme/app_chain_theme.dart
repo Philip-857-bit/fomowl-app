@@ -867,7 +867,13 @@ class AppChainTheme {
 
     try {
       final blockchain = Provider.of<BlockchainService>(context, listen: true);
-      return forNetworkKey(blockchain.activeViewNetworkKey);
+      String networkKey;
+      try {
+        networkKey = blockchain.activeViewNetworkKey;
+      } catch (_) {
+        networkKey = blockchain.activeNetworkKey;
+      }
+      return forNetworkKey(networkKey);
     } catch (_) {
       return fomowlSignature;
     }
