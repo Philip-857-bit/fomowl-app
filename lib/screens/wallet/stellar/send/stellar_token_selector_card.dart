@@ -45,8 +45,9 @@ class StellarTokenSelectorCard extends StatelessWidget {
     if (acct is ActiveStellarAccount) {
       for (final b in acct.balances) {
         final a = b.asset;
-        if (a is IssuedAsset && seen.add(a))
+        if (a is IssuedAsset && seen.add(a)) {
           items.add((asset: a, name: a.code));
+        }
       }
     }
     return items;

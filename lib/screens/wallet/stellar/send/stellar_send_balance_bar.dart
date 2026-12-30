@@ -28,8 +28,9 @@ BigInt? maxSendableStroops({
       account.network != network) {
     return null;
   }
-  if (!freshLedger(account.observedLedger, now, const Duration(seconds: 30)))
+  if (!freshLedger(account.observedLedger, now, const Duration(seconds: 30))) {
     return null;
+  }
   final issued = asset ?? (usdc ? pinnedUsdc(network) : null);
   if (issued != null) {
     if (!evidence.assets.isVerified(issued)) return null;
@@ -250,11 +251,12 @@ class StellarSendBalanceBar extends StatelessWidget {
                               max: max,
                               percentage: pct,
                             );
-                            if (amount != null)
+                            if (amount != null) {
                               onSelectPercentage(
                                 formatEditableStroops(amount),
                                 pct,
                               );
+                            }
                           },
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 40),

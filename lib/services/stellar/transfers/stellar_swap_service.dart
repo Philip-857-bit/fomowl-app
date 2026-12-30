@@ -201,6 +201,7 @@ class StellarSwapService {
         'Swap quote contains no executable Stellar transaction.',
       );
     }
+    if (!context.mounted) return null;
     return executeHorizonPathPaymentSwap(
       context: context,
       target: target,

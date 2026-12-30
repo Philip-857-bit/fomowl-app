@@ -2617,6 +2617,12 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
       }
     }
     if (request['networkKey']?.toString().startsWith('stellar:') == true) {
+      if (!mounted) {
+        return const <String, dynamic>{
+          'ok': false,
+          'error': 'Mini-app closed before Stellar transfer.',
+        };
+      }
       return StellarMiniAppBridge.executeBridgeStep(
         context: context,
         resolveEvmWallet: _walletService.getCurrentWalletAddress,
