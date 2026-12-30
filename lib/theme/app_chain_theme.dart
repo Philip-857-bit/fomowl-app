@@ -789,6 +789,7 @@ class AppChainTheme {
       return fomowlSignature; // Original FOMOwl app theme fallback
     }
 
+    if (entry is StellarNetworkEntry) return stellar;
     if (entry is BitcoinNetworkEntry) return bitcoin;
     if (entry is SolanaNetworkEntry) return solana;
     if (entry is TronNetworkEntry) return tron;
@@ -866,7 +867,7 @@ class AppChainTheme {
 
     try {
       final blockchain = Provider.of<BlockchainService>(context, listen: true);
-      return forNetworkKey(blockchain.activeNetworkKey);
+      return forNetworkKey(blockchain.activeViewNetworkKey);
     } catch (_) {
       return fomowlSignature;
     }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../services/blockchain/blockchain_catalog.dart';
 
@@ -56,6 +57,23 @@ class ChainLogoImage extends StatelessWidget {
 
   Widget _buildRemoteOrFallback() {
     final remoteUrl = logoUrl?.trim() ?? '';
+    if (remoteUrl.startsWith('assets/')) {
+      if (remoteUrl.endsWith('.svg')) {
+        return SvgPicture.asset(
+          remoteUrl,
+          width: width,
+          height: height,
+          fit: fit,
+        );
+      }
+      return Image.asset(
+        remoteUrl,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    }
     if (remoteUrl.isEmpty || !remoteUrl.startsWith('http')) return fallback;
     return Image.network(
       remoteUrl,

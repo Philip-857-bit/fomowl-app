@@ -15,6 +15,8 @@ import '../../features/burst/burst_native_screen.dart';
 import '../../features/burst/burst_theme.dart';
 import '../../features/shell/app_shell_controller.dart';
 import '../../models/chain.dart';
+import '../../models/network_entry.dart';
+import '../../models/stellar/network.dart';
 import '../profile/add_network_screen.dart';
 import '../../models/token.dart';
 import '../../widgets/bottom_navigation.dart';
@@ -44,7 +46,11 @@ import '../../models/home/home_portfolio_metrics_calculator.dart';
 import '../../services/home/home_portfolio_repository.dart';
 import '../../services/home/home_portfolio_snapshot_service.dart';
 import '../../services/stellar/account/stellar_home_balance_service.dart';
+import '../../services/stellar/account/stellar_receive_service.dart';
+import '../wallet/stellar/history/stellar_history_screen.dart';
 import '../wallet/stellar/home/stellar_home_assets_section.dart';
+import '../wallet/stellar/receive/stellar_receive_screen.dart';
+import '../wallet/stellar/send/stellar_send_screen.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/connectivity_banner.dart';
 import 'widgets/home_promo_carousel.dart';
@@ -125,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
       HomePortfolioSnapshotService();
   final StellarHomeBalanceService _stellarBalanceService =
       StellarHomeBalanceService();
+  List<ReceiveTarget> _stellarTargets = const [];
   StellarHomeSnapshot? _stellarSnapshot;
   int _stellarLoadGeneration = 0;
   BlockchainService? _blockchain;
@@ -1596,23 +1603,77 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadStellarSnapshot({String? address}) async {
     final targetAddress = (address ?? _lastWalletAddress ?? '').trim();
     final gen = ++_stellarLoadGeneration;
+    final blockchain = _blockchain;
     if (targetAddress.isEmpty) {
-      if (mounted && _stellarSnapshot != null) {
-        setState(() => _stellarSnapshot = null);
+      if (blockchain?.activeStellarViewNetwork != null) {
+        blockchain!.setActiveStellarViewNetwork(null);
+      }
+      if (mounted && (_stellarSnapshot != null || _stellarTargets.isNotEmpty)) {
+        setState(() {
+          _stellarTargets = const [];
+          _stellarSnapshot = null;
+        });
       }
       return;
     }
-    final next = await _stellarBalanceService.load(targetAddress);
+    final targets = await _stellarBalanceService.choices(targetAddress);
     if (!mounted || gen != _stellarLoadGeneration) return;
     if ((_lastWalletAddress ?? '').trim().toLowerCase() !=
         targetAddress.toLowerCase()) {
       return;
     }
-    setState(() => _stellarSnapshot = next);
+    if (targets.isEmpty) {
+      if (blockchain?.activeStellarViewNetwork != null) {
+        blockchain!.setActiveStellarViewNetwork(null);
+      }
+      if (_stellarSnapshot != null || _stellarTargets.isNotEmpty) {
+        setState(() {
+          _stellarTargets = const [];
+          _stellarSnapshot = null;
+        });
+      }
+      return;
+    }
+    final admitted = {for (final t in targets) t.network};
+    var preferred = blockchain?.activeStellarViewNetwork;
+    if (preferred == null && blockchain != null) {
+      final saved = await blockchain.stellarSelection.read(admitted: admitted);
+      if (!mounted || gen != _stellarLoadGeneration) return;
+      if (saved != null && admitted.contains(saved)) {
+        preferred = saved;
+        blockchain.setActiveStellarViewNetwork(saved);
+      }
+    } else if (preferred != null && !admitted.contains(preferred)) {
+      preferred = null;
+      blockchain?.setActiveStellarViewNetwork(null);
+    }
+    final target = preferred != null
+        ? targets.firstWhere((t) => t.network == preferred)
+        : targets.firstWhere(
+            (t) => t.network == StellarNetwork.pubnet,
+            orElse: () => targets.first,
+          );
+    final next = await _stellarBalanceService.loadTarget(target);
+    if (!mounted || gen != _stellarLoadGeneration) return;
+    if ((_lastWalletAddress ?? '').trim().toLowerCase() !=
+        targetAddress.toLowerCase()) {
+      return;
+    }
+    setState(() {
+      _stellarTargets = targets;
+      _stellarSnapshot = next;
+    });
   }
 
   String get _formattedTotalBalance {
     if (!_balanceVisible) return '******';
+    final isStellarView = _blockchain?.activeStellarViewNetwork != null;
+    if (isStellarView && _selectedAssetTab == HomeAssetTab.tokens) {
+      final usd = _stellarSnapshot?.totalUsd ?? 0.0;
+      return ValueFormatter.formatCurrencyWithGrouping(
+        Decimal.parse(usd.toStringAsFixed(6)),
+      );
+    }
     final metrics = _selectedAssetTab == HomeAssetTab.tokens
         ? HomePortfolioMetricsCalculator.fromTokens(_displayableTokens(_tokens))
         : _portfolioMetrics;
@@ -1891,6 +1952,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showNetworkSelector() {
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
+    final entries = <NetworkEntry>[
+      ...blockchain.networkEntries,
+      for (final t in _stellarTargets) StellarNetworkEntry(t.network),
+    ];
+    final admittedStellar = {for (final t in _stellarTargets) t.network};
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -1899,10 +1965,23 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => NetworkSelectorSheet(
-        entries: blockchain.networkEntries,
-        activeNetworkKey: blockchain.activeNetworkKey,
+        entries: entries,
+        activeNetworkKey: blockchain.activeViewNetworkKey,
         onSelect: (entry) {
-          blockchain.setActiveNetworkKey(entry.networkKey);
+          if (entry is StellarNetworkEntry) {
+            blockchain.setActiveStellarViewNetwork(entry.network);
+            unawaited(
+              blockchain.stellarSelection.select(
+                entry.network,
+                admitted: admittedStellar,
+              ),
+            );
+            unawaited(_loadStellarSnapshot());
+          } else {
+            blockchain.setActiveStellarViewNetwork(null);
+            unawaited(blockchain.stellarSelection.clear());
+            blockchain.setActiveNetworkKey(entry.networkKey);
+          }
           Navigator.pop(ctx);
         },
         onAddCustomNetwork: blockchain.enabledFamilies.contains(ChainFamily.evm)
@@ -1972,6 +2051,7 @@ class _HomeScreenState extends State<HomeScreen> {
     context.select<CurrencyController, String>((c) => c.currencyCode);
     final l = AppLocalizations.of(context);
     final blockchain = Provider.of<BlockchainService>(context);
+    final isStellarView = blockchain.activeStellarViewNetwork != null;
     if (!_isLoading) {
       unawaited(_startHomeShowcaseIfNeeded());
     }
@@ -1996,11 +2076,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         await Navigator.pushNamed(context, '/wallets');
                         await _loadWalletData();
                       },
-                      chainSymbol: blockchain.activeNetworkDisplaySymbol,
-                      chainId: blockchain.activeFamily == ChainFamily.evm
+                      chainSymbol: blockchain.activeViewNetworkDisplaySymbol,
+                      chainId:
+                          !isStellarView &&
+                              blockchain.activeFamily == ChainFamily.evm
                           ? blockchain.activeChain.chainId
                           : null,
-                      chainLogoUrl: blockchain.activeNetworkLogoUrl,
+                      chainLogoUrl: blockchain.activeViewNetworkLogoUrl,
                       onNetworkTap: _showNetworkSelector,
                       onSettingsTap: _openSettingsScreen,
                       showNotificationDot: _hasUnreadNotifications,
@@ -2090,10 +2172,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onToggleVisibility: () => setState(
                                   () => _balanceVisible = !_balanceVisible,
                                 ),
-                                onHistoryTap: () => Navigator.pushNamed(
-                                  context,
-                                  '/transactions',
-                                ),
+                                onHistoryTap: () {
+                                  if (isStellarView &&
+                                      _stellarSnapshot != null) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => StellarHistoryScreen(
+                                          target: _stellarSnapshot!.target,
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  Navigator.pushNamed(context, '/transactions');
+                                },
                                 onAddFunds: _openOwlletPayDeposit,
                               ),
                             ),
@@ -2105,12 +2197,42 @@ class _HomeScreenState extends State<HomeScreen> {
                               description:
                                   'Receive, send, and withdraw stay visible on the home screen for the main wallet flow.',
                               child: QuickActionsRow(
-                                onReceive: () => Navigator.pushNamed(
-                                  context,
-                                  '/receive-token',
-                                ),
-                                onSend: () =>
-                                    Navigator.pushNamed(context, '/send-token'),
+                                onReceive: () async {
+                                  if (isStellarView &&
+                                      _stellarSnapshot != null) {
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => StellarReceiveScreen(
+                                          target: _stellarSnapshot!.target,
+                                        ),
+                                      ),
+                                    );
+                                    await _loadStellarSnapshot();
+                                    return;
+                                  }
+                                  await Navigator.pushNamed(
+                                    context,
+                                    '/receive-token',
+                                  );
+                                },
+                                onSend: () async {
+                                  if (isStellarView &&
+                                      _stellarSnapshot != null) {
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => StellarSendScreen(
+                                          target: _stellarSnapshot!.target,
+                                        ),
+                                      ),
+                                    );
+                                    await _loadStellarSnapshot();
+                                    return;
+                                  }
+                                  await Navigator.pushNamed(
+                                    context,
+                                    '/send-token',
+                                  );
+                                },
                                 onWithdraw: _openCashInWithdraw,
                                 onBurst: _openNativeBurst,
                               ),
@@ -2150,22 +2272,27 @@ class _HomeScreenState extends State<HomeScreen> {
                               description:
                                   'Move between Tokens, Portfolio, and NFTs without leaving the dashboard.',
                               child: TokensSection(
-                                tokens: _displayableTokens(_tokens),
+                                tokens: isStellarView
+                                    ? const []
+                                    : _displayableTokens(_tokens),
                                 portfolioSections: _portfolioSections,
                                 freshnessCaption: _tokenFreshnessCaption(l),
                                 balancesUnavailable:
+                                    !isStellarView &&
                                     _tokens.isEmpty &&
                                     (_hasInternet == false ||
                                         _balanceLoadFailed ||
                                         blockchain.lastDiscoveryPartialFailure),
                                 confirmedZero:
+                                    !isStellarView &&
                                     _hasInternet == true &&
                                     !_isLoadingBalances &&
                                     _tokens.isEmpty &&
                                     !_balanceLoadFailed &&
                                     !blockchain.lastDiscoveryPartialFailure,
-                                isLoading:
-                                    _isLoadingBalances && !_isUsingCachedData,
+                                isLoading: isStellarView
+                                    ? _stellarSnapshot == null
+                                    : _isLoadingBalances && !_isUsingCachedData,
                                 isLoadingPortfolio: _isLoadingPortfolio,
                                 isLoadingNfts: _isLoadingNfts,
                                 nftPreview: _nftPreview,

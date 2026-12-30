@@ -1,4 +1,5 @@
 import 'chain.dart';
+import 'stellar/network.dart';
 
 sealed class NetworkEntry {
   String get networkKey;
@@ -53,6 +54,7 @@ String networkIdentitySymbolForKey(
     'evm:534352' => 'SCR',
     'solana:mainnet' || 'solana:mainnet-beta' => 'SOL',
     'tron:mainnet' => 'TRX',
+    'stellar:pubnet' || 'stellar:testnet' => 'XLM',
     _ => fallback.trim().toUpperCase(),
   };
 }
@@ -123,4 +125,21 @@ final class BitcoinNetworkEntry extends NetworkEntry {
   String? get logoUrl => chain.logoUrl;
   @override
   ChainFamily get family => ChainFamily.bitcoin;
+}
+
+final class StellarNetworkEntry extends NetworkEntry {
+  final StellarNetwork network;
+  StellarNetworkEntry(this.network);
+
+  @override
+  String get networkKey => network.networkKey;
+  @override
+  String get name =>
+      network == StellarNetwork.pubnet ? 'Stellar' : 'Stellar Testnet';
+  @override
+  String get symbol => 'XLM';
+  @override
+  String? get logoUrl => 'assets/images/chains/stellar.svg';
+  @override
+  ChainFamily get family => ChainFamily.stellar;
 }

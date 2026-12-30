@@ -1,4 +1,5 @@
 import 'blockchain/legacy_native_token.dart';
+import '../models/stellar/network.dart';
 import 'stellar/account/stellar_network_selection.dart';
 import 'blockchain/bitcoin_catalog.dart';
 import 'bitcoin/bitcoin_wallet_vault_service.dart';
@@ -84,6 +85,23 @@ class BlockchainService extends ChangeNotifier {
   static const String _keyActiveChainId = 'active_chain_id';
   static const String _keyActiveNetworkKey = 'active_network_key';
   static const String _keyCustomTokens = 'custom_tokens_v1';
+
+  // Isolated Stellar view selection — never written to legacy active_network_key.
+  StellarNetwork? _activeStellarViewNetwork;
+  StellarNetwork? get activeStellarViewNetwork => _activeStellarViewNetwork;
+  String get activeViewNetworkKey =>
+      _activeStellarViewNetwork?.networkKey ?? activeNetworkKey;
+  String get activeViewNetworkDisplaySymbol =>
+      _activeStellarViewNetwork != null ? 'XLM' : activeNetworkDisplaySymbol;
+  String? get activeViewNetworkLogoUrl => _activeStellarViewNetwork != null
+      ? 'assets/images/chains/stellar.svg'
+      : activeNetworkLogoUrl;
+
+  void setActiveStellarViewNetwork(StellarNetwork? network) {
+    if (_activeStellarViewNetwork == network) return;
+    _activeStellarViewNetwork = network;
+    notifyListeners();
+  }
 
   // State
   List<EvmChain> _customChains = [];
@@ -1003,6 +1021,7 @@ class BlockchainService extends ChangeNotifier {
   Future<void> saveActiveNetworkForTest() => _saveActiveChain();
 
   void setActiveChain(EvmChain chain) {
+    _activeStellarViewNetwork = null;
     _clearPendingBitcoinNetwork();
     _activeNetworkKeyOverride = '';
     _activeChain = chain;
@@ -1012,6 +1031,7 @@ class BlockchainService extends ChangeNotifier {
   }
 
   void setActiveChainByChainId(int chainId) {
+    _activeStellarViewNetwork = null;
     _clearPendingBitcoinNetwork();
     _activeNetworkKeyOverride = '';
     _activeChain = allChains.firstWhere(
@@ -1026,6 +1046,7 @@ class BlockchainService extends ChangeNotifier {
   void setActiveNetworkKey(String networkKey) {
     final family = NetworkKey.tryFamilyOf(networkKey);
     if (family == null || family == ChainFamily.stellar) return;
+    _activeStellarViewNetwork = null;
     if (family == ChainFamily.bitcoin) {
       if (!isBitcoinNetworkAvailable(networkKey) ||
           !_activeWalletSupportedFamilies.contains(ChainFamily.bitcoin)) {

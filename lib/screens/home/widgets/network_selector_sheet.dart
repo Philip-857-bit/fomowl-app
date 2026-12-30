@@ -5,6 +5,7 @@ import '../../../constants/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/chain.dart';
 import '../../../models/network_entry.dart';
+import '../../../models/stellar/network.dart';
 import '../../../theme/app_chain_theme.dart';
 import '../../../widgets/chain_logo_image.dart';
 
@@ -354,6 +355,7 @@ class _NetworkSelectorSheetState extends State<NetworkSelectorSheet> {
   }
 
   String _displayName(NetworkEntry entry) {
+    if (entry is StellarNetworkEntry) return entry.name;
     final raw = entry.name;
     if (raw.toLowerCase().contains('chain')) return raw;
     return '$raw Chain';
@@ -397,6 +399,10 @@ class _NetworkSelectorSheetState extends State<NetworkSelectorSheet> {
   }
 
   String _subtitle(NetworkEntry entry) => switch (entry) {
+    StellarNetworkEntry(:final network) =>
+      network == StellarNetwork.pubnet
+          ? 'Stellar · XLM & USDC'
+          : 'Stellar Testnet · XLM',
     BitcoinNetworkEntry(:final chain) =>
       chain.isMainnet ? 'Bitcoin · BTC' : 'Bitcoin Testnet4 · BTC',
     EvmNetworkEntry(:final chain) => 'Chain ID: ${chain.chainId}',

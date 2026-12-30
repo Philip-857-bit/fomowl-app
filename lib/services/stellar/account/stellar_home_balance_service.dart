@@ -167,6 +167,9 @@ class StellarHomeBalanceService {
   final TokenPriceService _prices = TokenPriceService();
   bool _disposed = false;
 
+  Future<List<ReceiveTarget>> choices(String walletAddress) async =>
+      _disposed ? const [] : _receive.choices(walletAddress);
+
   Future<StellarHomeSnapshot?> load(String walletAddress) async {
     if (_disposed) return null;
     final targets = await _receive.choices(walletAddress);
