@@ -19,9 +19,9 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    // API 37 requires Android Gradle Plugin 8.9.0 or newer; keep the
-    // project's newer compatible 8.11.1 release.
-    id("com.android.application") version "9.0.0" apply false
+    // androidx.core 1.19.0 (required by flutter_local_notifications 23.2.0)
+    // requires Android Gradle Plugin 9.1.0 or newer.
+    id("com.android.application") version "9.1.0" apply false
     id("org.jetbrains.kotlin.android") version "2.2.20" apply false
 }
 
