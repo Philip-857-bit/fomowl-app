@@ -704,7 +704,7 @@ ${DappStellarProvider.injectionSnippet}
                         network: network,
                         sourceAddress: address,
                         envelopeBase64: xdr,
-                        soroswapOnly: false,
+                        mode: StellarEnvelopeMode.general,
                         submit: submit,
                         submitProvider: 'horizon',
                         authContext: context,
@@ -722,8 +722,11 @@ ${DappStellarProvider.injectionSnippet}
                           return approved ?? false;
                         },
                       );
-                } catch (error) {
-                  throw WalletConnectPolicyException(4001, error.toString());
+                } catch (_) {
+                  throw const WalletConnectPolicyException(
+                    4001,
+                    'Stellar transaction was rejected or could not be signed.',
+                  );
                 }
               },
               promptApproval: (site) async {

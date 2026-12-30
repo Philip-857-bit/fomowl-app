@@ -12,6 +12,7 @@ import '../../bridge_service.dart';
 import '../../http_client_service.dart';
 import '../../storage_service.dart';
 import '../../wallet_vault_service.dart';
+import '../account/stellar_admission_service.dart';
 import '../account/stellar_receive_service.dart';
 import '../crypto/stellar_native_crypto.dart';
 import 'stellar_intent_service.dart';
@@ -136,20 +137,33 @@ class StellarSwapService {
     required EnvelopeConfirmFn confirmEnvelope,
     required Future<bool> Function(String summary) confirmPathPayment,
   }) async {
+    if (!StellarAdmissionService.canSignExternal(target.network)) {
+      throw StateError('Stellar swaps are currently disabled.');
+    }
     const xdrSigner = StellarXdrSigningService();
     if (quote.trustlineRequired && (quote.trustlineXdr?.isNotEmpty ?? false)) {
-      await xdrSigner.inspectSignAndMaybeSubmit(
+      if (buyAsset == null) {
+        throw StateError('Trustline step requires a valid issued buy asset.');
+      }
+      final trustlineResult = await xdrSigner.inspectSignAndMaybeSubmit(
         evmWallet: target.wallet,
         network: target.network,
         sourceAddress: target.address,
         envelopeBase64: quote.trustlineXdr!,
-        soroswapOnly: false,
+        mode: StellarEnvelopeMode.trustlineOnly,
+        expectedTrustlineAsset: '${buyAsset.code}:${buyAsset.issuer}',
         submit: true,
         submitProvider: 'horizon',
         confirm: confirmEnvelope,
         authContext: context,
         title: 'Enable Asset Trustline',
       );
+      if (trustlineResult['status'] ==
+          StellarSubmitStatus.pendingUnknown.name) {
+        throw StateError(
+          'Trustline submission is pending (${trustlineResult['hash']}). Check Activity before swapping.',
+        );
+      }
       if (!context.mounted) return null;
       final refreshed = await quoteSameChainSwap(
         sellAsset: sellAsset,
@@ -171,7 +185,7 @@ class StellarSwapService {
         network: target.network,
         sourceAddress: target.address,
         envelopeBase64: quote.unsignedXdr!,
-        soroswapOnly: true,
+        mode: StellarEnvelopeMode.soroswapOnly,
         submit: true,
         submitProvider: 'soroswap',
         confirm: confirmEnvelope,
@@ -269,25 +283,49 @@ class StellarSwapService {
     } finally {
       record.wipe();
     }
-    return StellarXdrSigningService.submitSignedEnvelope(
+    if (!StellarAdmissionService.canSignExternal(target.network)) {
+      throw StateError('Stellar swaps were disabled before signing.');
+    }
+    final result = await StellarXdrSigningService.submitSignedEnvelope(
+      walletIdentity: normWallet,
       signedBase64: base64Encode(signed.envelope),
+      localHashHex: signed.hashHex,
       network: target.network,
       provider: 'horizon',
     );
+    return result.hash;
   }
 
   Future<String?> executeStellarBridgeDeposit({
     required BuildContext context,
     required ReceiveTarget target,
     required BridgeQuote quote,
+    String? expectedAssetId,
     required bool Function() current,
     required Future<bool> Function(StellarReview, LedgerParameters) confirm,
   }) async {
+    if (!StellarAdmissionService.canSignExternal(target.network)) {
+      throw StateError('Stellar bridge deposits are currently disabled.');
+    }
     final step = quote.steps.where((s) => s.isStellarTransfer).firstOrNull;
     if (step == null || !step.isStellarTransfer) {
       throw StateError('Bridge deposit is missing required Stellar memo.');
     }
+    final quotedAmount = BigInt.tryParse(quote.amountIn);
+    if (quotedAmount == null || step.stellarAmount != quotedAmount) {
+      throw StateError(
+        'Bridge deposit amount does not match the quoted input amount.',
+      );
+    }
     final asset = parseStellarIssuedId(step.stellarAsset);
+    if (expectedAssetId != null && expectedAssetId.trim().isNotEmpty) {
+      final expectedAsset = parseStellarIssuedId(expectedAssetId);
+      if (asset != expectedAsset) {
+        throw StateError(
+          'Bridge deposit asset does not match the quoted origin asset.',
+        );
+      }
+    }
     final request = await paymentInput(
       network: target.network,
       address: step.stellarTo!,

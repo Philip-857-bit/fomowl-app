@@ -2316,6 +2316,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
               context: context,
               target: stellarCtx.target,
               quote: quote,
+              expectedAssetId: from.contractAddress,
               current: stellarCtx.current,
               confirm: (r, ledger) =>
                   confirmStellarReview(context, r, ledger, changed: false),

@@ -19,6 +19,7 @@ import '../blockchain/blockchain_catalog.dart';
 import '../app_unlock_gate.dart';
 import '../rpc_service.dart';
 import '../storage_service.dart';
+import '../stellar/account/stellar_admission_service.dart';
 import '../stellar/transfers/stellar_xdr_signing_service.dart';
 import '../wallet_service.dart';
 import '../wallet_history_service.dart';
@@ -366,14 +367,17 @@ class WalletConnectService extends ChangeNotifier {
     required String? tronAddress,
     String? stellarAddress,
   }) {
+    final stellarChains = <String>{
+      if (StellarAdmissionService.canSignExternal(StellarNetwork.pubnet))
+        WalletConnectPolicy.stellarPubnetChain,
+      if (StellarAdmissionService.canSignExternal(StellarNetwork.testnet))
+        WalletConnectPolicy.stellarTestnetChain,
+    };
     final availableChains = <String, Set<String>>{
       'eip155': supportedEip155Chains,
       'solana': {WalletConnectPolicy.solanaMainnetChain},
       'tron': {WalletConnectPolicy.tronMainnetChain},
-      'stellar': {
-        WalletConnectPolicy.stellarPubnetChain,
-        WalletConnectPolicy.stellarTestnetChain,
-      },
+      'stellar': stellarChains,
     };
     final addresses = <String, String?>{
       'eip155': evmAddress,
@@ -553,7 +557,51 @@ class WalletConnectService extends ChangeNotifier {
       return;
     }
 
-    final preview = _formatPayloadPreview(method, params);
+    String preview;
+    final isStellarXdrRequest =
+        method == 'stellar_signXDR' || method == 'stellar_signAndSubmitXDR';
+    if (isStellarXdrRequest && _stellarXdrSigner == null) {
+      final StellarNetwork network;
+      if (chainId == WalletConnectPolicy.stellarTestnetChain) {
+        network = StellarNetwork.testnet;
+      } else if (chainId == WalletConnectPolicy.stellarPubnetChain) {
+        network = StellarNetwork.pubnet;
+      } else {
+        await _respondError(
+          kit,
+          topic: topic,
+          id: event.id,
+          code: 4200,
+          message: 'Unsupported Stellar session chain ID.',
+        );
+        return;
+      }
+      try {
+        final xdr = WalletConnectStellarCodec.extractXdrPayload(params);
+        final inspected = await const StellarXdrSigningService()
+            .inspectForReview(
+              network: network,
+              sourceAddress: approvedAddress,
+              envelopeBase64: xdr,
+              mode: StellarEnvelopeMode.general,
+              title: method == 'stellar_signAndSubmitXDR'
+                  ? 'Sign & Submit Stellar Transaction'
+                  : 'Sign Stellar Transaction',
+            );
+        preview = inspected.review;
+      } catch (_) {
+        await _respondError(
+          kit,
+          topic: topic,
+          id: event.id,
+          code: 4001,
+          message: 'Stellar transaction was rejected by wallet policy.',
+        );
+        return;
+      }
+    } else {
+      preview = _formatPayloadPreview(method, params);
+    }
 
     final requestModel = WcSessionRequestModel(
       id: event.id,
@@ -1176,53 +1224,33 @@ class WalletConnectService extends ChangeNotifier {
         ? 'Stellar Testnet'
         : 'Stellar Mainnet';
     final navContext = appNavigatorKey.currentContext;
+    if (navContext == null || !navContext.mounted) {
+      throw const WalletConnectPolicyException(
+        4100,
+        'Owllet is not ready to authenticate this Stellar request.',
+      );
+    }
     try {
       return await const StellarXdrSigningService().inspectSignAndMaybeSubmit(
         evmWallet: evmWallet,
         network: network,
         sourceAddress: approvedAddress,
         envelopeBase64: xdr,
-        soroswapOnly: false,
+        mode: StellarEnvelopeMode.general,
         submit: submit,
         submitProvider: 'horizon',
-        authContext: (navContext != null && navContext.mounted)
-            ? navContext
-            : null,
+        authContext: navContext,
+        skipConfirm: true,
         title: submit
             ? 'Sign & Submit ($netLabel)'
             : 'Sign Transaction ($netLabel)',
-        confirm: (summary, formattedReview) async {
-          final ctx = appNavigatorKey.currentContext;
-          if (ctx == null || !ctx.mounted) return false;
-          final approved = await showDialog<bool>(
-            context: ctx,
-            barrierDismissible: false,
-            builder: (dialogCtx) => AlertDialog(
-              title: Text(
-                submit
-                    ? 'Sign & Submit ($netLabel)'
-                    : 'Sign Transaction ($netLabel)',
-              ),
-              content: SingleChildScrollView(
-                child: SelectableText(formattedReview),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogCtx, false),
-                  child: const Text('Reject'),
-                ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(dialogCtx, true),
-                  child: const Text('Approve'),
-                ),
-              ],
-            ),
-          );
-          return approved ?? false;
-        },
+        confirm: (_, _) async => false,
       );
-    } catch (error) {
-      throw WalletConnectPolicyException(4001, error.toString());
+    } catch (_) {
+      throw const WalletConnectPolicyException(
+        4001,
+        'Stellar transaction was rejected or could not be signed.',
+      );
     }
   }
 

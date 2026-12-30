@@ -145,8 +145,8 @@ fn format_soroban_arg(arg: &StellarSorobanArgSummary) -> String {
         StellarSorobanArgSummary::U128(s) => format!("u128:{s}"),
         StellarSorobanArgSummary::I128(s) => format!("i128:{s}"),
         StellarSorobanArgSummary::Address(a) => a.clone(),
-        StellarSorobanArgSummary::Symbol(s) => s.clone(),
-        StellarSorobanArgSummary::String(s) => format!("\"{s}\""),
+        StellarSorobanArgSummary::Symbol(s) => format!("\"{}\"", escape_display_str(s)),
+        StellarSorobanArgSummary::String(s) => format!("\"{}\"", escape_display_str(s)),
         StellarSorobanArgSummary::BytesHex(h) => format!("0x{h}"),
         StellarSorobanArgSummary::Vec(items) => {
             let joined = items
@@ -166,6 +166,20 @@ fn format_soroban_arg(arg: &StellarSorobanArgSummary) -> String {
         }
         other => format!("unrecognized({other:?})"),
     }
+}
+
+fn escape_display_str(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            _ => out.push(ch),
+        }
+    }
+    out
 }
 
 pub fn inspect_stellar_envelope_xdr(

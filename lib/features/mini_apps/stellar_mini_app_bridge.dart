@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/stellar/network.dart';
 import '../../models/stellar/values.dart';
 import '../../screens/wallet/stellar/review/stellar_confirmation.dart';
+import '../../services/stellar/account/stellar_admission_service.dart';
 import '../../services/stellar/account/stellar_home_balance_service.dart';
 import '../../services/stellar/account/stellar_receive_service.dart';
 import '../../services/stellar/transfers/stellar_payment_input.dart';
@@ -28,12 +29,7 @@ class StellarMiniAppBridge {
     try {
       final store = StorageService().stellarAccounts.publicStore;
       final primary = await store.read(normalized, network);
-      if (primary != null) return primary.gAddress;
-      final fallbackNet = network == StellarNetwork.pubnet
-          ? StellarNetwork.testnet
-          : StellarNetwork.pubnet;
-      final fallback = await store.read(normalized, fallbackNet);
-      return fallback?.gAddress;
+      return primary?.gAddress;
     } catch (_) {
       return null;
     }
@@ -98,7 +94,11 @@ class StellarMiniAppBridge {
     );
     final rawContract = request['tokenContract']?.toString().trim();
     final memo = request['memo']?.toString().trim() ?? '';
-    final networkKey = request['networkKey']?.toString().trim() ?? '';
+    final rawNetwork = request['networkKey']?.toString().trim() ?? '';
+    final networkKey = rawNetwork == 'stellar:mainnet'
+        ? 'stellar:pubnet'
+        : rawNetwork;
+    final memoRequired = request['memoRequired'] == true;
 
     if (toAddress.isEmpty ||
         amountBaseUnits == null ||
@@ -108,20 +108,40 @@ class StellarMiniAppBridge {
         'error': 'Invalid Stellar transfer request.',
       };
     }
+    if (memoRequired && memo.isEmpty) {
+      return const <String, dynamic>{
+        'ok': false,
+        'error': 'Required Stellar deposit memo is missing.',
+      };
+    }
 
-    final preferredNetwork = networkKey == 'stellar:testnet'
-        ? StellarNetwork.testnet
-        : StellarNetwork.pubnet;
+    final StellarNetwork preferredNetwork;
+    if (networkKey == 'stellar:testnet') {
+      preferredNetwork = StellarNetwork.testnet;
+    } else if (networkKey.isEmpty || networkKey == 'stellar:pubnet') {
+      preferredNetwork = StellarNetwork.pubnet;
+    } else {
+      return const <String, dynamic>{
+        'ok': false,
+        'error': 'Unsupported Stellar network.',
+      };
+    }
+    if (!StellarAdmissionService.canSignExternal(preferredNetwork)) {
+      return const <String, dynamic>{
+        'ok': false,
+        'error': 'Stellar transfers are currently disabled.',
+      };
+    }
     final receiveService = StellarReceiveService();
     try {
       final choices = await receiveService.choices(evmWallet);
-      final target =
-          choices.where((c) => c.network == preferredNetwork).firstOrNull ??
-          choices.firstOrNull;
+      final target = choices
+          .where((c) => c.network == preferredNetwork)
+          .firstOrNull;
       if (target == null) {
         return const <String, dynamic>{
           'ok': false,
-          'error': 'No Stellar account is provisioned for this wallet.',
+          'error': 'No Stellar account is provisioned for this network.',
         };
       }
       final asset = parseStellarIssuedId(rawContract);

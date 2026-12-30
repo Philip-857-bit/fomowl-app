@@ -459,6 +459,15 @@ class RuntimeConfigService extends ChangeNotifier {
     return live == null ? _stellarCache : (policy: _snapshot, checkedAt: live);
   }
 
+  @visibleForTesting
+  void setStellarPolicyForTesting({
+    required RuntimePolicySnapshot policy,
+    required DateTime checkedAt,
+  }) {
+    _snapshot = policy;
+    _lastRefreshedAt = checkedAt;
+  }
+
   bool get hasPolicy => _hasPolicy;
   bool get refreshing => _refreshing;
   bool get refreshFailed => _refreshFailed;

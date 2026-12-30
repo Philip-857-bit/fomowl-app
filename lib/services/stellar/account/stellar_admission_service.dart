@@ -168,4 +168,27 @@ class StellarAdmissionService {
         isAdmitted(network) &&
         _reconciled.contains(network);
   }
+
+  /// Runtime gate for external Stellar signing flows (WalletConnect, Discover,
+  /// Soroswap, SDEX, and mini-app transfers). Fails closed when policy is
+  /// missing, stale, disabled, shut down, or testnet is disallowed.
+  static bool canSignExternal(
+    StellarNetwork network, {
+    RuntimeConfigService? runtime,
+    DateTime? now,
+    bool? nonProduction,
+  }) {
+    final service = runtime ?? RuntimeConfigService.instance;
+    final snapshot = service.stellarPolicy;
+    if (snapshot == null) return false;
+    return StellarRolloutPolicy.mayProbe(
+      snapshot.policy,
+      network,
+      nonProduction:
+          nonProduction ??
+          BitcoinRolloutPolicy.buildAudience != BitcoinBuildAudience.production,
+      now: now ?? DateTime.now(),
+      checkedAt: snapshot.checkedAt,
+    );
+  }
 }

@@ -1119,7 +1119,8 @@ class BridgeService {
           final to = data['to']?.toString().trim() ?? '';
           final memo = data['memo']?.toString().trim() ?? '';
           final amount = _parseBigInt(data['amount']);
-          final requiresMemo = stepId == 'near_intents_deposit';
+          final requiresMemo =
+              stepId == 'near_intents_deposit' || data['memoRequired'] == true;
           if (to.isEmpty ||
               (requiresMemo && memo.isEmpty) ||
               amount == null ||
