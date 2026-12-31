@@ -46,6 +46,26 @@ class TokenTrustUtils {
       'USDT': {'tr7nhqjekqxgtci8q8zy4pl8otszgjlj6t'},
       'USDC': {'tekxitehnzsmse2xqrbj4w32run966rdz8'},
     },
+    -148: {
+      'USDC': {
+        'ga5zsejyb37jrc5avcia5mop4rhtm335x2kgx3ihojapp5re34k4kzvn',
+        'usdc:ga5zsejyb37jrc5avcia5mop4rhtm335x2kgx3ihojapp5re34k4kzvn',
+        'gbbd47if6lwk7p7mdevscwr7dpuwv3ny3dtqevfl4nat4aqh3zllfla5',
+        'usdc:gbbd47if6lwk7p7mdevscwr7dpuwv3ny3dtqevfl4nat4aqh3zllfla5',
+      },
+      'EURC': {
+        'gdhu6wrg4ieqxm5nz4bmpkoxhw76mzm4y2iemfdvxbsdp6sjy4itnpp2',
+        'eurc:gdhu6wrg4ieqxm5nz4bmpkoxhw76mzm4y2iemfdvxbsdp6sjy4itnpp2',
+        'gb3q6qdzythwt7e5pv3w7fut5gvafc5kszfflpu25go7vtc3nm2ztvo',
+        'eurc:gb3q6qdzythwt7e5pv3w7fut5gvafc5kszfflpu25go7vtc3nm2ztvo',
+      },
+      'PYUSD': {
+        'gdqe7ixj4huhv6rqhiuprjseze4drs5wy577o2fy6yq5lvwz7jztu2v5',
+        'pyusd:gdqe7ixj4huhv6rqhiuprjseze4drs5wy577o2fy6yq5lvwz7jztu2v5',
+        'gbt2kjdkuzyztqpcsr57vzt5njhi4h7fob5lt5fprwsr7i5b4fs3uu7g',
+        'pyusd:gbt2kjdkuzyztqpcsr57vzt5njhi4h7fob5lt5fprwsr7i5b4fs3uu7g',
+      },
+    },
   };
 
   static TokenTrustLevel levelFor(Token token, {required int chainId}) {

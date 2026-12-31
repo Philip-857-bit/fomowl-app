@@ -800,10 +800,13 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final blockchain = context.watch<BlockchainService>();
-    final canImportByContract = TokenManagementQueryHelper.isContractAddress(
-      _query,
-      family: blockchain.activeFamily,
-    );
+    final isStellarView = blockchain.activeStellarViewNetwork != null;
+    final canImportByContract =
+        !isStellarView &&
+        TokenManagementQueryHelper.isContractAddress(
+          _query,
+          family: blockchain.activeFamily,
+        );
     final displayTokens = _buildDisplayList();
     final query = _query.trim().toLowerCase();
     final showingSuggestions = query.isEmpty && _suggestedTokens.isNotEmpty;
@@ -912,13 +915,14 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
                     ),
                   // Unified token list
                   Expanded(
-                    child: displayTokens.isEmpty
+                    child: isStellarView
                         ? ListView(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             physics: const AlwaysScrollableScrollPhysics(),
                             children: [
                               StellarManagedAssetsSection(
                                 query: _query,
+                                showSectionHeader: false,
                                 emptyPlaceholder: Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 48,
@@ -927,9 +931,7 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
                                   child: Center(
                                     child: Text(
                                       query.isEmpty
-                                          ? (showingSuggestions
-                                                ? l.noSuggestedTokensYet
-                                                : l.noTokensDetectedYet)
+                                          ? l.noTokensDetectedYet
                                           : l.noMatchingTokensFound,
                                       style: GoogleFonts.outfit(
                                         color: Colors.white38,
@@ -941,16 +943,37 @@ class _TokenManagementScreenState extends State<TokenManagementScreen> {
                               ),
                             ],
                           )
+                        : displayTokens.isEmpty
+                        ? ListView(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 48,
+                                  horizontal: 20,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    query.isEmpty
+                                        ? (showingSuggestions
+                                              ? l.noSuggestedTokensYet
+                                              : l.noTokensDetectedYet)
+                                        : l.noMatchingTokensFound,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white38,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
                         : ListView.builder(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             physics: const AlwaysScrollableScrollPhysics(),
-                            itemCount: displayTokens.length + 1,
+                            itemCount: displayTokens.length,
                             itemBuilder: (context, index) {
-                              if (index == displayTokens.length) {
-                                return StellarManagedAssetsSection(
-                                  query: _query,
-                                );
-                              }
                               final token = displayTokens[index];
                               final key = _tokenKey(token);
                               final isNative = _isNativeToken(token);

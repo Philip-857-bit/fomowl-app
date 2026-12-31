@@ -81,7 +81,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
   Future<BurstSignInIdentity> _identity() async {
     if (!mounted) throw StateError('Burst was closed.');
     final blockchain = context.read<BlockchainService>();
-    final network = blockchain.activeNetworkKey;
+    final network = blockchain.activeViewNetworkKey;
     final address = await _wallet.getWalletAddressForFamily(ChainFamily.evm);
     if (!network.startsWith('evm:') || address == null || address.isEmpty) {
       throw StateError('Select an EVM wallet and network to use Burst.');
@@ -106,7 +106,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
     try {
       if (_api == null) {
         final blockchain = context.read<BlockchainService>();
-        final currentNetwork = blockchain.activeNetworkKey;
+        final currentNetwork = blockchain.activeViewNetworkKey;
         final publicApi = BurstApiClient(
           api: _apiUri,
           client: HttpClientService().client,
@@ -877,7 +877,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Burst is coming soon to ${context.watch<BlockchainService>().activeNetworkName}.',
+                          'Burst is coming soon to ${context.watch<BlockchainService>().activeViewNetworkName}.',
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
@@ -905,6 +905,9 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
                                                 network['chainId'],
                                           );
                                       if (matches.isNotEmpty) {
+                                        blockchain.setActiveStellarViewNetwork(
+                                          null,
+                                        );
                                         blockchain.setActiveChain(
                                           matches.first,
                                         );

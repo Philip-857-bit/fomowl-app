@@ -168,7 +168,6 @@ class _TokensSectionState extends State<TokensSection> {
             localization: widget.localization,
             onSelectToken: widget.onSelectToken,
           ),
-          if (widget.stellarSection != null) widget.stellarSection!,
         ] else
           _buildNftsContent(),
       ],

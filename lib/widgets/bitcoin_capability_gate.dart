@@ -19,8 +19,9 @@ class BitcoinCapabilityGate extends StatelessWidget {
     final l =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
         AppLocalizationsEn();
-    final family = context.watch<BlockchainService>().activeFamily;
-    if (family == ChainFamily.bitcoin) {
+    final blockchain = context.watch<BlockchainService>();
+    if (blockchain.activeStellarViewNetwork == null &&
+        blockchain.activeFamily == ChainFamily.bitcoin) {
       return Scaffold(
         appBar: AppBar(title: Text(feature)),
         body: Center(

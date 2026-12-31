@@ -40,10 +40,12 @@ import '../../services/home/home_portfolio_snapshot_service.dart';
 import '../../services/stellar/account/stellar_home_balance_service.dart';
 import '../../services/stellar/account/stellar_receive_service.dart';
 import '../wallet/stellar/history/stellar_history_screen.dart';
+import '../wallet/stellar/home/stellar_asset_detail_screen.dart';
 import '../wallet/stellar/home/stellar_home_assets_section.dart';
 import '../wallet/stellar/receive/stellar_receive_screen.dart';
 import '../wallet/stellar/send/stellar_send_screen.dart';
 import 'home_stellar_coordinator.dart';
+import 'stellar_portfolio_section.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/connectivity_banner.dart';
 import 'widgets/home_promo_carousel.dart';
@@ -340,8 +342,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _applyPortfolioData(HomePortfolioData data) {
-    _portfolioSections = List<HomePortfolioSection>.from(data.sections);
-    _portfolioMetrics = data.metrics;
+    final merged = mergeStellarPortfolioSection(
+      data.sections,
+      snapshot: _stellarSnapshot,
+      enabled: _blockchain?.stellarNetworkEnabled ?? true,
+    );
+    _portfolioSections = merged;
+    _portfolioMetrics = HomePortfolioData.fromSections(merged).metrics;
   }
 
   List<Token> _displayableTokens(List<Token> tokens) {
@@ -584,7 +591,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() => _isLoadingPortfolio = true);
 
-    if (requestFamily != ChainFamily.evm) {
+    final evmAvailable =
+        _blockchain != null &&
+        _blockchain!.enabledFamilies.contains(ChainFamily.evm) &&
+        _blockchain!.activeWalletSupportedFamilies.contains(ChainFamily.evm);
+    if (requestFamily != ChainFamily.evm && !evmAvailable) {
       try {
         final fallbackSnapshot = await _buildPortfolioFallbackSnapshot(
           walletAddress,
@@ -1624,6 +1635,15 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _stellarTargets = result.targets;
       _stellarSnapshot = result.snapshot;
+      if (_portfolioSections.isNotEmpty || _portfolioRawSections.isNotEmpty) {
+        final merged = mergeStellarPortfolioSection(
+          _portfolioSections,
+          snapshot: _stellarSnapshot,
+          enabled: _blockchain?.stellarNetworkEnabled ?? true,
+        );
+        _portfolioSections = merged;
+        _portfolioMetrics = HomePortfolioData.fromSections(merged).metrics;
+      }
     });
   }
 
@@ -2132,6 +2152,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                   }
                                 },
                                 onSelectToken: (token) {
+                                  if (token.networkKey?.startsWith(
+                                            'stellar:',
+                                          ) ==
+                                          true &&
+                                      _stellarSnapshot != null) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            StellarAssetDetailScreen(
+                                              target: _stellarSnapshot!.target,
+                                              isUsdc: token.symbol == 'USDC',
+                                              initialSnapshot: _stellarSnapshot,
+                                            ),
+                                      ),
+                                    );
+                                    return;
+                                  }
                                   Navigator.pushNamed(
                                     context,
                                     '/token-detail',

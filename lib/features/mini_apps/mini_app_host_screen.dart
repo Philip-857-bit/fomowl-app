@@ -56,6 +56,7 @@ import 'mini_app_definition.dart';
 import 'mini_app_switch_network_sheet.dart';
 import 'mini_app_registry.dart';
 import 'stellar_mini_app_bridge.dart';
+import '../../models/stellar/network.dart';
 import 'burst_sign_in.dart';
 import 'burst_account_session.dart';
 import 'cashin_execution_error.dart';
@@ -572,7 +573,12 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
     }
     final nextAddress =
         _blockchain?.activeWalletAddress.trim().toLowerCase() ?? '';
-    final nextNetworkKey = _blockchain?.activeNetworkKey ?? '';
+    final nextNetworkKey =
+        StellarMiniAppBridge.activeKeyFor(
+          _blockchain?.activeStellarViewNetwork,
+        ) ??
+        _blockchain?.activeNetworkKey ??
+        '';
     if (nextAddress.isEmpty ||
         (nextAddress == _publishedWalletAddress.toLowerCase() &&
             nextNetworkKey == _publishedNetworkKey)) {
@@ -672,7 +678,11 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
     var availableNetworks = const <Map<String, dynamic>>[];
     try {
       final blockchain = context.read<BlockchainService>();
-      activeNetworkKey = blockchain.activeNetworkKey;
+      activeNetworkKey =
+          StellarMiniAppBridge.activeKeyFor(
+            blockchain.activeStellarViewNetwork,
+          ) ??
+          blockchain.activeNetworkKey;
       availableNetworks = blockchain.networkEntries
           .map(
             (entry) => <String, dynamic>{
@@ -1630,6 +1640,35 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
     }
 
     final blockchain = context.read<BlockchainService>();
+    if (StellarMiniAppBridge.isStellarKey(networkKey)) {
+      final walletAddr = _bridgeContext['walletAddress']?.toString() ?? '';
+      final gAddr = await StellarMiniAppBridge.resolvePublicAddress(walletAddr);
+      if (!mounted) return const {'ok': false, 'error': 'Host closed.'};
+      if (!blockchain.stellarNetworkEnabled || gAddr == null) {
+        return const {
+          'ok': false,
+          'error': 'This network is not available for the active wallet.',
+        };
+      }
+      if (blockchain.activeStellarViewNetwork == StellarNetwork.pubnet) {
+        return const {'ok': true, 'networkKey': 'stellar:mainnet'};
+      }
+      final approved = await showModalBottomSheet<bool>(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (_) => _SwitchNetworkSheet(
+          networkLabel: 'Stellar',
+          appName: widget.definition.title,
+        ),
+      );
+      if (approved != true || !mounted) {
+        return const {'ok': false, 'error': 'User rejected.'};
+      }
+      blockchain.setActiveStellarViewNetwork(StellarNetwork.pubnet);
+      await _prepareBridgeContext();
+      await _publishBridgeContext();
+      return const {'ok': true, 'networkKey': 'stellar:mainnet'};
+    }
     final requestedNetwork = blockchain.availableNetworkEntryForKey(networkKey);
     if (requestedNetwork == null) {
       return const <String, dynamic>{
@@ -1670,6 +1709,7 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
         return const <String, dynamic>{'ok': false, 'error': 'Host closed.'};
       }
 
+      blockchain.setActiveStellarViewNetwork(null);
       final switched = blockchain.trySetActiveNetworkKey(
         requestedNetwork.networkKey,
       );
@@ -1756,6 +1796,11 @@ class _MiniAppHostScreenState extends State<_SupportedMiniAppHostScreen> {
         'error': 'The active network is unavailable.',
         'balances': <Map<String, dynamic>>[],
       };
+    }
+    if (StellarMiniAppBridge.isStellarKey(activeNetworkKey)) {
+      return StellarMiniAppBridge.fetchBalancesPayload(
+        _bridgeContext['walletAddress']?.toString() ?? '',
+      );
     }
     final activeFamily = NetworkKey.familyOf(activeNetworkKey);
     final activeEvmChainId = NetworkKey.evmChainIdOf(activeNetworkKey);

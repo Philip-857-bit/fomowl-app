@@ -4,6 +4,7 @@ import '../../../models/stellar/transaction.dart';
 import '../network/codecs/schema.dart';
 import '../network/endpoints/account_client.dart';
 import '../network/stellar_http_transport.dart';
+import '../network/stellar_error_mapper.dart';
 import '../submission/journal_store.dart';
 import 'stellar_history_codec.dart';
 import 'stellar_history_merge.dart';
@@ -130,6 +131,18 @@ class StellarHistoryService {
       _coverage = coverage;
       _truncated = data['truncated'] == true || coverage.limited;
       _failed = false;
+    } on StellarGatewayError catch (error) {
+      _check();
+      if (error.status == 404 ||
+          error.code == 'STELLAR_ACCOUNT_NOT_FOUND' ||
+          error.code == 'ACCOUNT_NOT_FOUND') {
+        _items.clear();
+        _cursor = null;
+        _truncated = false;
+        _failed = false;
+      } else {
+        _failed = true;
+      }
     } catch (_) {
       _check();
       _failed = true;
@@ -169,7 +182,7 @@ class StellarHistoryService {
       rows: List<HistoryRow>.unmodifiable(visible),
       coverage: _coverage,
       more: _cursor != null || visible.length != all.length,
-      olderMayBeMissing: _truncated || _conflict || _failed,
+      olderMayBeMissing: !_failed && (_truncated || _conflict),
       historyUnavailable: _failed,
       journalUnavailable: damaged,
       conflictingOperations: _conflict,

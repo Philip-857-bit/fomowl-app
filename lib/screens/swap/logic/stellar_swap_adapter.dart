@@ -83,7 +83,7 @@ List<Token> buildStellarSwapTokens(
         changePercent24h: 0,
         decimals: 7,
         networkKey: network.networkKey,
-        isCertified: evidence?.assets.isVerified(meta.asset) ?? true,
+        isCertified: true,
       ),
     );
   }

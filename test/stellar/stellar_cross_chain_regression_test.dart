@@ -8,9 +8,12 @@ import 'package:fomowl_wallet/features/shell/app_shell_controller.dart';
 import 'package:fomowl_wallet/features/shell/app_shell_screen.dart';
 import 'package:fomowl_wallet/l10n/app_localizations.dart';
 import 'package:fomowl_wallet/models/chain.dart';
+import 'package:fomowl_wallet/models/home/home_portfolio_data.dart';
 import 'package:fomowl_wallet/models/network_entry.dart';
 import 'package:fomowl_wallet/models/stellar/network.dart';
+import 'package:fomowl_wallet/models/token.dart';
 import 'package:fomowl_wallet/models/wallet_account.dart';
+import 'package:fomowl_wallet/screens/home/stellar_portfolio_section.dart';
 import 'package:fomowl_wallet/screens/home/widgets/network_selector_sheet.dart';
 import 'package:fomowl_wallet/screens/home/widgets/whats_new_sheet.dart';
 import 'package:fomowl_wallet/screens/profile/widgets/stellar_network_preference_tile.dart';
@@ -25,6 +28,8 @@ import 'package:fomowl_wallet/services/stellar/account/stellar_home_balance_serv
 import 'package:fomowl_wallet/services/stellar/account/stellar_rollout_policy.dart';
 import 'package:fomowl_wallet/services/wallet_service.dart';
 import 'package:fomowl_wallet/theme/app_chain_theme.dart';
+import 'package:fomowl_wallet/utils/token_trust_utils.dart';
+import 'package:fomowl_wallet/widgets/bitcoin_capability_gate.dart';
 
 class _EmptyReleaseNotesService extends ReleaseNotesService {
   final AppReleaseInfo? info;
@@ -188,7 +193,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('TESTNET'), findsOneWidget);
+      expect(find.text('TESTNET'), findsNWidgets(4));
     },
   );
 
@@ -340,6 +345,147 @@ void main() {
         ),
         isFalse,
       );
+    },
+  );
+
+  test(
+    'TokenTrustUtils verifies official Stellar USDC/EURC/PYUSD and flags fake USDC',
+    () {
+      const usdc = Token(
+        symbol: 'USDC',
+        name: 'USD Coin',
+        contractAddress:
+            'USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+        balance: 0,
+        valueUsd: 0,
+        changePercent24h: 0,
+        decimals: 7,
+      );
+      const eurc = Token(
+        symbol: 'EURC',
+        name: 'Euro Coin',
+        contractAddress:
+            'EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
+        balance: 0,
+        valueUsd: 0,
+        changePercent24h: 0,
+        decimals: 7,
+      );
+      const pyusd = Token(
+        symbol: 'PYUSD',
+        name: 'PayPal USD',
+        contractAddress:
+            'PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5',
+        balance: 0,
+        valueUsd: 0,
+        changePercent24h: 0,
+        decimals: 7,
+      );
+      const fakeUsdc = Token(
+        symbol: 'USDC',
+        name: 'Fake USDC',
+        contractAddress:
+            'USDC:GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF',
+        balance: 0,
+        valueUsd: 0,
+        changePercent24h: 0,
+        decimals: 7,
+      );
+      expect(
+        TokenTrustUtils.levelFor(usdc, chainId: -148),
+        TokenTrustLevel.verified,
+      );
+      expect(
+        TokenTrustUtils.levelFor(eurc, chainId: -148),
+        TokenTrustLevel.verified,
+      );
+      expect(
+        TokenTrustUtils.levelFor(pyusd, chainId: -148),
+        TokenTrustLevel.verified,
+      );
+      expect(
+        TokenTrustUtils.levelFor(fakeUsdc, chainId: -148),
+        TokenTrustLevel.suspicious,
+      );
+    },
+  );
+
+  testWidgets('StellarHomeAssetsSection renders XLM, USDC, EURC, and PYUSD', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StellarHomeAssetsSection(
+              snapshot: _snapshot(StellarNetwork.pubnet),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('STELLAR'), findsOneWidget);
+    expect(find.text('USD COIN'), findsOneWidget);
+    expect(find.text('EURO COIN'), findsOneWidget);
+    expect(find.text('PAYPAL USD'), findsOneWidget);
+  });
+
+  testWidgets(
+    'BitcoinCapabilityGate allows Stellar view even when underlying family is Bitcoin',
+    (tester) async {
+      final blockchain = _FakeStellarBlockchain()
+        ..setUnderlying(ChainFamily.bitcoin, 'bitcoin:mainnet')
+        ..setActiveStellarViewNetwork(StellarNetwork.pubnet);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<BlockchainService>.value(
+          value: blockchain,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BitcoinCapabilityGate(
+              feature: 'Custom tokens',
+              builder: (_) => const Text('STELLAR_ALLOWED'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('STELLAR_ALLOWED'), findsOneWidget);
+    },
+  );
+
+  test(
+    'mergeStellarPortfolioSection merges Stellar alongside other chains',
+    () {
+      final existing = [
+        HomePortfolioSection(
+          chain: const EvmChain(
+            chainId: 8453,
+            name: 'Base',
+            symbol: 'ETH',
+            rpcUrl: '',
+          ),
+          tokens: const [
+            Token(
+              symbol: 'ETH',
+              name: 'Ethereum',
+              balance: 1,
+              valueUsd: 2000,
+              changePercent24h: 0,
+            ),
+          ],
+        ),
+      ];
+      final merged = mergeStellarPortfolioSection(
+        existing,
+        snapshot: _snapshot(StellarNetwork.pubnet),
+        enabled: true,
+      );
+      expect(merged.map((s) => s.chain.name), containsAll(['Base', 'Stellar']));
+      expect(merged, hasLength(2));
     },
   );
 }

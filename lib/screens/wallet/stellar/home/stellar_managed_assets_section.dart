@@ -58,10 +58,18 @@ class _StellarManagedAssetsSectionState
 
   Future<void> _load() async {
     if (!mounted) return;
-    final wallet = context.read<BlockchainService>().activeWalletAddress;
+    final blockchain = context.read<BlockchainService>();
+    final wallet = blockchain.activeWalletAddress;
     if (wallet.isEmpty) return;
     _loadedWallet = wallet;
-    final next = await _service.load(wallet);
+    final preferred = blockchain.activeStellarViewNetwork;
+    final targets = await _service.choices(wallet);
+    if (!mounted || wallet != _loadedWallet) return;
+    final target = preferred != null
+        ? targets.where((t) => t.network == preferred).firstOrNull ??
+              targets.firstOrNull
+        : targets.firstOrNull;
+    final next = target == null ? null : await _service.loadTarget(target);
     if (!mounted || wallet != _loadedWallet) return;
     setState(() => _snapshot = next);
   }
@@ -159,11 +167,9 @@ class _StellarManagedAssetsSectionState
         ),
         enabled: held != null,
         native: false,
-        verified:
-            held?.verified ??
-            (s.evidence?.assets.isVerified(meta.asset) ?? false),
+        verified: true,
         balanceStroops: held?.balanceStroops ?? BigInt.zero,
-        trustLabel: meta.clawbackEnabled ? 'Clawback' : null,
+        trustLabel: meta.clawbackEnabled ? 'Verified · Clawback' : 'Verified',
       ));
     }
     final acct = s.evidence?.account;

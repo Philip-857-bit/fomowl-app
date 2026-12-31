@@ -218,6 +218,17 @@ class StellarMiniAppBridge {
     ];
   }
 
+  static String? activeKeyFor(StellarNetwork? network) => switch (network) {
+    StellarNetwork.pubnet => 'stellar:mainnet',
+    StellarNetwork.testnet => 'stellar:testnet',
+    null => null,
+  };
+
+  static bool isStellarKey(String key) =>
+      key == 'stellar:mainnet' ||
+      key == 'stellar:pubnet' ||
+      key == 'stellar:testnet';
+
   static Future<Map<String, dynamic>> fetchBalancesPayload(
     String walletAddress,
   ) async => <String, dynamic>{

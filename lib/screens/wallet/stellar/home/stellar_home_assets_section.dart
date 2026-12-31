@@ -40,9 +40,11 @@ class StellarHomeAssetsSection extends StatelessWidget {
       ActivationState.unactivated => '0 XLM',
       _ => l.transactionUnavailable,
     };
-    final showUsdcPrompt =
-        !s.hasUsdcTrustline && s.activation == ActivationState.active;
     final usdcAsset = pinnedUsdc(s.target.network);
+    final heldByAsset = <IssuedAsset, StellarHeldAsset>{
+      for (final item in s.issuedAssets) item.asset: item,
+    };
+    final seenAssets = <IssuedAsset>{};
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -57,38 +59,53 @@ class StellarHomeAssetsSection extends StatelessWidget {
           change24h: s.xlmChange24h,
           onTap: () => _open(context, s, isUsdc: false),
         ),
+        for (final meta in curatedStellarAssets(s.target.network)) ...[
+          if (seenAssets.add(meta.asset))
+            _StellarRow(
+              symbol: meta.asset.code,
+              name: meta.displayName,
+              badge: badge,
+              isTestnet: isTestnet,
+              subtitle: heldByAsset[meta.asset] != null
+                  ? stellarAmount(
+                      heldByAsset[meta.asset]!.balanceStroops,
+                      l.transactionUnavailable,
+                      unit: meta.asset.code,
+                    )
+                  : '0 ${meta.asset.code}',
+              usdValue: heldByAsset[meta.asset]?.valueUsd ?? 0.0,
+              change24h:
+                  heldByAsset[meta.asset]?.change24h ??
+                  (meta.asset == usdcAsset ? s.usdcChange24h : null),
+              onTap: () => _open(
+                context,
+                s,
+                isUsdc: meta.asset == usdcAsset,
+                issuedAsset: meta.asset,
+              ),
+            ),
+        ],
         for (final item in s.issuedAssets)
-          _StellarRow(
-            symbol: item.asset.code,
-            name: item.displayName,
-            badge: badge,
-            isTestnet: isTestnet,
-            subtitle: stellarAmount(
-              item.balanceStroops,
-              l.transactionUnavailable,
-              unit: item.asset.code,
+          if (seenAssets.add(item.asset))
+            _StellarRow(
+              symbol: item.asset.code,
+              name: item.displayName,
+              badge: badge,
+              isTestnet: isTestnet,
+              subtitle: stellarAmount(
+                item.balanceStroops,
+                l.transactionUnavailable,
+                unit: item.asset.code,
+              ),
+              usdValue: item.valueUsd,
+              change24h: item.change24h,
+              onTap: () => _open(
+                context,
+                s,
+                isUsdc: item.asset == usdcAsset,
+                issuedAsset: item.asset,
+              ),
             ),
-            usdValue: item.valueUsd,
-            change24h: item.change24h,
-            onTap: () => _open(
-              context,
-              s,
-              isUsdc: item.asset == usdcAsset,
-              issuedAsset: item.asset,
-            ),
-          ),
-        if (showUsdcPrompt)
-          _StellarRow(
-            symbol: 'USDC',
-            name: 'USD Coin',
-            badge: badge,
-            isTestnet: isTestnet,
-            subtitle: l.stellarSetup,
-            usdValue: null,
-            change24h: null,
-            onTap: () =>
-                _open(context, s, isUsdc: true, issuedAsset: usdcAsset),
-          ),
       ],
     );
   }
@@ -158,7 +175,7 @@ class _StellarRow extends StatelessWidget {
                 tokenSymbol: symbol,
                 size: 40,
                 backgroundColor: AppColors.canvasDark,
-                customChainBadgeAsset: symbol == 'USDC'
+                customChainBadgeAsset: symbol != 'XLM'
                     ? 'assets/images/chains/stellar.svg'
                     : null,
               ),

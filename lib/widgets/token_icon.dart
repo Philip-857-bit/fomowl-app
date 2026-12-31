@@ -197,7 +197,12 @@ class TokenIcon extends StatelessWidget {
     'usdt',
   };
 
-  static const Set<String> _bundledSvgTokenIcons = {'xlm', 'stellar'};
+  static const Set<String> _bundledSvgTokenIcons = {
+    'xlm',
+    'stellar',
+    'eurc',
+    'pyusd',
+  };
 
   Widget _buildTrustWalletIcon() {
     // Try network (Trust Wallet) with chain-aware path
