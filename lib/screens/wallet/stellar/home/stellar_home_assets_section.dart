@@ -73,7 +73,9 @@ class StellarHomeAssetsSection extends StatelessWidget {
                       unit: meta.asset.code,
                     )
                   : '0 ${meta.asset.code}',
-              usdValue: heldByAsset[meta.asset]?.valueUsd ?? 0.0,
+              usdValue:
+                  heldByAsset[meta.asset]?.valueUsd ??
+                  (s.unavailable ? null : 0.0),
               change24h:
                   heldByAsset[meta.asset]?.change24h ??
                   (meta.asset == usdcAsset ? s.usdcChange24h : null),

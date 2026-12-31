@@ -169,7 +169,7 @@ class _StellarManagedAssetsSectionState
         native: false,
         verified: true,
         balanceStroops: held?.balanceStroops ?? BigInt.zero,
-        trustLabel: meta.clawbackEnabled ? 'Verified · Clawback' : 'Verified',
+        trustLabel: meta.clawbackEnabled ? 'Clawback' : null,
       ));
     }
     final acct = s.evidence?.account;

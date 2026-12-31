@@ -78,10 +78,26 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
     super.dispose();
   }
 
+  String _viewNetworkKey(BlockchainService blockchain) {
+    try {
+      return blockchain.activeViewNetworkKey;
+    } catch (_) {
+      return blockchain.activeNetworkKey;
+    }
+  }
+
+  String _viewNetworkName(BlockchainService blockchain) {
+    try {
+      return blockchain.activeViewNetworkName;
+    } catch (_) {
+      return blockchain.activeNetworkName;
+    }
+  }
+
   Future<BurstSignInIdentity> _identity() async {
     if (!mounted) throw StateError('Burst was closed.');
     final blockchain = context.read<BlockchainService>();
-    final network = blockchain.activeViewNetworkKey;
+    final network = _viewNetworkKey(blockchain);
     final address = await _wallet.getWalletAddressForFamily(ChainFamily.evm);
     if (!network.startsWith('evm:') || address == null || address.isEmpty) {
       throw StateError('Select an EVM wallet and network to use Burst.');
@@ -106,7 +122,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
     try {
       if (_api == null) {
         final blockchain = context.read<BlockchainService>();
-        final currentNetwork = blockchain.activeViewNetworkKey;
+        final currentNetwork = _viewNetworkKey(blockchain);
         final publicApi = BurstApiClient(
           api: _apiUri,
           client: HttpClientService().client,
@@ -877,7 +893,7 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Burst is coming soon to ${context.watch<BlockchainService>().activeViewNetworkName}.',
+                          'Burst is coming soon to ${_viewNetworkName(context.watch<BlockchainService>())}.',
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
@@ -905,9 +921,12 @@ class _BurstNativeScreenState extends State<BurstNativeScreen> {
                                                 network['chainId'],
                                           );
                                       if (matches.isNotEmpty) {
-                                        blockchain.setActiveStellarViewNetwork(
-                                          null,
-                                        );
+                                        try {
+                                          blockchain
+                                              .setActiveStellarViewNetwork(
+                                                null,
+                                              );
+                                        } catch (_) {}
                                         blockchain.setActiveChain(
                                           matches.first,
                                         );
