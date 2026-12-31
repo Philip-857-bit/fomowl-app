@@ -18,9 +18,11 @@ class StellarDiscoveryNotice extends StatelessWidget {
             builder: (context, snapshot) {
               final data = snapshot.data;
               if (data == null) return const SizedBox.shrink();
+              final showRetry =
+                  status != SeedDiscoveryStatus.idle && data.retry;
               return Column(
                 children: [
-                  if (data.retry) BlockReasonBanner(l.stellarRetryScan),
+                  if (showRetry) BlockReasonBanner(l.stellarRetryScan),
                   if (data.limited) BlockReasonBanner(l.stellarLimitedScan),
                 ],
               );

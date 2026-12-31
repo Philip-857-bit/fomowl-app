@@ -222,6 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextEnabled = _portfolioRuntimeEnabled;
     final wasEnabled = _lastPortfolioRuntimeEnabled;
     _lastPortfolioRuntimeEnabled = nextEnabled;
+    unawaited(_loadStellarSnapshot());
 
     if (_tokens.isNotEmpty) {
       _blockchain?.setLivePriceTrackingForTokens(
@@ -1593,6 +1594,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadStellarSnapshot({String? address}) async {
+    if (_blockchain != null && !_blockchain!.stellarNetworkEnabled) {
+      if (mounted && (_stellarSnapshot != null || _stellarTargets.isNotEmpty)) {
+        setState(() {
+          _stellarTargets = const [];
+          _stellarSnapshot = null;
+        });
+      }
+      return;
+    }
     final targetAddress = (address ?? _lastWalletAddress ?? '').trim();
     final gen = ++_stellarLoadGeneration;
     final result = await resolveHomeStellarSnapshot(
@@ -2104,12 +2114,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                   }
                                 },
                                 isTokenHidden: _isTokenHidden,
-                                stellarSection: _stellarSnapshot == null
-                                    ? null
-                                    : StellarHomeAssetsSection(
+                                stellarSection:
+                                    isStellarView && _stellarSnapshot != null
+                                    ? StellarHomeAssetsSection(
                                         snapshot: _stellarSnapshot,
                                         onRefresh: _loadStellarSnapshot,
-                                      ),
+                                      )
+                                    : null,
                                 chainId: _lastChainId,
                                 onTabChanged: (tab) {
                                   if (!mounted || _selectedAssetTab == tab) {

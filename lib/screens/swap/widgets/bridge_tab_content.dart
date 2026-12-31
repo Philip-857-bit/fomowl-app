@@ -372,7 +372,8 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
   );
 
   bool get _isBitcoinOrigin =>
-      widget.blockchain.activeFamily == ChainFamily.bitcoin;
+      widget.blockchain.activeFamily == ChainFamily.bitcoin &&
+      widget.stellarContext == null;
   bool get _bitcoinAllowed {
     final chain = widget.blockchain;
     final runtime = RuntimeConfigService.instance.snapshot;
@@ -393,6 +394,7 @@ class _BridgeTabContentState extends State<BridgeTabContent> {
       widget.stellarContext != null ||
       widget.blockchain.activeFamily == ChainFamily.stellar;
   bool get _isAssetChainOrigin =>
+      widget.stellarContext == null &&
       widget.blockchain.activeFamily == ChainFamily.evm &&
       SwapService.isAssetChain(widget.blockchain.activeChain.chainId);
   bool get _isAssetChainDestination =>

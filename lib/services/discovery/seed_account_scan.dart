@@ -31,10 +31,21 @@ extension _SeedAccountScan on WalletService {
     final attempted = <String>{};
     var needsRetry = false;
     try {
-      try {
-        await StellarCatchUpScan.schedule(_storage);
-      } catch (_) {
-        debugPrint('Stellar catch-up scheduling deferred');
+      // Clear legacy auto-scheduled stellarOnly catch-up checkpoints so
+      // existing wallets never spin or show "Account recovery paused".
+      final initialPending = await _storage.getPendingSeedDiscoveries();
+      for (final entry in initialPending.entries) {
+        final checkpoint = entry.value;
+        if (checkpoint is Map && checkpoint['stellarOnly'] == true) {
+          await StorageService.withWalletLock(() async {
+            await _storage.writeSeedDiscoveryLocked(entry.key, null);
+            final record = await _storage.stellarDiscovery.read(entry.key);
+            if (record.recheck.isNotEmpty) {
+              record.recheck.clear();
+              await _storage.stellarDiscovery.saveLocked(entry.key, record);
+            }
+          });
+        }
       }
       while (true) {
         final pending = await _storage.getPendingSeedDiscoveries();

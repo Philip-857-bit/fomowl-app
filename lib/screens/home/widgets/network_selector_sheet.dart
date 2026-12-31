@@ -95,7 +95,11 @@ class _NetworkSelectorSheetState extends State<NetworkSelectorSheet> {
     if (entry is EvmNetworkEntry && entry.chain.chainId == 1) {
       return 1;
     }
-    return 2;
+    if (entry is StellarNetworkEntry &&
+        entry.network == StellarNetwork.pubnet) {
+      return 2;
+    }
+    return 3;
   }
 
   bool _matchesSearch(NetworkEntry entry, String query) {

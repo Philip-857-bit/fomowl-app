@@ -77,6 +77,14 @@ class AppReleaseChecker {
 
     if (!isNewInstallOrUpdate && !shouldShowUpdate) return null;
 
+    final notes = releaseInfo?.releaseNotes ?? const <String>[];
+    if (!isUpdateRequired && notes.isEmpty) {
+      if (isNewInstallOrUpdate) {
+        await prefs.setString(_keyLastSeenVersion, installedVersion);
+      }
+      return null;
+    }
+
     // Mark this version as seen so the sheet never shows twice.
     if (isNewInstallOrUpdate) {
       await prefs.setString(_keyLastSeenVersion, installedVersion);
@@ -85,12 +93,16 @@ class AppReleaseChecker {
       await prefs.setString(_keyLastSeenServerUpdate, serverVersion);
     }
 
+    final displayVersion =
+        serverVersion.isNotEmpty &&
+            compareAppVersions(serverVersion, installedVersion) > 0
+        ? serverVersion
+        : installedVersion;
+
     return WhatsNewResult(
       installedVersion: installedVersion,
-      serverVersion: serverVersion.isNotEmpty
-          ? serverVersion
-          : installedVersion,
-      releaseNotes: releaseInfo?.releaseNotes ?? const [],
+      serverVersion: displayVersion,
+      releaseNotes: notes,
       isUpdateAvailable: isUpdateAvailable,
       minVersion: minVersion,
     );

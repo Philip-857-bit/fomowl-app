@@ -1,3 +1,4 @@
+import '../../../config/app_environment.dart';
 import '../../../models/stellar/network.dart';
 import '../../../models/wallet_account.dart';
 import '../../bitcoin/bitcoin_rollout_service.dart';
@@ -27,8 +28,9 @@ class StellarAdmissionService {
     DateTime Function()? clock,
   }) : _now = clock ?? DateTime.now,
        _nonProduction =
+           AppEnvironment.isStagingBackend ||
            BitcoinRolloutPolicy.buildAudience !=
-           BitcoinBuildAudience.production {
+               BitcoinBuildAudience.production {
     _policyChanged();
     _runtime.addListener(_policyChanged);
   }

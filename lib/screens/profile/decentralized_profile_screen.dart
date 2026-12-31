@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -10,11 +11,13 @@ import '../../constants/app_colors.dart';
 import '../../features/shell/app_shell_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/chain.dart';
+import '../../models/network_entry.dart';
 import '../../models/patch_status_snapshot.dart';
 import '../../models/wallet_account.dart';
 import '../../services/app_patch_service.dart';
 import '../../services/blockchain_service.dart';
 import '../../services/currency_controller.dart';
+import '../../services/stellar/account/stellar_receive_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/wallet_service.dart';
 import '../../services/language_controller.dart';
@@ -22,6 +25,7 @@ import '../../utils/app_error_utils.dart';
 import '../../utils/language_utils.dart';
 import '../../utils/sensitive_access_guard.dart';
 
+import '../../theme/app_chain_theme.dart';
 import '../../theme/theme_controller.dart';
 import '../../widgets/bottom_navigation.dart';
 import '../admin/admin_dashboard_screen.dart';
@@ -32,6 +36,7 @@ import 'widgets/bitcoin_network_preference_tile.dart';
 import 'widgets/settings_item_tile.dart';
 import 'widgets/settings_section_header.dart';
 import 'widgets/settings_wallet_header_card.dart';
+import 'widgets/stellar_network_preference_tile.dart';
 import 'widgets/wallet_theme_selector_sheet.dart';
 
 class DecentralizedProfileScreen extends StatefulWidget {
@@ -273,6 +278,15 @@ class _DecentralizedProfileScreenState
 
   Future<void> _showNetworkSheet() async {
     final blockchain = Provider.of<BlockchainService>(context, listen: false);
+    final stellarTargets = blockchain.stellarNetworkEnabled
+        ? await StellarReceiveService().choices(_canonicalWalletAddress)
+        : const <ReceiveTarget>[];
+    if (!mounted) return;
+    final admittedStellar = {for (final t in stellarTargets) t.network};
+    final entries = <NetworkEntry>[
+      ...blockchain.networkEntries,
+      for (final t in stellarTargets) StellarNetworkEntry(t.network),
+    ];
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.cardDark,
@@ -282,10 +296,22 @@ class _DecentralizedProfileScreenState
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: NetworkSelectorSheet(
-          entries: blockchain.networkEntries,
-          activeNetworkKey: blockchain.activeNetworkKey,
+          entries: entries,
+          activeNetworkKey: blockchain.activeViewNetworkKey,
           onSelect: (entry) {
-            blockchain.setActiveNetworkKey(entry.networkKey);
+            if (entry is StellarNetworkEntry) {
+              blockchain.setActiveStellarViewNetwork(entry.network);
+              unawaited(
+                blockchain.stellarSelection.select(
+                  entry.network,
+                  admitted: admittedStellar,
+                ),
+              );
+            } else {
+              blockchain.setActiveStellarViewNetwork(null);
+              unawaited(blockchain.stellarSelection.clear());
+              blockchain.setActiveNetworkKey(entry.networkKey);
+            }
             Navigator.pop(ctx);
             if (mounted) setState(() {});
           },
@@ -639,7 +665,7 @@ class _DecentralizedProfileScreenState
                           icon: Icons.hub_outlined,
                           title: l.switchNetwork,
                           trailing: _valueTrailing(
-                            blockchain.activeNetworkName,
+                            blockchain.activeViewNetworkName,
                           ),
                           onTap: _showNetworkSheet,
                         ),
@@ -684,6 +710,10 @@ class _DecentralizedProfileScreenState
                             origin: _walletOrigin,
                             wallet: _walletService,
                           ),
+                          StellarNetworkPreferenceTile(
+                            origin: _walletOrigin,
+                            wallet: _walletService,
+                          ),
                           if (_supportedFamilies.contains(ChainFamily.evm))
                             SettingsItemTile(
                               icon: Icons.hexagon_outlined,
@@ -696,8 +726,9 @@ class _DecentralizedProfileScreenState
                                 ),
                                 onChanged: (_) =>
                                     _toggleFamily(ChainFamily.evm),
-                                activeThumbColor: AppColors.accentRed,
-                                activeTrackColor: AppColors.accentRed
+                                activeThumbColor:
+                                    context.chainTheme.accentColor,
+                                activeTrackColor: context.chainTheme.accentColor
                                     .withValues(alpha: 0.3),
                                 inactiveThumbColor: Colors.white38,
                                 inactiveTrackColor: Colors.white12,
@@ -715,8 +746,9 @@ class _DecentralizedProfileScreenState
                                 ),
                                 onChanged: (_) =>
                                     _toggleFamily(ChainFamily.solana),
-                                activeThumbColor: AppColors.primaryAccent,
-                                activeTrackColor: AppColors.primaryAccent
+                                activeThumbColor:
+                                    context.chainTheme.accentColor,
+                                activeTrackColor: context.chainTheme.accentColor
                                     .withValues(alpha: 0.3),
                                 inactiveThumbColor: Colors.white38,
                                 inactiveTrackColor: Colors.white12,
@@ -734,8 +766,9 @@ class _DecentralizedProfileScreenState
                                 ),
                                 onChanged: (_) =>
                                     _toggleFamily(ChainFamily.tron),
-                                activeThumbColor: AppColors.primaryAccent,
-                                activeTrackColor: AppColors.primaryAccent
+                                activeThumbColor:
+                                    context.chainTheme.accentColor,
+                                activeTrackColor: context.chainTheme.accentColor
                                     .withValues(alpha: 0.3),
                                 inactiveThumbColor: Colors.white38,
                                 inactiveTrackColor: Colors.white12,

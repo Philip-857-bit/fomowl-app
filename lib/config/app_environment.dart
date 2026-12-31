@@ -102,6 +102,14 @@ class AppEnvironment {
   );
 
   static final String backendBaseUrl = _resolveBackendBaseUrl();
+
+  /// True on staging/non-production backend builds (e.g. corestaging.owlletapp.com
+  /// or SENTRY_ENVIRONMENT=staging) while staying false for production builds
+  /// and default unit tests.
+  static bool get isStagingBackend =>
+      backendHost.toLowerCase().contains('staging') ||
+      _sentryEnvironmentEnv.trim().toLowerCase() == 'staging';
+
   static final String sentryDsn = _sentryDsnEnv.trim();
   static final String sentryEnvironment = resolveSentryEnvironment(
     configured: _sentryEnvironmentEnv,

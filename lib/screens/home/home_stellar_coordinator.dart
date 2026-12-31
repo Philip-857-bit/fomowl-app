@@ -79,7 +79,9 @@ Future<void> openHomeOwlletPayDeposit({
   required BuildContext context,
   required Future<void> Function() refreshBalancesAfterMiniApp,
 }) async {
-  if (context.read<BlockchainService>().activeFamily == ChainFamily.bitcoin) {
+  final blockchain = context.read<BlockchainService>();
+  if (blockchain.activeStellarViewNetwork == null &&
+      blockchain.activeFamily == ChainFamily.bitcoin) {
     ToastUtils.showInfo('Bitcoin payments are not available yet.');
     return;
   }
@@ -95,7 +97,6 @@ Future<void> openHomeOwlletPayDeposit({
     ),
   );
   if (!context.mounted) return;
-  final blockchain = context.read<BlockchainService>();
   final wallet = blockchain.activeWalletAddress.trim();
   if (wallet.isNotEmpty) {
     await blockchain.requestTransactionBalanceRefresh(
@@ -165,7 +166,8 @@ void showHomeNetworkSelector({
   final blockchain = Provider.of<BlockchainService>(context, listen: false);
   final entries = <NetworkEntry>[
     ...blockchain.networkEntries,
-    for (final t in stellarTargets) StellarNetworkEntry(t.network),
+    if (blockchain.stellarNetworkEnabled)
+      for (final t in stellarTargets) StellarNetworkEntry(t.network),
   ];
   final admittedStellar = {for (final t in stellarTargets) t.network};
   showModalBottomSheet(

@@ -31,9 +31,7 @@ class StellarHomeAssetsSection extends StatelessWidget {
     if (s == null) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final isTestnet = s.target.network == StellarNetwork.testnet;
-    final badge = isTestnet
-        ? 'STELLAR · ${l.stellarTestnet.toUpperCase()}'
-        : 'STELLAR';
+    final badge = isTestnet ? l.stellarTestnet.toUpperCase() : null;
     final xlmSubtitle = switch (s.activation) {
       ActivationState.active when s.xlmBalanceStroops != null => stellarAmount(
         s.xlmBalanceStroops,
@@ -118,7 +116,7 @@ class StellarHomeAssetsSection extends StatelessWidget {
 class _StellarRow extends StatelessWidget {
   final String symbol;
   final String name;
-  final String badge;
+  final String? badge;
   final bool isTestnet;
   final String subtitle;
   final double? usdValue;
@@ -128,7 +126,7 @@ class _StellarRow extends StatelessWidget {
   const _StellarRow({
     required this.symbol,
     required this.name,
-    required this.badge,
+    this.badge,
     required this.isTestnet,
     required this.subtitle,
     required this.usdValue,
@@ -185,31 +183,33 @@ class _StellarRow extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              (isTestnet
-                                      ? AppColors.warning
-                                      : const Color(0xFF14B6E7))
-                                  .withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          badge,
-                          style: GoogleFonts.inter(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: isTestnet
-                                ? AppColors.warning
-                                : const Color(0xFF14B6E7),
+                      if (badge != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color:
+                                (isTestnet
+                                        ? AppColors.warning
+                                        : const Color(0xFF14B6E7))
+                                    .withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            badge!,
+                            style: GoogleFonts.inter(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: isTestnet
+                                  ? AppColors.warning
+                                  : const Color(0xFF14B6E7),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),

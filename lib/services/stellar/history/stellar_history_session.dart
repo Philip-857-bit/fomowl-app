@@ -1,3 +1,4 @@
+import '../../../config/app_environment.dart';
 import '../../../models/stellar/journal.dart';
 import '../../runtime_config_service.dart';
 import '../../storage_service.dart';
@@ -62,6 +63,7 @@ class StellarHistorySession {
       _visibility.current(target, target.wallet) &&
       current();
   bool get _nonProd =>
+      AppEnvironment.isStagingBackend ||
       BitcoinRolloutPolicy.buildAudience != BitcoinBuildAudience.production;
   bool get _available {
     final snapshot = RuntimeConfigService.instance.stellarPolicy;

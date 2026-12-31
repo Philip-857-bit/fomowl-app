@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../config/app_environment.dart';
 import '../transfers/stellar_fee_policy.dart';
 import '../network/codecs/account_codec.dart';
 import '../../../models/stellar/account.dart';
@@ -44,8 +45,9 @@ class StellarReceiveService {
                     policy,
                     network,
                     nonProduction:
+                        AppEnvironment.isStagingBackend ||
                         BitcoinRolloutPolicy.buildAudience !=
-                        BitcoinBuildAudience.production,
+                            BitcoinBuildAudience.production,
                   ));
   }
 
@@ -93,8 +95,9 @@ class StellarReceiveService {
           start.policy,
           n,
           nonProduction:
+              AppEnvironment.isStagingBackend ||
               BitcoinRolloutPolicy.buildAudience !=
-              BitcoinBuildAudience.production,
+                  BitcoinBuildAudience.production,
           now: DateTime.now(),
           checkedAt: start.checkedAt,
         );

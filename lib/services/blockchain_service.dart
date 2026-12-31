@@ -91,21 +91,28 @@ class BlockchainService extends ChangeNotifier {
 
   // Isolated Stellar view selection — never written to legacy active_network_key.
   final BlockchainStellarViewState _stellarView = BlockchainStellarViewState();
+  bool get stellarNetworkEnabled => _stellarView.stellarNetworkEnabled;
   StellarNetwork? get activeStellarViewNetwork =>
       _stellarView.activeStellarViewNetwork;
   bool get activeWalletIsStandaloneStellar =>
       _stellarView.activeWalletIsStandaloneStellar;
   String get activeViewNetworkKey =>
       _stellarView.displayNetworkKey(activeNetworkKey);
+  String get activeViewNetworkName =>
+      _stellarView.displayNetworkName(activeNetworkName);
   String get activeViewNetworkDisplaySymbol =>
       _stellarView.displayNetworkSymbol(activeNetworkDisplaySymbol);
   String? get activeViewNetworkLogoUrl =>
       _stellarView.displayNetworkLogoUrl(activeNetworkLogoUrl);
 
   void setActiveStellarViewNetwork(StellarNetwork? network) {
-    if (_stellarView.setViewNetwork(network)) {
-      notifyListeners();
-    }
+    if (_stellarView.setViewNetwork(network)) notifyListeners();
+  }
+
+  Future<void> setStellarNetworkEnabled(bool enabled) async {
+    await _stellarView.setEnabled(enabled);
+    if (!enabled) await stellarSelection.clear();
+    notifyListeners();
   }
 
   // State
@@ -968,6 +975,7 @@ class BlockchainService extends ChangeNotifier {
   Future<void> _loadActiveChain() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      _stellarView.loadEnabledFrom(prefs);
       final networkKey = prefs.getString(_keyActiveNetworkKey);
       final family = NetworkKey.tryFamilyOf(networkKey);
       // Load preference before deciding whether a saved Bitcoin choice is valid.

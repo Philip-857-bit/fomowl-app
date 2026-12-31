@@ -193,22 +193,7 @@ class WhatsNewSheet extends StatelessWidget {
                 physics: const BouncingScrollPhysics(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (notes.isNotEmpty) ...[
-                      for (final note in notes) _buildNoteItem(note),
-                    ] else ...[
-                      // Figma node #319:2910 default bullets
-                      _buildNoteItem(
-                        '**New homepage:** AI market signals and curated news in one feed',
-                      ),
-                      _buildNoteItem(
-                        '**Owllet Wallet Card:** Fewer steps to apply, and smoother spending',
-                      ),
-                      _buildNoteItem(
-                        '**Robinhood Chain now supported:** Send, receive, and swap trending and new tokens',
-                      ),
-                    ],
-                  ],
+                  children: [for (final note in notes) _buildNoteItem(note)],
                 ),
               ),
             ),

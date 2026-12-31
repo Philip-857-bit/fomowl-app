@@ -75,9 +75,6 @@ class _AppShellScreenState extends State<AppShellScreen> {
     final checkedAt = _runtimeConfig.stellarPolicy?.checkedAt;
     if (!mounted || checkedAt == _lastStellarCheck) return;
     _lastStellarCheck = checkedAt;
-    if (_runtimeConfig.stellarPolicy?.policy.stellarEnabled == true) {
-      unawaited(WalletService().resumeSeedAccountDiscovery());
-    }
     unawaited(WalletService().ensureActiveStellar());
   }
 
@@ -123,12 +120,18 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   bool _canOpenTradingScreen() {
-    final family = context.read<BlockchainService>().activeFamily;
+    final blockchain = context.read<BlockchainService>();
+    final isStellar = blockchain.activeStellarViewNetwork != null;
     // Bitcoin's destination exposes Bridge only and enforces route/runtime
     // availability itself. Keep it reachable for network selection and review.
-    if (family == ChainFamily.bitcoin) return true;
+    if (!isStellar && blockchain.activeFamily == ChainFamily.bitcoin) {
+      return true;
+    }
     return _runtimeConfig.snapshot.allowsTradingScreen(
-      limitSupported: family == ChainFamily.evm || family == ChainFamily.solana,
+      limitSupported:
+          !isStellar &&
+          (blockchain.activeFamily == ChainFamily.evm ||
+              blockchain.activeFamily == ChainFamily.solana),
     );
   }
 
@@ -258,14 +261,25 @@ class _AppShellScreenState extends State<AppShellScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (controller.currentTab == AppShellTab.wallet)
-              const _RecoveryNotice(),
-            AppShellBottomNavigation(
-              bitcoinBridgeOnly:
-                  context.watch<BlockchainService>().activeFamily ==
-                  ChainFamily.bitcoin,
-              currentTab: controller.currentTab,
-              onTabTap: _selectTab,
-              onPayTap: _openOwlletPay,
+              _RecoveryNotice(
+                onDismiss: () {
+                  _retryTimer?.cancel();
+                  WalletService.discoveryStatus.value =
+                      SeedDiscoveryStatus.idle;
+                },
+              ),
+            Builder(
+              builder: (context) {
+                final blockchain = context.watch<BlockchainService>();
+                return AppShellBottomNavigation(
+                  bitcoinBridgeOnly:
+                      blockchain.activeStellarViewNetwork == null &&
+                      blockchain.activeFamily == ChainFamily.bitcoin,
+                  currentTab: controller.currentTab,
+                  onTabTap: _selectTab,
+                  onPayTap: _openOwlletPay,
+                );
+              },
             ),
           ],
         ),
@@ -275,7 +289,9 @@ class _AppShellScreenState extends State<AppShellScreen> {
 }
 
 class _RecoveryNotice extends StatelessWidget {
-  const _RecoveryNotice();
+  const _RecoveryNotice({required this.onDismiss});
+
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -304,6 +320,13 @@ class _RecoveryNotice extends StatelessWidget {
                   onPressed: () => WalletService().resumeSeedAccountDiscovery(),
                   child: Text(l.retry),
                 ),
+              IconButton(
+                key: const Key('recovery-notice-dismiss'),
+                icon: const Icon(Icons.close, size: 18),
+                tooltip: 'Dismiss',
+                visualDensity: VisualDensity.compact,
+                onPressed: onDismiss,
+              ),
             ],
           ),
         ),

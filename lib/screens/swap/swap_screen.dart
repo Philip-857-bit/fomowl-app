@@ -56,6 +56,7 @@ import 'logic/stellar_swap_coordinator.dart';
 import 'logic/swap_price_cache.dart';
 import 'logic/swap_quote_state.dart';
 import 'widgets/bridge_tab_content.dart';
+import 'widgets/stellar_view_swap_host.dart';
 import 'widgets/swap_limit_widgets.dart';
 import 'widgets/swap_tab_content.dart';
 import 'widgets/swap_token_selector_dialog.dart';
@@ -74,12 +75,25 @@ class SwapScreen extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    final blockchain = context.watch<BlockchainService>();
+    final stellarView = blockchain.activeStellarViewNetwork;
+    if (stellarContext == null && stellarView != null) {
+      return StellarViewSwapHost(
+        network: stellarView,
+        walletAddress: blockchain.activeWalletAddress,
+        builder: (ctx) => _SupportedSwapScreen(
+          key: ValueKey('swap-stellar-${ctx.target.network.networkKey}'),
+          showBottomNavigation: showBottomNavigation,
+          stellarContext: ctx,
+        ),
+      );
+    }
     if (stellarContext == null &&
-        context.watch<BlockchainService>().activeFamily ==
-            ChainFamily.bitcoin) {
+        blockchain.activeFamily == ChainFamily.bitcoin) {
       return BitcoinBridgeScreen(showBottomNavigation: showBottomNavigation);
     }
     return _SupportedSwapScreen(
+      key: ValueKey(stellarContext?.target.network.networkKey ?? 'standard'),
       showBottomNavigation: showBottomNavigation,
       stellarContext: stellarContext,
     );
@@ -88,6 +102,7 @@ class SwapScreen extends StatelessWidget {
 
 class _SupportedSwapScreen extends StatefulWidget {
   const _SupportedSwapScreen({
+    super.key,
     this.showBottomNavigation = true,
     this.stellarContext,
   });
@@ -529,13 +544,20 @@ class _SwapScreenState extends State<_SupportedSwapScreen> {
 
   bool get _isLimitSupported {
     final bc = Provider.of<BlockchainService>(context, listen: false);
+    if (_isStellarMode ||
+        bc.activeStellarViewNetwork != null ||
+        bc.activeFamily == ChainFamily.stellar) {
+      return false;
+    }
     if (bc.activeFamily == ChainFamily.solana) return true;
     if (bc.activeFamily != ChainFamily.evm) return false;
     return _swapService.isLimitChainSupported(bc.activeChain.chainId);
   }
 
   bool _supportsLimitTab(BlockchainService blockchain) {
-    if (_isStellarMode || blockchain.activeFamily == ChainFamily.stellar) {
+    if (_isStellarMode ||
+        blockchain.activeStellarViewNetwork != null ||
+        blockchain.activeFamily == ChainFamily.stellar) {
       return false;
     }
     if (blockchain.activeFamily == ChainFamily.evm &&
